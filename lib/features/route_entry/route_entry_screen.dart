@@ -1,0 +1,605 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rydar/app/routes.dart';
+import 'package:rydar/core/constants/app_colors.dart';
+import 'package:rydar/core/constants/app_text_styles.dart';
+import 'package:rydar/data/mock/mock_locations.dart';
+import 'package:rydar/data/models/location_point.dart';
+import 'package:rydar/data/models/ride_mode.dart';
+import 'package:rydar/data/services/place_search_service.dart';
+import 'package:rydar/features/route_entry/map_picker_sheet.dart';
+import 'package:rydar/shared/widgets/location_input.dart';
+import 'package:rydar/state/profile_state.dart';
+import 'package:rydar/state/ride_session.dart';
+
+class RouteEntryScreen extends ConsumerStatefulWidget {
+  const RouteEntryScreen({super.key});
+
+  @override
+  ConsumerState<RouteEntryScreen> createState() => _RouteEntryScreenState();
+}
+
+enum _RouteField { pickup, dropoff }
+
+class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
+  late final TextEditingController _pickup;
+  late final TextEditingController _dropoff;
+  late final FocusNode _pickupFocus;
+  late final FocusNode _dropoffFocus;
+  late List<LocationPoint> _recent;
+  final List<LocationPoint> _saved = [];
+  final _placeSearch = PlaceSearchService();
+
+  List<LocationPoint> _pickupSuggestions = [];
+  List<LocationPoint> _dropoffSuggestions = [];
+  var _pickupSearching = false;
+  var _dropoffSearching = false;
+  Timer? _searchDebounce;
+  var _applyingSelection = false;
+  _RouteField? _activeField;
+
+  @override
+  void initState() {
+    super.initState();
+    final session = ref.read(rideSessionProvider);
+    final initialPickup = session.pickup.isCurrentLocation && session.dropoff == null
+        ? ''
+        : session.pickup.displayLabel;
+    final initialDropoff = session.dropoff?.displayLabel ?? '';
+    _pickup = TextEditingController(text: initialPickup);
+    _dropoff = TextEditingController(text: initialDropoff);
+    _pickupFocus = FocusNode();
+    _dropoffFocus = FocusNode();
+    _recent = [...MockLocations.recentDestinations];
+    _pickup.addListener(_rebuild);
+    _dropoff.addListener(_rebuild);
+    _pickupFocus.addListener(_onPickupFocus);
+    _dropoffFocus.addListener(_onDropoffFocus);
+  }
+
+  void _onPickupFocus() {
+    if (_pickupFocus.hasFocus) {
+      setState(() {
+        _activeField = _RouteField.pickup;
+        _dropoffSuggestions = [];
+        _dropoffSearching = false;
+      });
+    }
+    _rebuild();
+  }
+
+  void _onDropoffFocus() {
+    if (_dropoffFocus.hasFocus) {
+      setState(() {
+        _activeField = _RouteField.dropoff;
+        _pickupSuggestions = [];
+        _pickupSearching = false;
+      });
+    }
+    _rebuild();
+  }
+
+  void _rebuild() => setState(() {});
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _pickup.removeListener(_rebuild);
+    _dropoff.removeListener(_rebuild);
+    _pickupFocus.removeListener(_onPickupFocus);
+    _dropoffFocus.removeListener(_onDropoffFocus);
+    _pickup.dispose();
+    _dropoff.dispose();
+    _pickupFocus.dispose();
+    _dropoffFocus.dispose();
+    super.dispose();
+  }
+
+  void _scheduleSearch({required bool pickup, required String query}) {
+    if (_applyingSelection) return;
+    _searchDebounce?.cancel();
+    final q = query.trim();
+    if (q.length < 2) {
+      setState(() {
+        if (pickup) {
+          _pickupSuggestions = [];
+          _pickupSearching = false;
+        } else {
+          _dropoffSuggestions = [];
+          _dropoffSearching = false;
+        }
+      });
+      return;
+    }
+
+    setState(() {
+      _activeField = pickup ? _RouteField.pickup : _RouteField.dropoff;
+      if (pickup) {
+        _pickupSearching = true;
+        _dropoffSuggestions = [];
+        _dropoffSearching = false;
+      } else {
+        _dropoffSearching = true;
+        _pickupSuggestions = [];
+        _pickupSearching = false;
+      }
+    });
+
+    _searchDebounce = Timer(const Duration(milliseconds: 400), () async {
+      final results = await _placeSearch.search(q);
+      if (!mounted) return;
+      setState(() {
+        if (pickup) {
+          _pickupSuggestions = results;
+          _pickupSearching = false;
+        } else {
+          _dropoffSuggestions = results;
+          _dropoffSearching = false;
+        }
+      });
+    });
+  }
+
+  void _clearSuggestions({required bool pickup, bool dismissActive = true}) {
+    setState(() {
+      if (dismissActive) _activeField = null;
+      if (pickup) {
+        _pickupSuggestions = [];
+        _pickupSearching = false;
+      } else {
+        _dropoffSuggestions = [];
+        _dropoffSearching = false;
+      }
+    });
+  }
+
+  void _commitRouteFromFields() {
+    final session = ref.read(rideSessionProvider);
+    final pickupText = _pickup.text.trim();
+    if (pickupText.isNotEmpty && session.pickup.name != pickupText) {
+      ref.read(rideSessionProvider.notifier).setPickup(
+            session.pickup.copyWith(
+              name: pickupText,
+              address: pickupText,
+              isCurrentLocation: false,
+            ),
+          );
+    }
+
+    final dropText = _dropoff.text.trim();
+    if (dropText.isNotEmpty && session.dropoff?.name != dropText) {
+      final existing = session.dropoff;
+      ref.read(rideSessionProvider.notifier).setDropoff(
+            (existing ?? const LocationPoint(name: '', address: '', latitude: 14.55, longitude: 121.02))
+                .copyWith(name: dropText, address: dropText),
+          );
+    }
+  }
+
+  void _applyToField({
+    required bool pickup,
+    required LocationPoint point,
+  }) {
+    _searchDebounce?.cancel();
+    _applyingSelection = true;
+
+    final label = point.isCurrentLocation ? '' : point.displayLabel;
+
+    setState(() {
+      if (pickup) {
+        _pickup.value = TextEditingValue(
+          text: label,
+          selection: TextSelection.collapsed(offset: label.length),
+        );
+        _pickupSuggestions = [];
+        _pickupSearching = false;
+      } else {
+        _dropoff.value = TextEditingValue(
+          text: label,
+          selection: TextSelection.collapsed(offset: label.length),
+        );
+        _dropoffSuggestions = [];
+        _dropoffSearching = false;
+        _recent = [point, ..._recent.where((e) => e.name != point.name)];
+      }
+      _activeField = null;
+      _applyingSelection = false;
+    });
+
+    if (pickup) {
+      ref.read(rideSessionProvider.notifier).setPickup(point);
+      _pickupFocus.unfocus();
+    } else {
+      ref.read(rideSessionProvider.notifier).setDropoff(point);
+      _dropoffFocus.unfocus();
+    }
+  }
+
+  void _selectPickup(LocationPoint point) => _applyToField(pickup: true, point: point);
+
+  void _selectDropoff(LocationPoint point) => _applyToField(pickup: false, point: point);
+
+  void _selectPlaceForFocusedField(LocationPoint point) {
+    if (_pickupFocus.hasFocus) {
+      _selectPickup(point);
+    } else if (_dropoffFocus.hasFocus) {
+      _selectDropoff(point);
+    } else if (_pickup.text.trim().isEmpty) {
+      _selectPickup(point);
+    } else {
+      _selectDropoff(point);
+    }
+  }
+
+  Future<void> _openMap(MapPinField field) async {
+    final chosen = await MapPickerSheet.show(context, field: field);
+    if (chosen == null) return;
+    if (field == MapPinField.pickup) {
+      _selectPickup(chosen);
+    } else {
+      _selectDropoff(chosen);
+    }
+  }
+
+  Future<void> _addSaved() async {
+    final current = ref.read(rideSessionProvider).dropoff;
+    if (current == null) return;
+    final ctrl = TextEditingController(text: current.name);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: AppColors.warmCard,
+        title: const Text('Add Saved Place'),
+        content: TextField(
+          controller: ctrl,
+          decoration: const InputDecoration(hintText: 'Saved place name'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, ctrl.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (name == null || name.isEmpty) return;
+    setState(() => _saved.insert(0, current.copyWith(name: name)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = ref.watch(rideSessionProvider);
+    final profile = ref.watch(profileProvider);
+    final mode = session.mode ?? RideMode.motorcycle;
+    final canCompare = _pickup.text.trim().length > 2 && _dropoff.text.trim().length > 2;
+    final showPickupSuggestions = _activeField == _RouteField.pickup &&
+        (_pickupSuggestions.isNotEmpty || _pickupSearching);
+    final showDropoffSuggestions = _activeField == _RouteField.dropoff &&
+        (_dropoffSuggestions.isNotEmpty || _dropoffSearching);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Stack(
+        children: [
+          Positioned(
+            top: -60,
+            right: -40,
+            child: _Halo(260, 0.07),
+          ),
+          Positioned(
+            bottom: 80,
+            left: -60,
+            child: _Halo(200, 0.04),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  child: Row(
+                    children: [
+                      _BackButton(onTap: () => Navigator.pop(context)),
+                      const SizedBox(width: 12),
+                      Text(
+                        'Set Route',
+                        style: AppTextStyles.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.warmCard,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
+                        ),
+                        child: Text(
+                          mode.homeCardTitle,
+                          style: AppTextStyles.textTheme.bodySmall?.copyWith(
+                            color: const Color(0xFF888880),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        LocationInputCard(
+                          pickupController: _pickup,
+                          dropoffController: _dropoff,
+                          pickupFocus: _pickupFocus,
+                          dropoffFocus: _dropoffFocus,
+                          pickupSuggestions: _pickupSuggestions,
+                          dropoffSuggestions: _dropoffSuggestions,
+                          pickupSearching: _pickupSearching,
+                          dropoffSearching: _dropoffSearching,
+                          showPickupSuggestions: showPickupSuggestions,
+                          showDropoffSuggestions: showDropoffSuggestions,
+                          onPickupChanged: (v) => _scheduleSearch(pickup: true, query: v),
+                          onDropoffChanged: (v) => _scheduleSearch(pickup: false, query: v),
+                          onPickupSuggestion: _selectPickup,
+                          onDropoffSuggestion: _selectDropoff,
+                          onPickupMap: () => _openMap(MapPinField.pickup),
+                          onDropoffMap: () => _openMap(MapPinField.dropoff),
+                          onClearPickup: () {
+                            setState(() {
+                              _pickup.clear();
+                              _activeField = _RouteField.pickup;
+                            });
+                            ref.read(rideSessionProvider.notifier).setPickup(MockLocations.currentLocation);
+                            _clearSuggestions(pickup: true, dismissActive: false);
+                          },
+                          onClearDropoff: () {
+                            setState(() {
+                              _dropoff.clear();
+                              _activeField = _RouteField.dropoff;
+                            });
+                            ref.read(rideSessionProvider.notifier).clearDropoff();
+                            _clearSuggestions(pickup: false, dismissActive: false);
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              _ShortcutChip(
+                                icon: Icons.navigation,
+                                label: 'Current Location',
+                                highlighted: true,
+                                onTap: () => _selectPickup(MockLocations.currentLocation),
+                              ),
+                              const SizedBox(width: 8),
+                              _ShortcutChip(
+                                icon: Icons.home_outlined,
+                                label: 'Home',
+                                onTap: () => _selectPlaceForFocusedField(profile.homeLocation),
+                              ),
+                              const SizedBox(width: 8),
+                              _ShortcutChip(
+                                icon: Icons.work_outline,
+                                label: 'Work',
+                                onTap: () => _selectPlaceForFocusedField(profile.workLocation),
+                              ),
+                              const SizedBox(width: 8),
+                              _ShortcutChip(
+                                icon: Icons.add,
+                                label: 'Add Saved',
+                                onTap: _addSaved,
+                              ),
+                              for (final item in _saved) ...[
+                                const SizedBox(width: 8),
+                                _ShortcutChip(
+                                  icon: Icons.place_outlined,
+                                  label: item.name,
+                                  onTap: () => _selectPlaceForFocusedField(item),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Icon(Icons.access_time, size: 10, color: AppColors.onSurfaceVariant),
+                            const SizedBox(width: 6),
+                            Text(
+                              'RECENT',
+                              style: AppTextStyles.textTheme.labelSmall?.copyWith(
+                                letterSpacing: 1.2,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        ..._recent.take(5).map(
+                          (loc) => _RecentTile(
+                            label: loc.name,
+                            onTap: () => _selectPlaceForFocusedField(loc),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: canCompare
+                  ? () {
+                      _commitRouteFromFields();
+                      Navigator.pushNamed(context, AppRoutes.searching);
+                    }
+                  : null,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(56),
+                backgroundColor: canCompare ? AppColors.primaryLime : AppColors.warmCard,
+                foregroundColor: canCompare ? AppColors.onPrimaryLime : const Color(0xFF555555),
+                disabledBackgroundColor: AppColors.warmCard,
+                disabledForegroundColor: const Color(0xFF555555),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              child: const Text(
+                'Compare Rides',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BackButton extends StatelessWidget {
+  const _BackButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.warmCard,
+      shape: const CircleBorder(),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: const SizedBox(width: 36, height: 36, child: Icon(Icons.arrow_back, size: 18)),
+      ),
+    );
+  }
+}
+
+class _Halo extends StatelessWidget {
+  const _Halo(this.size, this.alpha);
+  final double size;
+  final double alpha;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [AppColors.primaryLime.withValues(alpha: alpha), Colors.transparent],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ShortcutChip extends StatelessWidget {
+  const _ShortcutChip({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.highlighted = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: highlighted
+          ? AppColors.primaryLime.withValues(alpha: 0.1)
+          : AppColors.warmCard,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: highlighted
+                  ? AppColors.primaryLime.withValues(alpha: 0.25)
+                  : const Color.fromRGBO(255, 220, 120, 0.07),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 12,
+                  color: highlighted ? AppColors.primaryLime : AppColors.onSurface,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: highlighted ? AppColors.primaryLime : AppColors.onSurface,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RecentTile extends StatelessWidget {
+  const _RecentTile({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(Icons.location_on_outlined, size: 11, color: AppColors.onSurfaceVariant),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(label, style: AppTextStyles.textTheme.bodyMedium),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

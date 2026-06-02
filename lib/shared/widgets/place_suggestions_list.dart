@@ -1,0 +1,81 @@
+import 'package:flutter/material.dart';
+import 'package:rydar/core/constants/app_colors.dart';
+import 'package:rydar/core/constants/app_text_styles.dart';
+import 'package:rydar/data/models/location_point.dart';
+
+class PlaceSuggestionsList extends StatelessWidget {
+  const PlaceSuggestionsList({
+    super.key,
+    required this.suggestions,
+    required this.onSelect,
+    this.loading = false,
+  });
+
+  final List<LocationPoint> suggestions;
+  final ValueChanged<LocationPoint> onSelect;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryLime),
+          ),
+        ),
+      );
+    }
+    if (suggestions.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      children: [
+        for (var i = 0; i < suggestions.length; i++) ...[
+          if (i > 0)
+            const Divider(height: 1, color: Color.fromRGBO(255, 220, 120, 0.06)),
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTapDown: (_) => onSelect(suggestions[i]),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    Icon(Icons.place_outlined, size: 14, color: AppColors.onSurfaceVariant.withValues(alpha: 0.8)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            suggestions[i].name,
+                            style: AppTextStyles.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          if (suggestions[i].address.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              suggestions[i].address,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.textTheme.labelSmall,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
