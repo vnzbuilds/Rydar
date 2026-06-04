@@ -52,7 +52,7 @@ class MapPickerSheet extends StatefulWidget {
   State<MapPickerSheet> createState() => _MapPickerSheetState();
 }
 
-enum MapPinField { pickup, dropoff }
+enum MapPinField { pickup, dropoff, savedPlace }
 
 class _MapPickerSheetState extends State<MapPickerSheet> {
   static const _defaultCenter = LatLng(14.5547, 121.0244);
@@ -71,11 +71,17 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
   var _isMyLocation = true;
   var _confirmed = false;
 
-  Color get _accent => widget.field == MapPinField.pickup
-      ? AppColors.primaryLime
-      : const Color(0xFFFF5050);
+  Color get _accent => switch (widget.field) {
+        MapPinField.pickup => AppColors.primaryLime,
+        MapPinField.dropoff => const Color(0xFFFF5050),
+        MapPinField.savedPlace => AppColors.primaryLime,
+      };
 
-  String get _label => widget.field == MapPinField.pickup ? 'pickup' : 'drop-off';
+  String get _label => switch (widget.field) {
+        MapPinField.pickup => 'pickup',
+        MapPinField.dropoff => 'drop-off',
+        MapPinField.savedPlace => 'saved',
+      };
 
   String get _pinnedAddress {
     if (_isMyLocation) return 'Current Location';
@@ -119,7 +125,8 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
   @override
   void initState() {
     super.initState();
-    _isMyLocation = widget.field == MapPinField.pickup;
+    _isMyLocation =
+        widget.field == MapPinField.pickup || widget.field == MapPinField.savedPlace;
   }
 
   @override

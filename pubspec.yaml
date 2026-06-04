@@ -38,6 +38,8 @@ dependencies:
   latlong2: ^0.9.1
   flutter_svg: ^2.0.17
   http: ^1.2.2
+  shared_preferences: ^2.5.3
+  shared_preferences_web: ^2.4.3
 
 dev_dependencies:
   flutter_test:

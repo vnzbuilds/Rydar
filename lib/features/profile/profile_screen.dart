@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_spacing.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
+import 'package:rydar/data/models/custom_saved_place.dart';
 import 'package:rydar/data/models/location_point.dart';
+import 'package:rydar/shared/widgets/saved_places/new_place_card.dart';
+import 'package:rydar/shared/widgets/saved_places/saved_place_dialogs.dart';
 import 'package:rydar/state/profile_state.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -66,14 +69,54 @@ class ProfileScreen extends ConsumerWidget {
               title: 'Home',
               icon: Icons.home_outlined,
               location: profile.homeLocation,
-              onEdit: () => _editLocation(context, profile.homeLocation, notifier.updateHome),
+              onEdit: () => SavedPlaceDialogs.showCustomPlaceForm(
+                context,
+                ref,
+                title: 'Update Home',
+                subtitle: 'Set your home address',
+                initial: profile.homeLocation.copyWith(name: 'Home'),
+                onSave: (loc) => notifier.updateHome(loc.copyWith(name: 'Home')),
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             _SavedPlaceCard(
               title: 'Work',
               icon: Icons.work_outline,
               location: profile.workLocation,
-              onEdit: () => _editLocation(context, profile.workLocation, notifier.updateWork),
+              onEdit: () => SavedPlaceDialogs.showCustomPlaceForm(
+                context,
+                ref,
+                title: 'Update Work',
+                subtitle: 'Set your work address',
+                initial: profile.workLocation.copyWith(name: 'Work'),
+                onSave: (loc) => notifier.updateWork(loc.copyWith(name: 'Work')),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              'CUSTOM PLACES',
+              style: AppTextStyles.textTheme.labelSmall?.copyWith(
+                letterSpacing: 1.3,
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            for (final place in profile.customPlaces) ...[
+              _CustomPlaceCard(
+                place: place,
+                onEdit: () => SavedPlaceDialogs.showCustomPlaceForm(
+                  context,
+                  ref,
+                  title: 'Edit Place',
+                  subtitle: 'Update this saved location',
+                  editing: place,
+                ),
+                onDelete: () => _confirmDelete(context, ref, place),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            NewPlaceCard(
+              onTap: () => SavedPlaceDialogs.showCustomPlaceForm(context, ref),
             ),
             const SizedBox(height: AppSpacing.lg),
             _AppInfoCard(),
@@ -109,41 +152,30 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _editLocation(
+  Future<void> _confirmDelete(
     BuildContext context,
-    LocationPoint current,
-    ValueChanged<LocationPoint> onSave,
+    WidgetRef ref,
+    CustomSavedPlace place,
   ) async {
-    final nameCtrl = TextEditingController(text: current.name);
-    final addrCtrl = TextEditingController(text: current.address);
-    final result = await showDialog<LocationPoint>(
+    final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.warmCard,
-        title: const Text('Edit saved place'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Name')),
-            const SizedBox(height: AppSpacing.sm),
-            TextField(controller: addrCtrl, decoration: const InputDecoration(labelText: 'Address')),
-          ],
-        ),
+        title: const Text('Remove place?'),
+        content: Text('Delete "${place.location.name}" from your saved places?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           FilledButton(
-            onPressed: () {
-              Navigator.pop(
-                context,
-                current.copyWith(name: nameCtrl.text.trim(), address: addrCtrl.text.trim()),
-              );
-            },
-            child: const Text('Save'),
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFF5050)),
+            child: const Text('Remove'),
           ),
         ],
       ),
     );
-    if (result != null) onSave(result);
+    if (ok == true) {
+      ref.read(profileProvider.notifier).removeCustomPlace(place.id);
+    }
   }
 }
 
@@ -205,6 +237,76 @@ class _SavedPlaceCard extends StatelessWidget {
             onPressed: onEdit,
             icon: const Icon(Icons.edit_outlined, size: 16),
             color: AppColors.onSurfaceVariant,
+            splashRadius: 18,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CustomPlaceCard extends StatelessWidget {
+  const _CustomPlaceCard({
+    required this.place,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final CustomSavedPlace place;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.warmCard,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(Icons.place_outlined, size: 16, color: AppColors.onSurface),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  place.location.name.toUpperCase(),
+                  style: AppTextStyles.textTheme.labelSmall?.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                Text(
+                  place.location.address,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: onEdit,
+            icon: const Icon(Icons.edit_outlined, size: 16),
+            color: AppColors.onSurfaceVariant,
+            splashRadius: 18,
+          ),
+          IconButton(
+            onPressed: onDelete,
+            icon: const Icon(Icons.delete_outline, size: 16),
+            color: const Color(0xFFFF5050),
             splashRadius: 18,
           ),
         ],

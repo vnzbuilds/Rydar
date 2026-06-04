@@ -11,6 +11,7 @@ import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/data/services/place_search_service.dart';
 import 'package:rydar/features/route_entry/map_picker_sheet.dart';
 import 'package:rydar/shared/widgets/location_input.dart';
+import 'package:rydar/shared/widgets/saved_places/saved_place_dialogs.dart';
 import 'package:rydar/state/profile_state.dart';
 import 'package:rydar/state/ride_session.dart';
 
@@ -29,7 +30,6 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
   late final FocusNode _pickupFocus;
   late final FocusNode _dropoffFocus;
   late List<LocationPoint> _recent;
-  final List<LocationPoint> _saved = [];
   final _placeSearch = PlaceSearchService();
 
   List<LocationPoint> _pickupSuggestions = [];
@@ -243,32 +243,6 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
     }
   }
 
-  Future<void> _addSaved() async {
-    final current = ref.read(rideSessionProvider).dropoff;
-    if (current == null) return;
-    final ctrl = TextEditingController(text: current.name);
-    final name = await showDialog<String>(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: AppColors.warmCard,
-        title: const Text('Add Saved Place'),
-        content: TextField(
-          controller: ctrl,
-          decoration: const InputDecoration(hintText: 'Saved place name'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, ctrl.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-    if (name == null || name.isEmpty) return;
-    setState(() => _saved.insert(0, current.copyWith(name: name)));
-  }
-
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(rideSessionProvider);
@@ -391,19 +365,20 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
                                 onTap: () => _selectPlaceForFocusedField(profile.workLocation),
                               ),
                               const SizedBox(width: 8),
-                              _ShortcutChip(
-                                icon: Icons.add,
-                                label: 'Add Saved',
-                                onTap: _addSaved,
-                              ),
-                              for (final item in _saved) ...[
+                              for (final custom in profile.customPlaces) ...[
                                 const SizedBox(width: 8),
                                 _ShortcutChip(
                                   icon: Icons.place_outlined,
-                                  label: item.name,
-                                  onTap: () => _selectPlaceForFocusedField(item),
+                                  label: custom.location.name,
+                                  onTap: () => _selectPlaceForFocusedField(custom.location),
                                 ),
                               ],
+                              const SizedBox(width: 8),
+                              _ShortcutChip(
+                                icon: Icons.add,
+                                label: 'Add Saved',
+                                onTap: () => SavedPlaceDialogs.showAddSavedChooser(context, ref),
+                              ),
                             ],
                           ),
                         ),
