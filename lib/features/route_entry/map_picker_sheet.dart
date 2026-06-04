@@ -41,7 +41,10 @@ class MapPickerSheet extends StatefulWidget {
           curve: Curves.easeOutCubic,
         );
         return SlideTransition(
-          position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(curve),
+          position: Tween<Offset>(
+            begin: const Offset(0, 1),
+            end: Offset.zero,
+          ).animate(curve),
           child: child,
         );
       },
@@ -72,20 +75,22 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
   var _confirmed = false;
 
   Color get _accent => switch (widget.field) {
-        MapPinField.pickup => AppColors.primaryLime,
-        MapPinField.dropoff => const Color(0xFFFF5050),
-        MapPinField.savedPlace => AppColors.primaryLime,
-      };
+    MapPinField.pickup => AppColors.primaryLime,
+    MapPinField.dropoff => const Color(0xFFFF5050),
+    MapPinField.savedPlace => AppColors.primaryLime,
+  };
 
   String get _label => switch (widget.field) {
-        MapPinField.pickup => 'pickup',
-        MapPinField.dropoff => 'drop-off',
-        MapPinField.savedPlace => 'saved',
-      };
+    MapPinField.pickup => 'pickup',
+    MapPinField.dropoff => 'drop-off',
+    MapPinField.savedPlace => 'saved',
+  };
 
   String get _pinnedAddress {
     if (_isMyLocation) return 'Current Location';
-    final hash = (_center.latitude * 1000 + _center.longitude * 1000).round().abs();
+    final hash = (_center.latitude * 1000 + _center.longitude * 1000)
+        .round()
+        .abs();
     return _mockAddresses[hash % _mockAddresses.length];
   }
 
@@ -126,7 +131,8 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
   void initState() {
     super.initState();
     _isMyLocation =
-        widget.field == MapPinField.pickup || widget.field == MapPinField.savedPlace;
+        widget.field == MapPinField.pickup ||
+        widget.field == MapPinField.savedPlace;
   }
 
   @override
@@ -185,7 +191,9 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                   borderRadius: BorderRadius.circular(16),
                   child: Container(
                     decoration: BoxDecoration(
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.08),
+                      ),
                     ),
                     child: Stack(
                       fit: StackFit.expand,
@@ -205,15 +213,14 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                           ),
                           children: [
                             TileLayer(
-                              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              urlTemplate:
+                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                               userAgentPackageName: 'com.rydar.app',
                             ),
                           ],
                         ),
                         IgnorePointer(
-                          child: Center(
-                            child: _CenterPin(accent: _accent),
-                          ),
+                          child: Center(child: _CenterPin(accent: _accent)),
                         ),
                         Positioned(
                           top: 12,
@@ -249,7 +256,9 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                     decoration: BoxDecoration(
                       color: const Color(0xFF1C1C1E),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.07),
+                      ),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -261,7 +270,11 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                             color: _accent.withValues(alpha: 0.12),
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(Icons.location_on, size: 14, color: _accent),
+                          child: Icon(
+                            Icons.location_on,
+                            size: 14,
+                            color: _accent,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -280,18 +293,18 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                               const SizedBox(height: 2),
                               Text(
                                 _pinnedAddress,
-                                style: AppTextStyles.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                ),
+                                style: AppTextStyles.textTheme.bodyMedium
+                                    ?.copyWith(fontWeight: FontWeight.w500),
                               ),
                               if (!_isMyLocation) ...[
                                 const SizedBox(height: 2),
                                 Text(
                                   '${_center.latitude.toStringAsFixed(4)}°N, ${_center.longitude.toStringAsFixed(4)}°E',
-                                  style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                                    color: AppColors.onSurfaceVariant,
-                                    fontSize: 10,
-                                  ),
+                                  style: AppTextStyles.textTheme.labelSmall
+                                      ?.copyWith(
+                                        color: AppColors.onSurfaceVariant,
+                                        fontSize: 10,
+                                      ),
                                 ),
                               ],
                             ],
@@ -307,9 +320,13 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                       onPressed: _confirm,
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
-                        backgroundColor: _confirmed ? const Color(0xFF4ADE80) : _accent,
+                        backgroundColor: _confirmed
+                            ? const Color(0xFF4ADE80)
+                            : _accent,
                         foregroundColor: AppColors.onPrimaryLime,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -320,7 +337,10 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                             _confirmed
                                 ? 'Location Set'
                                 : 'Confirm ${widget.field == MapPinField.pickup ? 'Pickup' : 'Drop-off'} Pin',
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
                           ),
                         ],
                       ),
@@ -367,11 +387,7 @@ class _CenterPin extends StatelessWidget {
             ),
           ),
         ),
-        Container(
-          width: 2,
-          height: 14,
-          color: accent,
-        ),
+        Container(width: 2, height: 14, color: accent),
         Container(
           width: 8,
           height: 8,
@@ -393,7 +409,9 @@ class _MyLocationButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: active ? Colors.white.withValues(alpha: 0.15) : const Color(0xD9111111),
+      color: active
+          ? Colors.white.withValues(alpha: 0.15)
+          : const Color(0xD9111111),
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -402,7 +420,10 @@ class _MyLocationButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 1.5),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.25),
+              width: 1.5,
+            ),
           ),
           child: const Row(
             mainAxisSize: MainAxisSize.min,
@@ -411,7 +432,11 @@ class _MyLocationButton extends StatelessWidget {
               SizedBox(width: 6),
               Text(
                 'My location',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
               ),
             ],
           ),
@@ -442,7 +467,14 @@ class _ZoomButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
           ),
-          child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 18, height: 1)),
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              height: 1,
+            ),
+          ),
         ),
       ),
     );

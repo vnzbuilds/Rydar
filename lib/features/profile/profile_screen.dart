@@ -5,6 +5,7 @@ import 'package:rydar/core/constants/app_spacing.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/data/models/custom_saved_place.dart';
 import 'package:rydar/data/models/location_point.dart';
+import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/saved_places/new_place_card.dart';
 import 'package:rydar/shared/widgets/saved_places/saved_place_dialogs.dart';
 import 'package:rydar/state/profile_state.dart';
@@ -21,132 +22,137 @@ class ProfileScreen extends ConsumerWidget {
 
     return Stack(
       children: [
-        Positioned(
-          top: -60,
-          right: -40,
-          child: _Halo(size: 280, alpha: 0.07),
-        ),
+        Positioned(top: -60, right: -40, child: _Halo(size: 280, alpha: 0.07)),
         Positioned(
           bottom: 100,
           left: -60,
           child: _Halo(size: 220, alpha: 0.04),
         ),
-        ListView(
+        SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          children: [
-            if (onBack != null) ...[
-              TextButton.icon(
-                onPressed: onBack,
-                icon: const Icon(Icons.arrow_back, size: 18),
-                label: const Text('Back'),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.onSurfaceVariant,
-                  alignment: Alignment.centerLeft,
-                  padding: EdgeInsets.zero,
+          child: StaggeredEntrance(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (onBack != null) ...[
+                TextButton.icon(
+                  onPressed: onBack,
+                  icon: const Icon(Icons.arrow_back, size: 18),
+                  label: const Text('Back'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.onSurfaceVariant,
+                    alignment: Alignment.centerLeft,
+                    padding: EdgeInsets.zero,
+                  ),
+                ),
+                const SizedBox(height: 6),
+              ],
+              Text(
+                'Profile',
+                style: AppTextStyles.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 20,
                 ),
               ),
-              const SizedBox(height: 6),
-            ],
-            Text(
-              'Profile',
-              style: AppTextStyles.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w900,
-                fontSize: 20,
+              const SizedBox(height: AppSpacing.lg),
+              _AccountCard(
+                profile: profile,
+                onToggleLogin: notifier.toggleLogin,
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            _AccountCard(profile: profile, onToggleLogin: notifier.toggleLogin),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              'SAVED PLACES',
-              style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                letterSpacing: 1.3,
-                color: AppColors.onSurfaceVariant,
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                'SAVED PLACES',
+                style: AppTextStyles.textTheme.labelSmall?.copyWith(
+                  letterSpacing: 1.3,
+                  color: AppColors.onSurfaceVariant,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _SavedPlaceCard(
-              title: 'Home',
-              icon: Icons.home_outlined,
-              location: profile.homeLocation,
-              onEdit: () => SavedPlaceDialogs.showCustomPlaceForm(
-                context,
-                ref,
-                title: 'Update Home',
-                subtitle: 'Set your home address',
-                initial: profile.homeLocation.copyWith(name: 'Home'),
-                onSave: (loc) => notifier.updateHome(loc.copyWith(name: 'Home')),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _SavedPlaceCard(
-              title: 'Work',
-              icon: Icons.work_outline,
-              location: profile.workLocation,
-              onEdit: () => SavedPlaceDialogs.showCustomPlaceForm(
-                context,
-                ref,
-                title: 'Update Work',
-                subtitle: 'Set your work address',
-                initial: profile.workLocation.copyWith(name: 'Work'),
-                onSave: (loc) => notifier.updateWork(loc.copyWith(name: 'Work')),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              'CUSTOM PLACES',
-              style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                letterSpacing: 1.3,
-                color: AppColors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            for (final place in profile.customPlaces) ...[
-              _CustomPlaceCard(
-                place: place,
+              const SizedBox(height: AppSpacing.sm),
+              _SavedPlaceCard(
+                title: 'Home',
+                icon: Icons.home_outlined,
+                location: profile.homeLocation,
                 onEdit: () => SavedPlaceDialogs.showCustomPlaceForm(
                   context,
                   ref,
-                  title: 'Edit Place',
-                  subtitle: 'Update this saved location',
-                  editing: place,
+                  title: 'Update Home',
+                  subtitle: 'Set your home address',
+                  initial: profile.homeLocation.copyWith(name: 'Home'),
+                  onSave: (loc) =>
+                      notifier.updateHome(loc.copyWith(name: 'Home')),
                 ),
-                onDelete: () => _confirmDelete(context, ref, place),
               ),
               const SizedBox(height: AppSpacing.sm),
-            ],
-            NewPlaceCard(
-              onTap: () => SavedPlaceDialogs.showCustomPlaceForm(context, ref),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            _AppInfoCard(),
-            const SizedBox(height: AppSpacing.lg),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLime,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: const Icon(
-                    Icons.change_history_rounded,
-                    size: 12,
-                    color: AppColors.onPrimaryLime,
-                  ),
+              _SavedPlaceCard(
+                title: 'Work',
+                icon: Icons.work_outline,
+                location: profile.workLocation,
+                onEdit: () => SavedPlaceDialogs.showCustomPlaceForm(
+                  context,
+                  ref,
+                  title: 'Update Work',
+                  subtitle: 'Set your work address',
+                  initial: profile.workLocation.copyWith(name: 'Work'),
+                  onSave: (loc) =>
+                      notifier.updateWork(loc.copyWith(name: 'Work')),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  'RYDAR · Smart Ride Comparison',
-                  style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                  ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                'CUSTOM PLACES',
+                style: AppTextStyles.textTheme.labelSmall?.copyWith(
+                  letterSpacing: 1.3,
+                  color: AppColors.onSurfaceVariant,
                 ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              for (final place in profile.customPlaces) ...[
+                _CustomPlaceCard(
+                  place: place,
+                  onEdit: () => SavedPlaceDialogs.showCustomPlaceForm(
+                    context,
+                    ref,
+                    title: 'Edit Place',
+                    subtitle: 'Update this saved location',
+                    editing: place,
+                  ),
+                  onDelete: () => _confirmDelete(context, ref, place),
+                ),
+                const SizedBox(height: AppSpacing.sm),
               ],
-            ),
-          ],
+              NewPlaceCard(
+                onTap: () =>
+                    SavedPlaceDialogs.showCustomPlaceForm(context, ref),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              _AppInfoCard(),
+              const SizedBox(height: AppSpacing.lg),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryLime,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Icon(
+                      Icons.change_history_rounded,
+                      size: 12,
+                      color: AppColors.onPrimaryLime,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'RYDAR · Smart Ride Comparison',
+                    style: AppTextStyles.textTheme.labelSmall?.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -162,12 +168,19 @@ class ProfileScreen extends ConsumerWidget {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.warmCard,
         title: const Text('Remove place?'),
-        content: Text('Delete "${place.location.name}" from your saved places?'),
+        content: Text(
+          'Delete "${place.location.name}" from your saved places?',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFF5050)),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFFF5050),
+            ),
             child: const Text('Remove'),
           ),
         ],
@@ -274,7 +287,11 @@ class _CustomPlaceCard extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.place_outlined, size: 16, color: AppColors.onSurface),
+            child: const Icon(
+              Icons.place_outlined,
+              size: 16,
+              color: AppColors.onSurface,
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -338,7 +355,9 @@ class _AccountCard extends StatelessWidget {
                     children: [
                       CircleAvatar(
                         radius: 28,
-                        backgroundColor: AppColors.primaryLime.withValues(alpha: 0.15),
+                        backgroundColor: AppColors.primaryLime.withValues(
+                          alpha: 0.15,
+                        ),
                         child: Text(
                           profile.userName.substring(0, 1).toUpperCase(),
                           style: AppTextStyles.textTheme.titleLarge?.copyWith(
@@ -355,28 +374,32 @@ class _AccountCard extends StatelessWidget {
                           children: [
                             Text(
                               profile.userName,
-                              style: AppTextStyles.textTheme.labelLarge?.copyWith(fontSize: 16),
+                              style: AppTextStyles.textTheme.labelLarge
+                                  ?.copyWith(fontSize: 16),
                             ),
                             Text(
                               profile.email,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                                color: AppColors.onSurfaceVariant,
-                              ),
+                              style: AppTextStyles.textTheme.labelSmall
+                                  ?.copyWith(color: AppColors.onSurfaceVariant),
                             ),
                             const SizedBox(height: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
-                                color: AppColors.primaryLime.withValues(alpha: 0.1),
+                                color: AppColors.primaryLime.withValues(
+                                  alpha: 0.1,
+                                ),
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
                                 'Verified',
-                                style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                                  color: AppColors.primaryLime,
-                                ),
+                                style: AppTextStyles.textTheme.labelSmall
+                                    ?.copyWith(color: AppColors.primaryLime),
                               ),
                             ),
                           ],
@@ -389,7 +412,11 @@ class _AccountCard extends StatelessWidget {
                 _AccountAction(label: 'Notifications'),
                 TextButton.icon(
                   onPressed: onToggleLogin,
-                  icon: const Icon(Icons.logout, size: 16, color: Color(0xFFFF5050)),
+                  icon: const Icon(
+                    Icons.logout,
+                    size: 16,
+                    color: Color(0xFFFF5050),
+                  ),
                   label: const Text('Sign Out'),
                   style: TextButton.styleFrom(
                     foregroundColor: const Color(0xFFFF5050),
@@ -410,10 +437,17 @@ class _AccountCard extends StatelessWidget {
                       color: Colors.white.withValues(alpha: 0.05),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.person_outline, size: 28, color: AppColors.onSurfaceVariant),
+                    child: const Icon(
+                      Icons.person_outline,
+                      size: 28,
+                      color: AppColors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Text('Not signed in', style: AppTextStyles.textTheme.labelLarge),
+                  Text(
+                    'Not signed in',
+                    style: AppTextStyles.textTheme.labelLarge,
+                  ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     'Sign in to save your trips and preferences',
@@ -430,7 +464,10 @@ class _AccountCard extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primaryLime,
                       foregroundColor: AppColors.onPrimaryLime,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 14,
+                      ),
                     ),
                   ),
                 ],
@@ -455,7 +492,11 @@ class _AccountAction extends StatelessWidget {
       ),
       child: ListTile(
         title: Text(label, style: AppTextStyles.textTheme.bodySmall),
-        trailing: const Icon(Icons.chevron_right, size: 16, color: AppColors.onSurfaceVariant),
+        trailing: const Icon(
+          Icons.chevron_right,
+          size: 16,
+          color: AppColors.onSurfaceVariant,
+        ),
       ),
     );
   }
@@ -484,7 +525,9 @@ class _AppInfoCard extends StatelessWidget {
                 border: row == rows.last
                     ? null
                     : const Border(
-                        bottom: BorderSide(color: Color.fromRGBO(255, 220, 120, 0.07)),
+                        bottom: BorderSide(
+                          color: Color.fromRGBO(255, 220, 120, 0.07),
+                        ),
                       ),
               ),
               child: ListTile(
@@ -496,7 +539,11 @@ class _AppInfoCard extends StatelessWidget {
                           color: AppColors.onSurfaceVariant,
                         ),
                       )
-                    : const Icon(Icons.chevron_right, size: 16, color: AppColors.onSurfaceVariant),
+                    : const Icon(
+                        Icons.chevron_right,
+                        size: 16,
+                        color: AppColors.onSurfaceVariant,
+                      ),
               ),
             ),
         ],

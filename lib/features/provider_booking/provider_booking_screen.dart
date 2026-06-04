@@ -9,6 +9,7 @@ import 'package:rydar/data/models/booking_record.dart';
 import 'package:rydar/data/models/handoff_payload.dart';
 import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/shared/widgets/app_button.dart';
+import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/state/ride_session.dart';
 
 /// Simulated external provider app — receives handoff payload from RYDAR.
@@ -28,8 +29,7 @@ class _ProviderBookingScreenState extends ConsumerState<ProviderBookingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final handoff =
-        widget.payload ?? ref.watch(rideSessionProvider).handoff;
+    final handoff = widget.payload ?? ref.watch(rideSessionProvider).handoff;
     if (handoff == null) {
       return const Scaffold(body: Center(child: Text('Missing booking data')));
     }
@@ -59,7 +59,7 @@ class _ProviderBookingScreenState extends ConsumerState<ProviderBookingScreen> {
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.marginMobile),
-          child: Column(
+          child: StaggeredEntrance(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -88,8 +88,8 @@ class _ProviderBookingScreenState extends ConsumerState<ProviderBookingScreen> {
                   color: AppColors.surfaceContainer,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
                 ),
-                  child: Row(
-                    children: [
+                child: Row(
+                  children: [
                     Icon(vehicleIcon, color: brand),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
@@ -117,10 +117,7 @@ class _ProviderBookingScreenState extends ConsumerState<ProviderBookingScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              Text(
-                'Payment method',
-                style: AppTextStyles.textTheme.labelLarge,
-              ),
+              Text('Payment method', style: AppTextStyles.textTheme.labelLarge),
               const SizedBox(height: AppSpacing.sm),
               Wrap(
                 spacing: AppSpacing.sm,
@@ -132,7 +129,9 @@ class _ProviderBookingScreenState extends ConsumerState<ProviderBookingScreen> {
                     onSelected: (_) => setState(() => _payment = p),
                     selectedColor: brand.withValues(alpha: 0.3),
                     labelStyle: TextStyle(
-                      color: selected ? Colors.white : AppColors.onSurfaceVariant,
+                      color: selected
+                          ? Colors.white
+                          : AppColors.onSurfaceVariant,
                     ),
                     backgroundColor: AppColors.surfaceContainerHigh,
                   );
@@ -169,14 +168,14 @@ class _ProviderBookingScreenState extends ConsumerState<ProviderBookingScreen> {
   }
 
   Color _scaffoldFor(String code) => switch (code) {
-        'sangka' => const Color(0xFF0D1F12),
-        'happyride' => const Color(0xFF1A1208),
-        'movethem' => const Color(0xFF0A1220),
-        'snatch' => const Color(0xFF0A1A10),
-        'drivein' => const Color(0xFF1A0A0A),
-        'blye_gsm' => const Color(0xFF12101A),
-        _ => AppColors.background,
-      };
+    'sangka' => const Color(0xFF0D1F12),
+    'happyride' => const Color(0xFF1A1208),
+    'movethem' => const Color(0xFF0A1220),
+    'snatch' => const Color(0xFF0A1A10),
+    'drivein' => const Color(0xFF1A0A0A),
+    'blye_gsm' => const Color(0xFF12101A),
+    _ => AppColors.background,
+  };
 
   Widget _readonlyField(String label, String value, IconData icon) {
     return Container(
@@ -184,7 +183,9 @@ class _ProviderBookingScreenState extends ConsumerState<ProviderBookingScreen> {
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.4)),
+        border: Border.all(
+          color: AppColors.outlineVariant.withValues(alpha: 0.4),
+        ),
       ),
       child: Row(
         children: [

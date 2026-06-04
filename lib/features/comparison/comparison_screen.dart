@@ -8,6 +8,8 @@ import 'package:rydar/data/models/provider_quote.dart';
 import 'package:rydar/data/models/quote_label.dart';
 import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/shared/widgets/handoff_bottom_sheet.dart';
+import 'package:rydar/shared/widgets/motion/entrance_delay.dart';
+import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/rydar_top_bar.dart';
 import 'package:rydar/state/ride_session.dart';
 
@@ -26,63 +28,68 @@ class ComparisonScreen extends ConsumerWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Available Rides',
-                  style: AppTextStyles.textTheme.headlineMedium?.copyWith(
-                    fontSize: 20,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${quotes.length} options found',
-                  style: AppTextStyles.textTheme.bodySmall,
-                ),
-                const SizedBox(height: 12),
-                _RouteSummary(
-                  pickup: session.pickup.name,
-                  dropoff: session.dropoff?.name ?? '',
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
-            child: Row(
-              children: [
-                Text(
-                  'Choose the best match',
-                  style: AppTextStyles.textTheme.labelLarge?.copyWith(
-                    color: AppColors.onSurface,
-                  ),
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLime.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: AppColors.primaryLime.withValues(alpha: 0.2),
+          StaggeredEntrance(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Available Rides',
+                      style: AppTextStyles.textTheme.headlineMedium?.copyWith(
+                        fontSize: 20,
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    session.mode?.homeCardTitle ?? 'Ride',
-                    style: AppTextStyles.textTheme.labelMedium?.copyWith(
-                      color: AppColors.primaryLime,
-                      fontWeight: FontWeight.w700,
+                    const SizedBox(height: 4),
+                    Text(
+                      '${quotes.length} options found',
+                      style: AppTextStyles.textTheme.bodySmall,
                     ),
-                  ),
+                    const SizedBox(height: 12),
+                    _RouteSummary(
+                      pickup: session.pickup.name,
+                      dropoff: session.dropoff?.name ?? '',
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
+                child: Row(
+                  children: [
+                    Text(
+                      'Choose the best match',
+                      style: AppTextStyles.textTheme.labelLarge?.copyWith(
+                        color: AppColors.onSurface,
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryLime.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: AppColors.primaryLime.withValues(alpha: 0.2),
+                        ),
+                      ),
+                      child: Text(
+                        session.mode?.homeCardTitle ?? 'Ride',
+                        style: AppTextStyles.textTheme.labelMedium?.copyWith(
+                          color: AppColors.primaryLime,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
           Expanded(
             child: Center(
@@ -94,24 +101,31 @@ class ComparisonScreen extends ConsumerWidget {
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (_, i) {
                     final quote = quotes[i];
-                    return _QuoteCard(
-                      quote: quote,
-                      selected: selected?.providerCode == quote.providerCode,
-                      onTap: () {
-                        ref.read(rideSessionProvider.notifier).selectQuote(quote);
-                        final payload = HandoffPayload(
-                          providerCode: quote.providerCode,
-                          providerName: quote.providerName,
-                          mode: session.mode!,
-                          pickup: session.pickup,
-                          dropoff: session.dropoff!,
-                          quote: quote,
-                          seatCount: session.seatCount,
-                          bookingToken: quote.bookingToken,
-                        );
-                        ref.read(rideSessionProvider.notifier).setHandoff(payload);
-                        HandoffBottomSheet.show(context, payload);
-                      },
+                    return entranceAt(
+                      i + 2,
+                      _QuoteCard(
+                        quote: quote,
+                        selected: selected?.providerCode == quote.providerCode,
+                        onTap: () {
+                          ref
+                              .read(rideSessionProvider.notifier)
+                              .selectQuote(quote);
+                          final payload = HandoffPayload(
+                            providerCode: quote.providerCode,
+                            providerName: quote.providerName,
+                            mode: session.mode!,
+                            pickup: session.pickup,
+                            dropoff: session.dropoff!,
+                            quote: quote,
+                            seatCount: session.seatCount,
+                            bookingToken: quote.bookingToken,
+                          );
+                          ref
+                              .read(rideSessionProvider.notifier)
+                              .setHandoff(payload);
+                          HandoffBottomSheet.show(context, payload);
+                        },
+                      ),
                     );
                   },
                 ),
@@ -227,8 +241,8 @@ class _QuoteCard extends StatelessWidget {
               color: selected
                   ? AppColors.primaryLime.withValues(alpha: 0.4)
                   : badge.isBestValue
-                      ? AppColors.primaryLime.withValues(alpha: 0.25)
-                      : const Color.fromRGBO(255, 220, 120, 0.07),
+                  ? AppColors.primaryLime.withValues(alpha: 0.25)
+                  : const Color.fromRGBO(255, 220, 120, 0.07),
               width: selected ? 1.5 : 1,
             ),
           ),
@@ -264,10 +278,11 @@ class _QuoteCard extends StatelessWidget {
                           children: [
                             Text(
                               quote.providerName,
-                              style: AppTextStyles.textTheme.labelLarge?.copyWith(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                              ),
+                              style: AppTextStyles.textTheme.labelLarge
+                                  ?.copyWith(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                             ),
                             if (badge.label.isNotEmpty)
                               Container(
@@ -281,11 +296,12 @@ class _QuoteCard extends StatelessWidget {
                                 ),
                                 child: Text(
                                   badge.label,
-                                  style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                                    color: badge.foreground,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0,
-                                  ),
+                                  style: AppTextStyles.textTheme.labelSmall
+                                      ?.copyWith(
+                                        color: badge.foreground,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0,
+                                      ),
                                 ),
                               ),
                           ],
@@ -318,7 +334,10 @@ class _QuoteCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              const Divider(height: 1, color: Color.fromRGBO(255, 220, 120, 0.06)),
+              const Divider(
+                height: 1,
+                color: Color.fromRGBO(255, 220, 120, 0.06),
+              ),
               const SizedBox(height: 10),
               Align(
                 alignment: Alignment.centerRight,

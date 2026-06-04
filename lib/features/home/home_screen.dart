@@ -7,6 +7,7 @@ import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/core/constants/figma_assets.dart';
 import 'package:rydar/shared/widgets/figma_network_image.dart';
 import 'package:rydar/data/models/ride_mode.dart';
+import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/state/profile_state.dart';
 import 'package:rydar/state/ride_session.dart';
 
@@ -67,7 +68,7 @@ class HomeScreen extends ConsumerWidget {
                   AppSpacing.marginMobile,
                   AppSpacing.lg,
                 ),
-                child: Column(
+                child: StaggeredEntrance(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
@@ -91,10 +92,11 @@ class HomeScreen extends ConsumerWidget {
                             const SizedBox(width: AppSpacing.sm),
                             Text(
                               'RYDAR',
-                              style: AppTextStyles.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -0.4,
-                              ),
+                              style: AppTextStyles.textTheme.titleMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: -0.4,
+                                  ),
                             ),
                           ],
                         ),
@@ -102,10 +104,8 @@ class HomeScreen extends ConsumerWidget {
                           color: AppColors.warmCard,
                           shape: const CircleBorder(),
                           child: InkWell(
-                            onTap: () => Navigator.pushNamed(
-                              context,
-                              AppRoutes.profile,
-                            ),
+                            onTap: () =>
+                                Navigator.pushNamed(context, AppRoutes.profile),
                             customBorder: const CircleBorder(),
                             child: Container(
                               width: 36,
@@ -113,7 +113,12 @@ class HomeScreen extends ConsumerWidget {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: const Color.fromRGBO(255, 220, 120, 0.07),
+                                  color: const Color.fromRGBO(
+                                    255,
+                                    220,
+                                    120,
+                                    0.07,
+                                  ),
                                 ),
                               ),
                               child: const Icon(Icons.person_outline, size: 18),
@@ -147,7 +152,9 @@ class HomeScreen extends ConsumerWidget {
                       assetPath: FigmaAssets.motoIllustration,
                       networkUrl: FigmaAssets.motoIllustrationNetwork,
                       onTap: () {
-                        ref.read(rideSessionProvider.notifier).setMode(RideMode.motorcycle);
+                        ref
+                            .read(rideSessionProvider.notifier)
+                            .setMode(RideMode.motorcycle);
                         Navigator.pushNamed(context, AppRoutes.routeEntry);
                       },
                     ),
@@ -156,11 +163,14 @@ class HomeScreen extends ConsumerWidget {
                       title: 'Car',
                       badge: 'COMFORT',
                       badgeFilled: false,
-                      subtitle: 'Comfort & Space • Up to\n6 seats, climate controlled.',
+                      subtitle:
+                          'Comfort & Space • Up to\n6 seats, climate controlled.',
                       assetPath: FigmaAssets.carIllustration,
                       networkUrl: FigmaAssets.carIllustrationNetwork,
                       onTap: () {
-                        ref.read(rideSessionProvider.notifier).setMode(RideMode.car);
+                        ref
+                            .read(rideSessionProvider.notifier)
+                            .setMode(RideMode.car);
                         Navigator.pushNamed(context, AppRoutes.seatSelection);
                       },
                     ),
@@ -226,7 +236,9 @@ class _ModeCard extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
+            border: Border.all(
+              color: const Color.fromRGBO(255, 220, 120, 0.07),
+            ),
           ),
           child: Row(
             children: [
@@ -238,7 +250,10 @@ class _ModeCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: badgeFilled
                               ? AppColors.primaryLime
@@ -285,7 +300,9 @@ class _ModeCard extends StatelessWidget {
                   width: 110,
                   height: title == 'MotoTaxi' ? 72 : 68,
                   opacity: title == 'MotoTaxi' ? 0.4 : 0.35,
-                  fallbackIcon: title == 'MotoTaxi' ? Icons.two_wheeler : Icons.directions_car,
+                  fallbackIcon: title == 'MotoTaxi'
+                      ? Icons.two_wheeler
+                      : Icons.directions_car,
                 ),
               ),
             ],
@@ -344,7 +361,11 @@ class _RecentDest extends StatelessWidget {
               ],
             ),
           ),
-          Icon(Icons.chevron_right, size: 15, color: AppColors.onSurfaceVariant),
+          Icon(
+            Icons.chevron_right,
+            size: 15,
+            color: AppColors.onSurfaceVariant,
+          ),
         ],
       ),
     );

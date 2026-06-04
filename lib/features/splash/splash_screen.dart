@@ -3,6 +3,7 @@ import 'package:rydar/app/routes.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_spacing.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
+import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
@@ -13,7 +14,9 @@ class SplashScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
-          const Positioned.fill(child: CustomPaint(painter: _PerspectiveGridPainter())),
+          const Positioned.fill(
+            child: CustomPaint(painter: _PerspectiveGridPainter()),
+          ),
           Positioned(
             top: -100,
             left: 0,
@@ -60,73 +63,88 @@ class SplashScreen extends StatelessWidget {
             child: Column(
               children: [
                 const Spacer(flex: 4),
-                Container(
-                  width: 88,
-                  height: 88,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLime,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primaryLime.withValues(alpha: 0.30),
-                        blurRadius: 48,
+                StaggeredEntrance(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 88,
+                      height: 88,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryLime,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primaryLime.withValues(
+                              alpha: 0.30,
+                            ),
+                            blurRadius: 48,
+                          ),
+                          BoxShadow(
+                            color: AppColors.primaryLime.withValues(
+                              alpha: 0.10,
+                            ),
+                            blurRadius: 96,
+                          ),
+                        ],
                       ),
-                      BoxShadow(
-                        color: AppColors.primaryLime.withValues(alpha: 0.10),
-                        blurRadius: 96,
-                      ),
-                    ],
-                  ),
-                  child: const Center(child: _BrandGlyph()),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                Text(
-                  'RYDAR',
-                  style: AppTextStyles.textTheme.displayLarge?.copyWith(
-                    color: AppColors.onSurface,
-                    fontSize: 58,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -1.8,
-                    height: 1,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'SMART RIDE COMPARISON',
-                  style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                    letterSpacing: 2.4,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                Container(
-                  width: 40,
-                  height: 1.5,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLime.withValues(alpha: 0.65),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                SizedBox(
-                  width: 235,
-                  child: Text(
-                    'Compare rides across all providers.',
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.onSurfaceVariant,
-                      fontSize: 14.5,
-                      height: 1.7,
+                      child: const Center(child: _BrandGlyph()),
                     ),
-                  ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Text(
+                      'RYDAR',
+                      style: AppTextStyles.textTheme.displayLarge?.copyWith(
+                        color: AppColors.onSurface,
+                        fontSize: 58,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -1.8,
+                        height: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'SMART RIDE COMPARISON',
+                      style: AppTextStyles.textTheme.labelSmall?.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                        letterSpacing: 2.4,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Container(
+                      width: 40,
+                      height: 1.5,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryLime.withValues(alpha: 0.65),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    SizedBox(
+                      width: 235,
+                      child: Text(
+                        'Compare rides across all providers.',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.textTheme.bodyMedium?.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                          fontSize: 14.5,
+                          height: 1.7,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const Spacer(flex: 3),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.marginMobile),
-                  child: Column(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.marginMobile,
+                  ),
+                  child: StaggeredEntrance(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       FilledButton(
-                        onPressed: () => Navigator.pushReplacementNamed(context, AppRoutes.home),
+                        onPressed: () => Navigator.pushReplacementNamed(
+                          context,
+                          AppRoutes.home,
+                        ),
                         style: FilledButton.styleFrom(
                           minimumSize: const Size.fromHeight(58),
                           backgroundColor: AppColors.primaryLime,
@@ -146,7 +164,10 @@ class SplashScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       TextButton(
-                        onPressed: () => Navigator.pushReplacementNamed(context, AppRoutes.home),
+                        onPressed: () => Navigator.pushReplacementNamed(
+                          context,
+                          AppRoutes.home,
+                        ),
                         child: Text(
                           'I already have an account',
                           style: AppTextStyles.textTheme.labelLarge?.copyWith(
@@ -213,10 +234,7 @@ class _BrandGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(46, 46),
-      painter: _BrandGlyphPainter(),
-    );
+    return CustomPaint(size: const Size(46, 46), painter: _BrandGlyphPainter());
   }
 }
 

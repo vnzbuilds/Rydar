@@ -8,6 +8,7 @@ import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/data/mock/mock_provider_service.dart';
 import 'package:rydar/shared/widgets/provider_shimmer_tile.dart';
 import 'package:rydar/shared/widgets/provider_vehicle_icon.dart';
+import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/satellite_signal_animation.dart';
 import 'package:rydar/state/ride_session.dart';
 
@@ -25,12 +26,36 @@ class _SearchingScreenState extends ConsumerState<SearchingScreen> {
   var _cancelled = false;
 
   static const _providers = [
-    _ScanProvider(name: 'Sangka', color: Color(0xFF22D3EE), type: ProviderVehicleType.car),
-    _ScanProvider(name: 'MoveTHEM', color: Color(0xFFF472B6), type: ProviderVehicleType.moto),
-    _ScanProvider(name: 'HappyRide', color: Color(0xFFEAB308), type: ProviderVehicleType.van),
-    _ScanProvider(name: 'Grab', color: Color(0xFFF5F5F5), type: ProviderVehicleType.car),
-    _ScanProvider(name: 'DriveIn', color: Color(0xFF34D399), type: ProviderVehicleType.suv),
-    _ScanProvider(name: 'PeekRide', color: AppColors.primaryLime, type: ProviderVehicleType.van),
+    _ScanProvider(
+      name: 'Sangka',
+      color: Color(0xFF22D3EE),
+      type: ProviderVehicleType.car,
+    ),
+    _ScanProvider(
+      name: 'MoveTHEM',
+      color: Color(0xFFF472B6),
+      type: ProviderVehicleType.moto,
+    ),
+    _ScanProvider(
+      name: 'HappyRide',
+      color: Color(0xFFEAB308),
+      type: ProviderVehicleType.van,
+    ),
+    _ScanProvider(
+      name: 'Grab',
+      color: Color(0xFFF5F5F5),
+      type: ProviderVehicleType.car,
+    ),
+    _ScanProvider(
+      name: 'DriveIn',
+      color: Color(0xFF34D399),
+      type: ProviderVehicleType.suv,
+    ),
+    _ScanProvider(
+      name: 'PeekRide',
+      color: AppColors.primaryLime,
+      type: ProviderVehicleType.van,
+    ),
   ];
 
   @override
@@ -46,7 +71,9 @@ class _SearchingScreenState extends ConsumerState<SearchingScreen> {
     ref.read(rideSessionProvider.notifier).setSearching(true);
 
     try {
-      final quotes = await ref.read(mockProviderServiceProvider).fetchQuotes(request);
+      final quotes = await ref
+          .read(mockProviderServiceProvider)
+          .fetchQuotes(request);
       if (!mounted || _cancelled) return;
       await Future<void>.delayed(const Duration(milliseconds: 500));
       if (!mounted || _cancelled) return;
@@ -73,85 +100,91 @@ class _SearchingScreenState extends ConsumerState<SearchingScreen> {
                 child: SizedBox(
                   width: math.min(780, constraints.maxWidth),
                   height: constraints.maxHeight,
-                  child: Column(
+                  child: StaggeredEntrance(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 200,
-                  width: double.infinity,
-                  child: const Center(
-                    child: SatelliteSignalAnimation(size: 200),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Finding the best rates...',
-                        style: AppTextStyles.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 22,
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 200,
+                        width: double.infinity,
+                        child: const Center(
+                          child: SatelliteSignalAnimation(size: 200),
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Scanning multiple networks for your ride.',
-                        style: AppTextStyles.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Finding the best rates...',
+                              style: AppTextStyles.textTheme.titleLarge
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 22,
+                                  ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Scanning multiple networks for your ride.',
+                              style: AppTextStyles.textTheme.bodyMedium
+                                  ?.copyWith(color: AppColors.onSurfaceVariant),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-                    decoration: BoxDecoration(
-                      color: AppColors.warmCard.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.08)),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'CHECKING PROVIDERS',
-                          style: AppTextStyles.sectionLabel,
+                      const SizedBox(height: 16),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                          decoration: BoxDecoration(
+                            color: AppColors.warmCard.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: const Color.fromRGBO(255, 220, 120, 0.08),
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'CHECKING PROVIDERS',
+                                style: AppTextStyles.sectionLabel,
+                              ),
+                              const SizedBox(height: 12),
+                              _ProviderFlickerGrid(providers: _providers),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: 12),
-                        _ProviderFlickerGrid(providers: _providers),
-                      ],
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        _cancelled = true;
-                        Navigator.pop(context);
-                      },
-                      icon: const Icon(Icons.close, size: 14),
-                      label: const Text('Cancel Search'),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(52),
-                        foregroundColor: const Color(0xFF888880),
-                        backgroundColor: AppColors.warmCard,
-                        side: const BorderSide(color: Color.fromRGBO(255, 255, 255, 0.07)),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       ),
-                    ),
-                  ),
-                ),
+                      const Spacer(),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              _cancelled = true;
+                              Navigator.pop(context);
+                            },
+                            icon: const Icon(Icons.close, size: 14),
+                            label: const Text('Cancel Search'),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(52),
+                              foregroundColor: const Color(0xFF888880),
+                              backgroundColor: AppColors.warmCard,
+                              side: const BorderSide(
+                                color: Color.fromRGBO(255, 255, 255, 0.07),
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -177,19 +210,13 @@ class _ProviderFlickerGridState extends State<_ProviderFlickerGrid>
     with SingleTickerProviderStateMixin {
   late final AnimationController _shimmer;
 
-  static const _phases = [
-    0.0,
-    1.05,
-    2.15,
-    3.35,
-    4.55,
-    5.75,
-  ];
+  static const _phases = [0.0, 1.05, 2.15, 3.35, 4.55, 5.75];
 
   @override
   void initState() {
     super.initState();
-    _shimmer = AnimationController(vsync: this, duration: _kShimmerLoop)..repeat();
+    _shimmer = AnimationController(vsync: this, duration: _kShimmerLoop)
+      ..repeat();
   }
 
   @override
@@ -215,25 +242,25 @@ class _ProviderFlickerGridState extends State<_ProviderFlickerGrid>
             return SizedBox(
               height: gridHeight,
               child: GridView.builder(
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: cols,
-                    mainAxisSpacing: gap,
-                    crossAxisSpacing: gap,
-                    childAspectRatio: cellW / cellH,
-                  ),
-                  itemCount: widget.providers.length,
-                  itemBuilder: (_, i) {
-                    final p = widget.providers[i];
-                    return ProviderShimmerTile(
-                      name: p.name,
-                      color: p.color,
-                      vehicleType: p.type,
-                      shimmerT: _shimmer.value,
-                      phase: _phases[i % _phases.length],
-                    );
-                  },
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: cols,
+                  mainAxisSpacing: gap,
+                  crossAxisSpacing: gap,
+                  childAspectRatio: cellW / cellH,
                 ),
+                itemCount: widget.providers.length,
+                itemBuilder: (_, i) {
+                  final p = widget.providers[i];
+                  return ProviderShimmerTile(
+                    name: p.name,
+                    color: p.color,
+                    vehicleType: p.type,
+                    shimmerT: _shimmer.value,
+                    phase: _phases[i % _phases.length],
+                  );
+                },
+              ),
             );
           },
         );
@@ -243,7 +270,11 @@ class _ProviderFlickerGridState extends State<_ProviderFlickerGrid>
 }
 
 class _ScanProvider {
-  const _ScanProvider({required this.name, required this.color, required this.type});
+  const _ScanProvider({
+    required this.name,
+    required this.color,
+    required this.type,
+  });
   final String name;
   final Color color;
   final ProviderVehicleType type;

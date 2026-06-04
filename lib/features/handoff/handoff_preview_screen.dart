@@ -5,6 +5,7 @@ import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/core/utils/formatters.dart';
 import 'package:rydar/data/models/ride_mode.dart';
+import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/rydar_top_bar.dart';
 import 'package:rydar/state/ride_session.dart';
 
@@ -15,9 +16,7 @@ class HandoffPreviewScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final handoff = ref.watch(rideSessionProvider).handoff;
     if (handoff == null) {
-      return const Scaffold(
-        body: Center(child: Text('No handoff data')),
-      );
+      return const Scaffold(body: Center(child: Text('No handoff data')));
     }
 
     final rideLabel = handoff.mode == RideMode.motorcycle
@@ -33,7 +32,8 @@ class HandoffPreviewScreen extends ConsumerWidget {
       appBar: const RydarTopBar(title: 'RYDAR'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
-        child: Column(
+        child: StaggeredEntrance(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
               width: 84,
@@ -49,11 +49,7 @@ class HandoffPreviewScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              child: Icon(
-                vehicleIcon,
-                size: 38,
-                color: brandColor,
-              ),
+              child: Icon(vehicleIcon, size: 38, color: brandColor),
             ),
             const SizedBox(height: 18),
             Text(
@@ -165,9 +161,8 @@ class HandoffPreviewScreen extends ConsumerWidget {
                           ),
                           child: Text(
                             'Fixed Price',
-                            style: AppTextStyles.textTheme.labelMedium?.copyWith(
-                              color: AppColors.primaryLime,
-                            ),
+                            style: AppTextStyles.textTheme.labelMedium
+                                ?.copyWith(color: AppColors.primaryLime),
                           ),
                         ),
                       ],
@@ -189,7 +184,10 @@ class HandoffPreviewScreen extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline, color: AppColors.secondaryCyan),
+                  const Icon(
+                    Icons.info_outline,
+                    color: AppColors.secondaryCyan,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -277,9 +275,7 @@ class _SurfaceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.warmCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color.fromRGBO(255, 220, 120, 0.07),
-        ),
+        border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
       ),
       child: child,
     );

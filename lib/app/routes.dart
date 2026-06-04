@@ -62,13 +62,31 @@ abstract final class AppRoutes {
     }
   }
 
-  static MaterialPageRoute<dynamic> _page(
-    Widget child,
-    RouteSettings settings,
-  ) {
-    return MaterialPageRoute(
+  static Route<dynamic> _page(Widget child, RouteSettings settings) {
+    return PageRouteBuilder<dynamic>(
       settings: settings,
-      builder: (_) => child,
+      transitionDuration: const Duration(milliseconds: 320),
+      reverseTransitionDuration: const Duration(milliseconds: 280),
+      pageBuilder: (_, animation, __) => child,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        if (MediaQuery.disableAnimationsOf(context)) return child;
+
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.028),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

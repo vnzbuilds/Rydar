@@ -5,6 +5,7 @@ import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_spacing.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/shared/widgets/car_seat_diagram.dart';
+import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/state/ride_session.dart';
 
 class SeatSelectionScreen extends ConsumerStatefulWidget {
@@ -55,88 +56,110 @@ class _SeatSelectionScreenState extends ConsumerState<SeatSelectionScreen> {
           SafeArea(
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                  child: Row(
-                    children: [
-                      Material(
-                        color: AppColors.warmCard,
-                        shape: const CircleBorder(),
-                        child: InkWell(
-                          onTap: () => Navigator.pop(context),
-                          customBorder: const CircleBorder(),
-                          child: const SizedBox(
-                            width: 36,
-                            height: 36,
-                            child: Icon(Icons.arrow_back, size: 18),
+                StaggeredEntrance(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                      child: Row(
+                        children: [
+                          Material(
+                            color: AppColors.warmCard,
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              onTap: () => Navigator.pop(context),
+                              customBorder: const CircleBorder(),
+                              child: const SizedBox(
+                                width: 36,
+                                height: 36,
+                                child: Icon(Icons.arrow_back, size: 18),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Text(
-                        'Select Seats',
-                        style: AppTextStyles.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Center(child: _SeatToggle(seats: _seats, onChanged: (s) => setState(() => _seats = s))),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      CarSeatDiagram(seats: _seats),
-                      const SizedBox(height: AppSpacing.md),
-                      Text(
-                        isSix ? 'Large / XL SUV' : 'Standard Sedan',
-                        style: AppTextStyles.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 22,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 36),
-                        child: Text(
-                          isSix
-                              ? 'Spacious seating for up to 6 passengers. Perfect for groups or extra luggage.'
-                              : 'Comfortable seating for up to 4 passengers. Ideal for everyday rides.',
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.textTheme.bodyMedium?.copyWith(
-                            color: AppColors.onSurfaceVariant,
-                            height: 1.6,
+                          const SizedBox(width: AppSpacing.md),
+                          Text(
+                            'Select Seats',
+                            style: AppTextStyles.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w900,
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: () {
-                        ref.read(rideSessionProvider.notifier).setSeatCount(_seats);
-                        Navigator.pushNamed(context, AppRoutes.routeEntry);
-                      },
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(56),
-                        backgroundColor: AppColors.primaryLime,
-                        foregroundColor: AppColors.onPrimaryLime,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      child: const Text(
-                        'Set Pickup & Drop-off →',
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                        ],
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Center(
+                      child: _SeatToggle(
+                        seats: _seats,
+                        onChanged: (s) => setState(() => _seats = s),
+                      ),
+                    ),
+                  ],
+                ),
+                Expanded(
+                  child: Center(
+                    child: StaggeredEntrance(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        CarSeatDiagram(seats: _seats),
+                        const SizedBox(height: AppSpacing.md),
+                        Text(
+                          isSix ? 'Large / XL SUV' : 'Standard Sedan',
+                          style: AppTextStyles.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 22,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 36),
+                          child: Text(
+                            isSix
+                                ? 'Spacious seating for up to 6 passengers. Perfect for groups or extra luggage.'
+                                : 'Comfortable seating for up to 4 passengers. Ideal for everyday rides.',
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.textTheme.bodyMedium?.copyWith(
+                              color: AppColors.onSurfaceVariant,
+                              height: 1.6,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                ),
+                StaggeredEntrance(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: () {
+                            ref
+                                .read(rideSessionProvider.notifier)
+                                .setSeatCount(_seats);
+                            Navigator.pushNamed(context, AppRoutes.routeEntry);
+                          },
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(56),
+                            backgroundColor: AppColors.primaryLime,
+                            foregroundColor: AppColors.onPrimaryLime,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          child: const Text(
+                            'Set Pickup & Drop-off →',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -188,7 +211,9 @@ class _SeatToggle extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: active ? AppColors.onPrimaryLime : const Color(0xFF666666),
+                color: active
+                    ? AppColors.onPrimaryLime
+                    : const Color(0xFF666666),
               ),
             ),
           ),

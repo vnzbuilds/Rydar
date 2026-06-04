@@ -8,6 +8,7 @@ import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/core/utils/formatters.dart';
 import 'package:rydar/data/models/booking_record.dart';
 import 'package:rydar/data/models/ride_mode.dart';
+import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/state/ride_session.dart';
 
 class HistoryScreen extends ConsumerWidget {
@@ -60,98 +61,107 @@ class HistoryScreen extends ConsumerWidget {
             ),
           ),
         ),
-        ListView(
+        SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          children: [
-            const SizedBox(height: 4),
-            if (onBack != null) ...[
-              TextButton.icon(
-                onPressed: onBack,
-                icon: const Icon(Icons.arrow_back, size: 18),
-                label: const Text('Back'),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.onSurfaceVariant,
-                  alignment: Alignment.centerLeft,
-                  padding: EdgeInsets.zero,
+          child: StaggeredEntrance(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 4),
+              if (onBack != null) ...[
+                TextButton.icon(
+                  onPressed: onBack,
+                  icon: const Icon(Icons.arrow_back, size: 18),
+                  label: const Text('Back'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.onSurfaceVariant,
+                    alignment: Alignment.centerLeft,
+                    padding: EdgeInsets.zero,
+                  ),
+                ),
+                const SizedBox(height: 6),
+              ],
+              Text(
+                'Ride History',
+                style: AppTextStyles.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w900,
                 ),
               ),
-              const SizedBox(height: 6),
-            ],
-            Text(
-              'Ride History',
-              style: AppTextStyles.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w900,
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                '${bookings.length} past rides',
+                style: AppTextStyles.textTheme.bodySmall?.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              '${bookings.length} past rides',
-              style: AppTextStyles.textTheme.bodySmall?.copyWith(
-                color: AppColors.onSurfaceVariant,
-              ),
-            ),
-            if (savedRoutes.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.lg),
-              Row(
-                children: [
-                  const Icon(Icons.bookmark_rounded, size: 12, color: AppColors.primaryLime),
-                  const SizedBox(width: 6),
-                  Text(
-                    'SAVED ROUTES',
-                    style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                      letterSpacing: 1.3,
-                      fontWeight: FontWeight.w700,
+              if (savedRoutes.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.bookmark_rounded,
+                      size: 12,
                       color: AppColors.primaryLime,
                     ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'SAVED ROUTES',
+                      style: AppTextStyles.textTheme.labelSmall?.copyWith(
+                        letterSpacing: 1.3,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primaryLime,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                for (final booking in savedRoutes) ...[
+                  _SavedRouteCard(
+                    pickup: booking.payload.pickup.name,
+                    dropoff: booking.payload.dropoff.name,
+                    onTap: () => _rebook(context, ref, booking),
                   ),
+                  const SizedBox(height: AppSpacing.sm),
                 ],
+              ],
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                'ALL RIDES',
+                style: AppTextStyles.textTheme.labelSmall?.copyWith(
+                  letterSpacing: 1.3,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              for (final booking in savedRoutes) ...[
-                _SavedRouteCard(
-                  pickup: booking.payload.pickup.name,
-                  dropoff: booking.payload.dropoff.name,
-                  onTap: () => _rebook(context, ref, booking),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-            ],
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              'ALL RIDES',
-              style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                letterSpacing: 1.3,
-                fontWeight: FontWeight.w700,
-                color: AppColors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            if (bookings.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 32),
-                child: Text(
-                  'No rides yet.\nCompare and book to see history here.',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.onSurfaceVariant,
+              if (bookings.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 32),
+                  child: Text(
+                    'No rides yet.\nCompare and book to see history here.',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
                   ),
-                ),
-              )
-            else
-              for (final booking in bookings) ...[
-                _HistoryCard(
-                  providerName: booking.payload.providerName,
-                  providerColor: booking.payload.quote.brandColor ?? AppColors.primaryLime,
-                  pickup: booking.payload.pickup.name,
-                  dropoff: booking.payload.dropoff.name,
-                  fare: Formatters.fare(booking.payload.quote.estimatedFare),
-                  dateText: dateFmt.format(booking.confirmedAt),
-                  modeLabel: booking.payload.mode.homeCardTitle,
-                  onRebook: () => _rebook(context, ref, booking),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-          ],
+                )
+              else
+                for (final booking in bookings) ...[
+                  _HistoryCard(
+                    providerName: booking.payload.providerName,
+                    providerColor:
+                        booking.payload.quote.brandColor ??
+                        AppColors.primaryLime,
+                    pickup: booking.payload.pickup.name,
+                    dropoff: booking.payload.dropoff.name,
+                    fare: Formatters.fare(booking.payload.quote.estimatedFare),
+                    dateText: dateFmt.format(booking.confirmedAt),
+                    modeLabel: booking.payload.mode.homeCardTitle,
+                    onRebook: () => _rebook(context, ref, booking),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+            ],
+          ),
         ),
       ],
     );
@@ -224,7 +234,11 @@ class _SavedRouteCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        const Icon(Icons.location_on, size: 10, color: Color(0xFFFF5050)),
+                        const Icon(
+                          Icons.location_on,
+                          size: 10,
+                          color: Color(0xFFFF5050),
+                        ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
@@ -242,7 +256,10 @@ class _SavedRouteCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.warmCard,
                   borderRadius: BorderRadius.circular(999),
@@ -304,7 +321,9 @@ class _HistoryCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: providerColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: providerColor.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: providerColor.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Center(
                   child: Container(
@@ -415,7 +434,10 @@ class _HistoryCard extends StatelessWidget {
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.primaryLime,
                   backgroundColor: AppColors.primaryLime.withValues(alpha: 0.1),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),

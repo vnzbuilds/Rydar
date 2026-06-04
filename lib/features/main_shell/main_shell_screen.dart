@@ -35,7 +35,28 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: IndexedStack(index: _tab.index, children: bodies),
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 280),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) {
+          if (MediaQuery.disableAnimationsOf(context)) return child;
+          return FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.03),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          );
+        },
+        child: KeyedSubtree(
+          key: ValueKey(_tab),
+          child: bodies[_tab.index],
+        ),
+      ),
       bottomNavigationBar: RydarBottomNav(
         current: RydarNavItem.values[_tab.index],
         onTap: (item) => setState(() => _tab = MainShellTab.values[item.index]),
