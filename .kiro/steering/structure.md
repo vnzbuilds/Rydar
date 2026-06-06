@@ -1,5 +1,7 @@
 # Project Structure
 
+## Current Layout
+
 ```
 lib/
 ├── main.dart              # Entry point, initializes storage & ProviderScope
@@ -11,37 +13,87 @@ lib/
 │   ├── constants/         # Design tokens: colors, spacing, text styles, strings, asset paths
 │   └── utils/             # Utility functions (formatters, etc.)
 ├── data/
-│   ├── mock/              # Mock provider services and location data
+│   ├── mock/              # LEGACY — mock provider service (→ FareEngine)
 │   ├── models/            # Immutable data classes (ride mode, quotes, locations, bookings)
 │   ├── services/          # Service classes (e.g., place search)
 │   └── storage/           # Local persistence (shared_preferences wrappers)
-├── features/              # Feature-based screen organization (one folder per screen/flow)
+├── features/
 │   ├── home/
-│   ├── route_entry/
-│   ├── searching/
+│   ├── route_entry/       # Route inputs + map picker sheet
+│   ├── searching/         # LEGACY copy: "scanning providers" → "computing estimates"
 │   ├── comparison/
 │   ├── seat_selection/
-│   ├── handoff/
-│   ├── provider_booking/
+│   ├── handoff/           # KEEP — handoff summary before external app exit
+│   ├── provider_booking/  # LEGACY — fake in-app partner UI, REMOVE (Phase 4)
 │   ├── confirmation/
 │   ├── history/
 │   ├── profile/
 │   ├── splash/
-│   └── main_shell/        # Bottom nav shell wrapping home/history/profile
+│   └── main_shell/        # Bottom nav shell
 ├── shared/
-│   └── widgets/           # Reusable UI components
-│       ├── motion/        # Animation wrappers (staggered entrance, fade-slide, etc.)
-│       └── saved_places/  # Saved place dialogs and cards
+│   └── widgets/
+│       ├── motion/
+│       ├── saved_places/
+│       └── handoff_bottom_sheet.dart  # KEEP — refine for external exit
 └── state/                 # Global app state (Riverpod StateNotifiers)
 ```
+
+## Planned Additions (pivot)
+
+```
+lib/data/
+├── fare/                  # NEW — provider profiles, time bands, fare engine
+│   ├── models/            # ProviderProfile, TimeBand, FareEstimate
+│   └── services/          # FareEngine, TimeContext
+├── routing/               # NEW — trip distance/duration (strategy TBD — see map.md)
+└── mock/                  # DEPRECATE — remove after FareEngine ships (Phase 3–4)
+
+lib/features/
+├── map/                   # NEW — primary route map screen (Phase 1)
+│   └── route_map_screen.dart
+└── route_entry/           # Existing — may embed or navigate to map feature
+
+assets/
+├── images/
+├── figma/
+└── data/                  # NEW — bundled NCR datasets (Phase 2)
+    ├── provider_profiles.json   # v0: Angkas only
+    ├── time_bands.json
+    ├── places_ncr.json
+    └── samples/                 # NCR route sampling imports (optional)
+```
+
+## Legacy Code (deprecation schedule)
+
+| Path | Action | Phase |
+|------|--------|-------|
+| `lib/data/mock/mock_provider_service.dart` | Replace with `FareEngine` | 3–4 |
+| `lib/features/provider_booking/` | **Remove** — fake in-app partner UI | 4 |
+| Route `/provider-booking` | **Remove** | 4 |
+| `lib/features/handoff/` | **Keep** — refine for external app exit | 4 |
+| `lib/shared/widgets/handoff_bottom_sheet.dart` | **Keep** — refine | 4 |
+| Route `/handoff` | **Keep** | — |
+| `ProviderQuote.etaMinutes` | Remove from UI; use trip duration only | 4 |
+
+Do not delete legacy code until Phase 4 (except fare engine replaces mock service in Phase 3). New code goes under `fare/`, `routing/`, and `map/`.
 
 ## Conventions
 
 - **Feature folders**: Each screen gets its own folder under `features/`. Screen file is named `{feature}_screen.dart`.
-- **Shared widgets**: Cross-feature widgets go in `shared/widgets/`. Private widgets used only in one screen stay in that screen file (prefixed with `_`).
-- **Constants as abstract final classes**: Design tokens use `abstract final class` with static members (e.g., `AppColors`, `AppSpacing`).
+- **Shared widgets**: Cross-feature widgets go in `shared/widgets/`. Private widgets stay in screen files (prefixed with `_`).
+- **Constants as abstract final classes**: Design tokens use `abstract final class` with static members.
 - **Models are immutable**: Data classes use `const` constructors and `copyWith` methods.
-- **Routing**: Named routes defined as static const strings on `AppRoutes`. Route generation uses a switch in `onGenerateRoute`.
-- **State**: Riverpod `StateNotifier<T>` classes with a companion `StateNotifierProvider`. State classes live in `lib/state/`.
-- **No code generation**: No build_runner, freezed, or json_serializable. Models are hand-written.
-- **Naming**: Files use `snake_case.dart`. Classes use `PascalCase`. Private widgets prefixed with `_`.
+- **Routing**: Named routes on `AppRoutes`; generation via switch in `onGenerateRoute`.
+- **State**: Riverpod `StateNotifier<T>` + `StateNotifierProvider` in `lib/state/`.
+- **No code generation**: Hand-written models; manual JSON parsing.
+- **Naming**: Files `snake_case.dart`; classes `PascalCase`; private widgets prefixed with `_`.
+- **Provider profiles**: Named brands (`angkas`, `grab`); v0 ships Angkas motorcycle only. Each provider has proprietary constants in JSON — not generic anonymous codes.
+
+## Related Docs
+
+- [product.md](product.md) — vision and pivot
+- [fare-engine.md](fare-engine.md) — provider profiles and fare computation
+- [map.md](map.md) — map UX and routing R&D
+- [handoff.md](handoff.md) — external app exit vs mock booking
+- [roadmap.md](roadmap.md) — build phases
+- [tech.md](tech.md) — stack and dependencies
