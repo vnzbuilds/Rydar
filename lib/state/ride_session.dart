@@ -9,6 +9,7 @@ import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/data/models/ride_search_request.dart';
 import 'package:rydar/data/routing/routing_result.dart';
 import 'package:rydar/data/services/location_service.dart';
+import 'package:rydar/state/auth_state.dart';
 
 class RideSession {
   const RideSession({
@@ -129,7 +130,11 @@ class RideSession {
 }
 
 class RideSessionNotifier extends StateNotifier<RideSession> {
-  RideSessionNotifier() : super(const RideSession());
+  RideSessionNotifier(this._canPersistToAccount) : super(const RideSession());
+
+  final bool Function() _canPersistToAccount;
+
+  bool get _persist => _canPersistToAccount();
 
   void setMode(RideMode mode) => state = state.copyWith(mode: mode);
 
@@ -160,21 +165,25 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
 
   void setDropoff(LocationPoint dropoff) {
     final key = _destinationKey(dropoff);
-    final updatedRecent = [
-      dropoff,
-      ...state.recentDestinations.where(
-        (location) => _destinationKey(location) != key,
-      ),
-    ].take(8).toList();
-    state = state.copyWith(
-      dropoff: dropoff,
-      clearPendingOpenedRide: true,
-      recentDestinations: updatedRecent,
-      destinationUseCounts: {
-        ...state.destinationUseCounts,
-        key: (state.destinationUseCounts[key] ?? 0) + 1,
-      },
-    );
+    if (_persist) {
+      final updatedRecent = [
+        dropoff,
+        ...state.recentDestinations.where(
+          (location) => _destinationKey(location) != key,
+        ),
+      ].take(8).toList();
+      state = state.copyWith(
+        dropoff: dropoff,
+        clearPendingOpenedRide: true,
+        recentDestinations: updatedRecent,
+        destinationUseCounts: {
+          ...state.destinationUseCounts,
+          key: (state.destinationUseCounts[key] ?? 0) + 1,
+        },
+      );
+      return;
+    }
+    state = state.copyWith(dropoff: dropoff, clearPendingOpenedRide: true);
   }
 
   void clearDropoff() => state = state.copyWith(clearDropoff: true);
@@ -195,6 +204,7 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
   void setSearching(bool value) => state = state.copyWith(isSearching: value);
 
   void addBooking(BookingRecord record) {
+    if (!_persist) return;
     final key = _destinationKey(record.payload.dropoff);
     state = state.copyWith(
       bookings: [record, ...state.bookings],
@@ -219,6 +229,7 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
     required HandoffPayload payload,
     required String paymentMethod,
   }) {
+    if (!_persist) return;
     final id =
         state.pendingOpenedRideId ??
         'RYD-${DateTime.now().millisecondsSinceEpoch}';
@@ -250,6 +261,31 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
     );
   }
 
+  void clearBookings() {
+    state = state.copyWith(bookings: const []);
+  }
+
+  void clearRecentDestinations() {
+    state = state.copyWith(
+      recentDestinations: const [],
+      destinationUseCounts: const {},
+    );
+  }
+
+  void setRecentDestinations(
+    List<LocationPoint> recent,
+    Map<String, int> useCounts,
+  ) {
+    state = state.copyWith(
+      recentDestinations: recent,
+      destinationUseCounts: useCounts,
+    );
+  }
+
+  void setBookings(List<BookingRecord> bookings) {
+    state = state.copyWith(bookings: bookings);
+  }
+
   void resetFlow() {
     state = RideSession(
       mode: state.mode,
@@ -268,6 +304,9 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
 }
 
 final rideSessionProvider =
-    StateNotifierProvider<RideSessionNotifier, RideSession>(
-      (ref) => RideSessionNotifier(),
-    );
+    StateNotifierProvider<RideSessionNotifier, RideSession>((ref) {
+      return RideSessionNotifier(() {
+        if (!ref.read(supabaseReadyProvider)) return false;
+        return ref.read(authUserProvider).valueOrNull != null;
+      });
+    });

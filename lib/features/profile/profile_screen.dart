@@ -5,11 +5,15 @@ import 'package:rydar/core/constants/app_spacing.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/data/models/custom_saved_place.dart';
 import 'package:rydar/data/models/location_point.dart';
+import 'package:rydar/features/auth/supabase_login_sheet.dart';
+import 'package:rydar/shared/widgets/auth_sign_in_prompt.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/saved_places/new_place_card.dart';
 import 'package:rydar/shared/widgets/saved_places/saved_place_dialogs.dart';
 import 'package:rydar/shared/widgets/shell_page_header.dart';
 import 'package:rydar/shared/widgets/rydar_logo_mark.dart';
+import 'package:rydar/state/auth_state.dart';
+import 'package:rydar/state/main_shell_state.dart';
 import 'package:rydar/state/profile_state.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -19,6 +23,13 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
     final notifier = ref.read(profileProvider.notifier);
+    final authUser = ref.watch(authUserProvider).valueOrNull;
+    final supabaseReady = ref.watch(supabaseReadyProvider);
+    final isLoggedIn = supabaseReady ? authUser != null : profile.isLoggedIn;
+    final displayName =
+        supabaseReady ? (authUser?.displayName ?? 'Rydar user') : profile.userName;
+    final displayEmail =
+        supabaseReady ? (authUser?.email ?? '') : profile.email;
 
     return Stack(
       children: [
@@ -36,8 +47,20 @@ class ProfileScreen extends ConsumerWidget {
               const ShellPageHeader(title: 'Profile'),
               const SizedBox(height: AppSpacing.lg),
               _AccountCard(
-                profile: profile,
-                onToggleLogin: notifier.toggleLogin,
+                isLoggedIn: isLoggedIn,
+                userName: displayName,
+                email: displayEmail,
+                supabaseReady: supabaseReady,
+                onSignIn: () => SupabaseLoginSheet.show(context),
+                onRideHistory: () => ref.read(mainShellTabProvider.notifier).state =
+                    MainShellTab.history,
+                onSignOut: () async {
+                  if (supabaseReady) {
+                    await ref.read(authServiceProvider).signOut();
+                  } else {
+                    notifier.toggleLogin();
+                  }
+                },
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
@@ -52,11 +75,12 @@ class ProfileScreen extends ConsumerWidget {
                 title: 'Home',
                 icon: Icons.home_outlined,
                 location: profile.homeLocation,
-                onEdit: () => SavedPlaceDialogs.showCustomPlaceForm(
+                onEdit: () => _editSavedPlace(
                   context,
                   ref,
                   title: profile.homeLocation == null ? 'Set Home' : 'Update Home',
                   subtitle: 'Save your home address',
+                  placeLabel: 'Home',
                   initial: profile.homeLocation?.copyWith(name: 'Home'),
                   onSave: (loc) =>
                       notifier.updateHome(loc.copyWith(name: 'Home')),
@@ -67,11 +91,12 @@ class ProfileScreen extends ConsumerWidget {
                 title: 'Work',
                 icon: Icons.work_outline,
                 location: profile.workLocation,
-                onEdit: () => SavedPlaceDialogs.showCustomPlaceForm(
+                onEdit: () => _editSavedPlace(
                   context,
                   ref,
                   title: profile.workLocation == null ? 'Set Work' : 'Update Work',
                   subtitle: 'Save your work address',
+                  placeLabel: 'Work',
                   initial: profile.workLocation?.copyWith(name: 'Work'),
                   onSave: (loc) =>
                       notifier.updateWork(loc.copyWith(name: 'Work')),
@@ -104,8 +129,7 @@ class ProfileScreen extends ConsumerWidget {
               ],
               const SizedBox(height: AppSpacing.sm),
               NewPlaceCard(
-                onTap: () =>
-                    SavedPlaceDialogs.showCustomPlaceForm(context, ref),
+                onTap: () => _addCustomPlace(context, ref),
               ),
               const SizedBox(height: AppSpacing.lg),
               _AppInfoCard(),
@@ -132,6 +156,45 @@ class ProfileScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _editSavedPlace(
+    BuildContext context,
+    WidgetRef ref, {
+    required String title,
+    required String subtitle,
+    required String placeLabel,
+    LocationPoint? initial,
+    required void Function(LocationPoint location) onSave,
+  }) async {
+    final ok = await AuthSignInPrompt.offerSignIn(
+      context,
+      ref,
+      title: 'Sign up to save $placeLabel',
+      message:
+          'Create an account to sync $placeLabel and other saved places across devices.',
+    );
+    if (!ok || !context.mounted) return;
+    await SavedPlaceDialogs.showCustomPlaceForm(
+      context,
+      ref,
+      title: title,
+      subtitle: subtitle,
+      initial: initial,
+      onSave: onSave,
+    );
+  }
+
+  Future<void> _addCustomPlace(BuildContext context, WidgetRef ref) async {
+    final ok = await AuthSignInPrompt.offerSignIn(
+      context,
+      ref,
+      title: 'Sign up to save places',
+      message:
+          'Create an account to keep Home, Work, and custom places synced in the cloud.',
+    );
+    if (!ok || !context.mounted) return;
+    await SavedPlaceDialogs.showCustomPlaceForm(context, ref);
   }
 
   Future<void> _confirmDelete(
@@ -315,10 +378,23 @@ class _CustomPlaceCard extends StatelessWidget {
 }
 
 class _AccountCard extends StatelessWidget {
-  const _AccountCard({required this.profile, required this.onToggleLogin});
+  const _AccountCard({
+    required this.isLoggedIn,
+    required this.userName,
+    required this.email,
+    required this.supabaseReady,
+    required this.onSignIn,
+    required this.onRideHistory,
+    required this.onSignOut,
+  });
 
-  final ProfileState profile;
-  final VoidCallback onToggleLogin;
+  final bool isLoggedIn;
+  final String userName;
+  final String email;
+  final bool supabaseReady;
+  final VoidCallback onSignIn;
+  final VoidCallback onRideHistory;
+  final VoidCallback onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -328,7 +404,7 @@ class _AccountCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
       ),
-      child: profile.isLoggedIn
+      child: isLoggedIn
           ? Column(
               children: [
                 Padding(
@@ -341,7 +417,9 @@ class _AccountCard extends StatelessWidget {
                           alpha: 0.15,
                         ),
                         child: Text(
-                          profile.userName.substring(0, 1).toUpperCase(),
+                          userName.isNotEmpty
+                              ? userName.substring(0, 1).toUpperCase()
+                              : '?',
                           style: AppTextStyles.textTheme.titleLarge?.copyWith(
                             color: AppColors.primaryLime,
                             fontWeight: FontWeight.w900,
@@ -355,12 +433,12 @@ class _AccountCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              profile.userName,
+                              userName,
                               style: AppTextStyles.textTheme.labelLarge
                                   ?.copyWith(fontSize: 16),
                             ),
                             Text(
-                              profile.email,
+                              email,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTextStyles.textTheme.labelSmall
@@ -390,10 +468,9 @@ class _AccountCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                _AccountAction(label: 'Ride History'),
-                _AccountAction(label: 'Notifications'),
+                _AccountAction(label: 'Ride History', onTap: onRideHistory),
                 TextButton.icon(
-                  onPressed: onToggleLogin,
+                  onPressed: onSignOut,
                   icon: const Icon(
                     Icons.logout,
                     size: 16,
@@ -432,7 +509,9 @@ class _AccountCard extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Sign in to save your trips and preferences',
+                    supabaseReady
+                        ? 'Sign in to sync saved places and ride history'
+                        : 'Sign in to save your trips and preferences',
                     textAlign: TextAlign.center,
                     style: AppTextStyles.textTheme.bodySmall?.copyWith(
                       color: AppColors.onSurfaceVariant,
@@ -440,7 +519,7 @@ class _AccountCard extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   FilledButton.icon(
-                    onPressed: onToggleLogin,
+                    onPressed: onSignIn,
                     icon: const Icon(Icons.login, size: 16),
                     label: const Text('Sign In'),
                     style: FilledButton.styleFrom(
@@ -460,9 +539,10 @@ class _AccountCard extends StatelessWidget {
 }
 
 class _AccountAction extends StatelessWidget {
-  const _AccountAction({required this.label});
+  const _AccountAction({required this.label, this.onTap});
 
   final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -473,6 +553,7 @@ class _AccountAction extends StatelessWidget {
         ),
       ),
       child: ListTile(
+        onTap: onTap,
         title: Text(label, style: AppTextStyles.textTheme.bodySmall),
         trailing: const Icon(
           Icons.chevron_right,

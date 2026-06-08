@@ -3,6 +3,7 @@ import 'package:rydar/features/comparison/comparison_screen.dart';
 import 'package:rydar/features/confirmation/confirmation_screen.dart';
 import 'package:rydar/data/models/handoff_payload.dart';
 import 'package:rydar/features/main_shell/main_shell_screen.dart';
+import 'package:rydar/state/main_shell_state.dart';
 import 'package:rydar/features/provider_booking/provider_booking_screen.dart';
 import 'package:rydar/features/route_entry/route_entry_screen.dart';
 import 'package:rydar/features/searching/searching_screen.dart';

@@ -46,6 +46,29 @@ abstract final class RydarSheetMotion {
     );
   }
 
+  static Future<T?> showDraggableBottomSheet<T>({
+    required BuildContext context,
+    required WidgetBuilder builder,
+    bool barrierDismissible = true,
+  }) {
+    return showGeneralDialog<T>(
+      context: context,
+      barrierDismissible: barrierDismissible,
+      barrierLabel: 'Dismiss',
+      barrierColor: Colors.transparent,
+      transitionDuration: Duration.zero,
+      pageBuilder: (ctx, _, __) {
+        return RydarAnimatedSheetOverlay(
+          onDismissed: () {
+            if (Navigator.canPop(ctx)) Navigator.pop(ctx);
+          },
+          sheet: _KeyboardAwareBottomSheet(child: builder(ctx)),
+        );
+      },
+      transitionBuilder: (_, __, ___, child) => child,
+    );
+  }
+
   /// Bottom sheet via [showGeneralDialog] — no modal route ghost barriers.
   static Future<T?> showBottomSheet<T>({
     required BuildContext context,
@@ -62,7 +85,7 @@ abstract final class RydarSheetMotion {
       transitionDuration: motionEnabled ? sheetDuration : Duration.zero,
       pageBuilder: (ctx, _, __) => Align(
         alignment: Alignment.bottomCenter,
-        child: builder(ctx),
+        child: _KeyboardAwareBottomSheet(child: builder(ctx)),
       ),
       transitionBuilder: (ctx, animation, _, child) {
         if (!motionEnabled) {
@@ -260,6 +283,25 @@ class RydarAnimatedSheetOverlayState extends State<RydarAnimatedSheetOverlay>
               : sheet,
         ),
       ],
+    );
+  }
+}
+
+/// Lifts bottom sheets above the software keyboard (showGeneralDialog does not
+/// resize like [showModalBottomSheet] with isScrollControlled).
+class _KeyboardAwareBottomSheet extends StatelessWidget {
+  const _KeyboardAwareBottomSheet({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: child,
     );
   }
 }

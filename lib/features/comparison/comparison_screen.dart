@@ -399,8 +399,6 @@ class _QuoteCard extends StatelessWidget {
             border: Border.all(
               color: selected
                   ? AppColors.primaryLime.withValues(alpha: 0.4)
-                  : badge.isBestValue
-                  ? AppColors.primaryLime.withValues(alpha: 0.25)
                   : const Color.fromRGBO(255, 220, 120, 0.07),
               width: selected ? 1.5 : 1,
             ),
@@ -556,9 +554,9 @@ class _QuoteBadge {
     switch (label) {
       case QuoteLabel.cheapest:
         return const _QuoteBadge(
-          label: 'Cheapest',
-          background: Color(0x264ADE80),
-          foreground: Color(0xFF4ADE80),
+          label: '',
+          background: Colors.transparent,
+          foreground: Colors.transparent,
           isBestValue: false,
         );
       case QuoteLabel.fastest:

@@ -4,8 +4,10 @@ import 'package:rydar/app/app.dart';
 import 'package:rydar/app/routes.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/data/fare/services/fare_engine.dart';
+import 'package:rydar/data/services/supabase_bootstrap.dart';
 import 'package:rydar/data/storage/onboarding_storage.dart';
 import 'package:rydar/data/storage/saved_places_storage.dart';
+import 'package:rydar/shared/widgets/account_cloud_sync.dart';
 import 'package:rydar/state/profile_state.dart';
 
 Future<void> main() async {
@@ -15,6 +17,7 @@ Future<void> main() async {
     final savedPlacesStorage = await SavedPlacesStorage.create();
     final onboardingComplete = await OnboardingStorage.isComplete();
     final fareEngine = await FareEngine.loadFromAssets();
+    await SupabaseBootstrap.initialize();
 
     runApp(
       ProviderScope(
@@ -22,8 +25,10 @@ Future<void> main() async {
           savedPlacesStorageProvider.overrideWithValue(savedPlacesStorage),
           fareEngineProvider.overrideWithValue(fareEngine),
         ],
-        child: RydarApp(
-          initialRoute: onboardingComplete ? AppRoutes.home : AppRoutes.splash,
+        child: AccountCloudSync(
+          child: RydarApp(
+            initialRoute: onboardingComplete ? AppRoutes.home : AppRoutes.splash,
+          ),
         ),
       ),
     );

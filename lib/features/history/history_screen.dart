@@ -8,6 +8,7 @@ import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/core/utils/formatters.dart';
 import 'package:rydar/data/models/booking_record.dart';
 import 'package:rydar/data/models/ride_mode.dart';
+import 'package:rydar/shared/widgets/auth_sign_in_prompt.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/provider_logo.dart';
 import 'package:rydar/shared/widgets/shell_page_header.dart';
@@ -30,6 +31,8 @@ class HistoryScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const ShellPageHeader(title: 'Ride Activity'),
+            const SizedBox(height: AppSpacing.sm),
+            AuthSignInPrompt.historyBanner(context, ref),
             const SizedBox(height: AppSpacing.xs),
             Text(
               '${bookings.length} last rides opened',

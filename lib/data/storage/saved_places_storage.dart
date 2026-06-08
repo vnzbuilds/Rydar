@@ -113,6 +113,9 @@ abstract final class SavedPlacesJson {
         'latitude': p.latitude,
         'longitude': p.longitude,
         'isCurrentLocation': p.isCurrentLocation,
+        if (p.venueName != null) 'venueName': p.venueName,
+        if (p.venueId != null) 'venueId': p.venueId,
+        if (p.pickupKind != null) 'pickupKind': p.pickupKind,
       };
 
   static LocationPoint? optionalLocationFromJson(Map<String, dynamic>? json) {
@@ -125,6 +128,9 @@ abstract final class SavedPlacesJson {
       latitude: (json['latitude'] as num?)?.toDouble() ?? 0,
       longitude: (json['longitude'] as num?)?.toDouble() ?? 0,
       isCurrentLocation: json['isCurrentLocation'] as bool? ?? false,
+      venueName: json['venueName'] as String?,
+      venueId: json['venueId'] as String?,
+      pickupKind: json['pickupKind'] as String?,
     );
   }
 

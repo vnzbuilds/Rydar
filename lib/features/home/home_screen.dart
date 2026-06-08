@@ -9,6 +9,7 @@ import 'package:rydar/core/constants/figma_assets.dart';
 import 'package:rydar/data/models/location_point.dart';
 import 'package:rydar/shared/widgets/figma_network_image.dart';
 import 'package:rydar/data/models/ride_mode.dart';
+import 'package:rydar/shared/widgets/auth_sign_in_prompt.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/rydar_logo_mark.dart';
 import 'package:rydar/shared/widgets/shell_page_header.dart';
@@ -20,7 +21,9 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(rideSessionProvider);
-    final recentDestinations = session.mostUsedDestinations;
+    final isLoggedIn = AuthSignInPrompt.isLoggedInWidget(ref);
+    final recentDestinations =
+        isLoggedIn ? session.mostUsedDestinations : const <LocationPoint>[];
     final hasMostUsedDestinations = recentDestinations.isNotEmpty;
 
     return Stack(
@@ -121,7 +124,7 @@ class HomeScreen extends ConsumerWidget {
                     Text(
                       hasMostUsedDestinations
                           ? 'MOST USED DESTINATIONS'
-                          : 'NO RECENT DESTINATIONS YET',
+                          : 'RECENT DESTINATIONS',
                       style: AppTextStyles.textTheme.labelSmall?.copyWith(
                         letterSpacing: 1.2,
                         color: AppColors.onSurfaceVariant,
@@ -129,14 +132,17 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    if (!hasMostUsedDestinations)
+                    if (!isLoggedIn)
+                      AuthSignInPrompt.destinationsBanner(context, ref)
+                    else if (!hasMostUsedDestinations)
                       Text(
                         'Set a drop-off location to build your frequently used places.',
                         style: AppTextStyles.textTheme.bodySmall?.copyWith(
                           color: AppColors.onSurfaceVariant,
                         ),
                       ),
-                    for (final destination in recentDestinations.take(2)) ...[
+                    if (isLoggedIn)
+                      for (final destination in recentDestinations.take(2)) ...[
                       _RecentDest(
                         icon: _iconForDestination(destination),
                         label: destination.name,

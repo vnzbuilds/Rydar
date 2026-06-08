@@ -26,6 +26,19 @@ if ($RoutingUrl) {
     Write-Host "Routing server: $RoutingUrl" -ForegroundColor Cyan
 }
 
+$SupabaseEnvFile = Join-Path (Split-Path $PSScriptRoot -Parent) 'env\supabase.local.json'
+if (Test-Path $SupabaseEnvFile) {
+    $sb = Get-Content $SupabaseEnvFile -Raw | ConvertFrom-Json
+    if ($sb.SUPABASE_URL) {
+        $defineArgs += "--dart-define=SUPABASE_URL=$($sb.SUPABASE_URL)"
+        Write-Host 'Supabase URL loaded from env/supabase.local.json' -ForegroundColor Cyan
+    }
+    if ($sb.SUPABASE_ANON_KEY) {
+        $defineArgs += "--dart-define=SUPABASE_ANON_KEY=$($sb.SUPABASE_ANON_KEY)"
+        Write-Host 'Supabase anon key loaded from env/supabase.local.json' -ForegroundColor Cyan
+    }
+}
+
 if ($DebugBuild) {
     flutter build apk --debug @defineArgs
     $Apk = 'build\app\outputs\flutter-apk\app-debug.apk'

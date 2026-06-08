@@ -8,9 +8,8 @@ import 'package:rydar/features/profile/profile_screen.dart';
 import 'package:rydar/shared/widgets/background/rydar_ambient_background.dart';
 import 'package:rydar/shared/widgets/bottom_nav.dart';
 import 'package:rydar/state/location_state.dart';
+import 'package:rydar/state/main_shell_state.dart';
 import 'package:rydar/state/ride_session.dart';
-
-enum MainShellTab { home, history, profile }
 
 class MainShellScreen extends ConsumerStatefulWidget {
   const MainShellScreen({super.key, this.initialTab = MainShellTab.home});
@@ -22,13 +21,13 @@ class MainShellScreen extends ConsumerStatefulWidget {
 }
 
 class _MainShellScreenState extends ConsumerState<MainShellScreen> {
-  late MainShellTab _tab;
-
   @override
   void initState() {
     super.initState();
-    _tab = widget.initialTab;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _resolvePickupLocation());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(mainShellTabProvider.notifier).state = widget.initialTab;
+      _resolvePickupLocation();
+    });
   }
 
   Future<void> _resolvePickupLocation() async {
@@ -39,6 +38,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tab = ref.watch(mainShellTabProvider);
     final bodies = [
       const HomeScreen(),
       HistoryScreen(),
@@ -64,35 +64,35 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                   child: SafeArea(
                     bottom: false,
                     child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 280),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    transitionBuilder: (child, animation) {
-                      if (MediaQuery.disableAnimationsOf(context)) {
-                        return child;
-                      }
-                      return FadeTransition(
-                        opacity: animation,
-                        child: SlideTransition(
-                          position: Tween<Offset>(
-                            begin: const Offset(0, 0.03),
-                            end: Offset.zero,
-                          ).animate(animation),
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: KeyedSubtree(
-                      key: ValueKey(_tab),
-                      child: bodies[_tab.index],
+                      duration: const Duration(milliseconds: 280),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) {
+                        if (MediaQuery.disableAnimationsOf(context)) {
+                          return child;
+                        }
+                        return FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(0, 0.03),
+                              end: Offset.zero,
+                            ).animate(animation),
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: KeyedSubtree(
+                        key: ValueKey(tab),
+                        child: bodies[tab.index],
+                      ),
                     ),
-                  ),
                   ),
                 ),
                 RydarBottomNav(
-                  current: RydarNavItem.values[_tab.index],
-                  onTap: (item) =>
-                      setState(() => _tab = MainShellTab.values[item.index]),
+                  current: RydarNavItem.values[tab.index],
+                  onTap: (item) => ref.read(mainShellTabProvider.notifier).state =
+                      MainShellTab.values[item.index],
                 ),
               ],
             ),
