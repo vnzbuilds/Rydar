@@ -19,24 +19,40 @@ class PlaceSearchService {
     final q = query.trim();
     if (q.length < 2) return [];
 
-    final local = await _localMatches(q);
+    final pickupPoints = await NcrPlacesIndex.searchPickupPoints(q);
+    final excludedVenues = await NcrPlacesIndex.venueNamesWithPickupPoints();
+    final local = await _localMatches(q, excludedVenues: excludedVenues);
     try {
       final remote = await _nominatimSearch(q);
-      return _dedupe([...local, ...remote]).take(10).toList();
+      final filteredRemote = remote
+          .where((p) => !_isGenericVenueOnly(p, excludedVenues))
+          .toList();
+      return _dedupe([...pickupPoints, ...local, ...filteredRemote])
+          .take(12)
+          .toList();
     } catch (e) {
       debugPrint('Place search failed: $e');
-      return local.take(8).toList();
+      return _dedupe([...pickupPoints, ...local]).take(10).toList();
     }
   }
 
-  Future<List<LocationPoint>> _localMatches(String query) async {
+  bool _isGenericVenueOnly(LocationPoint point, Set<String> venueNames) {
+    final name = point.name.trim();
+    return venueNames.any((v) => v.toLowerCase() == name.toLowerCase());
+  }
+
+  Future<List<LocationPoint>> _localMatches(
+    String query, {
+    required Set<String> excludedVenues,
+  }) async {
     final lower = query.toLowerCase();
     final landmarks = await NcrPlacesIndex.landmarks();
     return landmarks
         .where(
           (p) =>
-              p.name.toLowerCase().contains(lower) ||
-              p.address.toLowerCase().contains(lower),
+              !excludedVenues.contains(p.name) &&
+              (p.name.toLowerCase().contains(lower) ||
+                  p.address.toLowerCase().contains(lower)),
         )
         .toList();
   }

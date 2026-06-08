@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rydar/app/routes.dart';
@@ -6,6 +8,7 @@ import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/core/utils/formatters.dart';
 import 'package:rydar/data/models/handoff_payload.dart';
 import 'package:rydar/data/models/location_point.dart';
+import 'package:rydar/data/models/payment_method.dart';
 import 'package:rydar/data/models/provider_quote.dart';
 import 'package:rydar/data/models/quote_label.dart';
 import 'package:rydar/data/models/ride_mode.dart';
@@ -18,15 +21,65 @@ import 'package:rydar/shared/widgets/provider_logo.dart';
 import 'package:rydar/shared/widgets/rydar_top_bar.dart';
 import 'package:rydar/state/ride_session.dart';
 
-class ComparisonScreen extends ConsumerWidget {
+class ComparisonScreen extends ConsumerStatefulWidget {
   const ComparisonScreen({super.key});
+
+  @override
+  ConsumerState<ComparisonScreen> createState() => _ComparisonScreenState();
+}
+
+class _ComparisonScreenState extends ConsumerState<ComparisonScreen>
+    with WidgetsBindingObserver {
+  HandoffPayload? _activeHandoff;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        mounted &&
+        _activeHandoff != null) {
+      setState(() => _activeHandoff = null);
+    }
+  }
 
   void _openRouteEntry(BuildContext context) {
     Navigator.pushReplacementNamed(context, AppRoutes.routeEntry);
   }
 
+  void _showHandoff(HandoffPayload payload) {
+    setState(() => _activeHandoff = payload);
+  }
+
+  void _closeHandoff() {
+    if (_activeHandoff == null) return;
+    setState(() => _activeHandoff = null);
+  }
+
+  Future<void> _openProvider(HandoffPayload payload) async {
+    setState(() => _activeHandoff = null);
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+
+    await HandoffBottomSheet.launchProviderFromHandoff(
+      ref: ref,
+      payload: payload,
+      paymentMethod: ref.read(rideSessionProvider).paymentMethod.displayName,
+    );
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final session = ref.watch(rideSessionProvider);
     final quotes = session.quotes;
     final selected = session.selectedQuote;
@@ -41,81 +94,138 @@ class ComparisonScreen extends ConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const RydarTopBar(title: 'RYDAR'),
+              const RydarTopBar(title: 'RYDAR', trailing: SizedBox.shrink()),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-          StaggeredEntrance(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Available Rides',
-                      style: AppTextStyles.textTheme.headlineMedium?.copyWith(
-                        fontSize: 20,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${quotes.length} options found',
-                      style: AppTextStyles.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 12),
-                    if (dropoff != null)
-                      _CompactRouteBar(
-                        pickupLabel: _shortLabel(session.pickup),
-                        dropoffLabel: _shortLabel(dropoff),
-                        onTap: () => _openRouteEntry(context),
-                      ),
-                  ],
-                ),
-              ),
-              if (session.activeRouting != null && dropoff != null) ...[
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: RoutePreviewMap(
-                    pickup: session.pickup,
-                    dropoff: dropoff,
-                    routing: session.activeRouting!,
-                    mapHeight: 140,
-                    showMeta: true,
-                  ),
-                ),
-              ],
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
-                child: Row(
-                  children: [
-                    Text(
-                      'Choose the best match',
-                      style: AppTextStyles.textTheme.labelLarge?.copyWith(
-                        color: AppColors.onSurface,
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLime.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: AppColors.primaryLime.withValues(alpha: 0.2),
+                    StaggeredEntrance(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Available Rides',
+                                style: AppTextStyles.textTheme.headlineMedium
+                                    ?.copyWith(fontSize: 20),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${quotes.length} options found',
+                                style: AppTextStyles.textTheme.bodySmall,
+                              ),
+                              const SizedBox(height: 12),
+                              if (dropoff != null)
+                                _CompactRouteBar(
+                                  pickupLabel: _shortLabel(session.pickup),
+                                  dropoffLabel: _shortLabel(dropoff),
+                                  onTap: () => _openRouteEntry(context),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        session.mode?.homeCardTitle ?? 'Ride',
-                        style: AppTextStyles.textTheme.labelMedium?.copyWith(
-                          color: AppColors.primaryLime,
-                          fontWeight: FontWeight.w700,
+                        if (session.activeRouting != null &&
+                            dropoff != null) ...[
+                          const SizedBox(height: 10),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: RoutePreviewMap(
+                              pickup: session.pickup,
+                              dropoff: dropoff,
+                              routing: session.activeRouting!,
+                              mapHeight: 140,
+                              showMeta: true,
+                            ),
+                          ),
+                        ],
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
+                          child: Row(
+                            children: [
+                              Text(
+                                'Choose the best match',
+                                style: AppTextStyles.textTheme.labelLarge
+                                    ?.copyWith(color: AppColors.onSurface),
+                              ),
+                              const Spacer(),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryLime.withValues(
+                                    alpha: 0.1,
+                                  ),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: AppColors.primaryLime.withValues(
+                                      alpha: 0.2,
+                                    ),
+                                  ),
+                                ),
+                                child: Text(
+                                  session.mode?.homeCardTitle ?? 'Ride',
+                                  style: AppTextStyles.textTheme.labelMedium
+                                      ?.copyWith(
+                                        color: AppColors.primaryLime,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 780),
+                          child: ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                            itemCount: quotes.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 10),
+                            itemBuilder: (_, i) {
+                              final quote = quotes[i];
+                              return entranceAt(
+                                i + 2,
+                                _QuoteCard(
+                                  quote: quote,
+                                  selected:
+                                      selected?.providerCode ==
+                                      quote.providerCode,
+                                  onTap: () {
+                                    if (dropoff == null ||
+                                        session.mode == null) {
+                                      _openRouteEntry(context);
+                                      return;
+                                    }
+                                    ref
+                                        .read(rideSessionProvider.notifier)
+                                        .selectQuote(quote);
+                                    final payload = HandoffPayload(
+                                      providerCode: quote.providerCode,
+                                      providerName: quote.providerName,
+                                      mode: session.mode!,
+                                      pickup: session.pickup,
+                                      dropoff: dropoff,
+                                      quote: quote,
+                                      seatCount: session.seatCount,
+                                    );
+                                    ref
+                                        .read(rideSessionProvider.notifier)
+                                        .setHandoff(payload);
+                                    _showHandoff(payload);
+                                  },
+                                ),
+                              );
+                            },
+                          ),
                         ),
                       ),
                     ),
@@ -124,53 +234,47 @@ class ComparisonScreen extends ConsumerWidget {
               ),
             ],
           ),
-          Expanded(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 780),
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: quotes.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (_, i) {
-                    final quote = quotes[i];
-                    return entranceAt(
-                      i + 2,
-                      _QuoteCard(
-                        quote: quote,
-                        selected: selected?.providerCode == quote.providerCode,
-                        onTap: () {
-                          ref
-                              .read(rideSessionProvider.notifier)
-                              .selectQuote(quote);
-                          final payload = HandoffPayload(
-                            providerCode: quote.providerCode,
-                            providerName: quote.providerName,
-                            mode: session.mode!,
-                            pickup: session.pickup,
-                            dropoff: dropoff!,
-                            quote: quote,
-                            seatCount: session.seatCount,
-                          );
-                          ref
-                              .read(rideSessionProvider.notifier)
-                              .setHandoff(payload);
-                          HandoffBottomSheet.show(context, payload);
-                        },
-                      ),
+          if (_activeHandoff != null)
+            HandoffBottomSheetOverlay(
+              payload: _activeHandoff!,
+              onClose: _closeHandoff,
+              onOpenProvider: () {
+                final payload = _activeHandoff!;
+                unawaited(_openProvider(payload));
+              },
+            ),
+        ],
+      ),
+      bottomNavigationBar: session.pendingOpenedRideId == null
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    ref.read(rideSessionProvider.notifier).resetFlow();
+                    Navigator.pushNamedAndRemoveUntil(
+                      context,
+                      AppRoutes.home,
+                      (route) => false,
                     );
                   },
+                  icon: const Icon(Icons.refresh, size: 16),
+                  label: const Text('Try another ride'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    foregroundColor: AppColors.primaryLime,
+                    backgroundColor: AppColors.warmCard,
+                    side: BorderSide(
+                      color: AppColors.primaryLime.withValues(alpha: 0.24),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 
@@ -353,6 +457,7 @@ class _QuoteCard extends StatelessWidget {
                                       ),
                                 ),
                               ),
+                            _PaymentChip(label: _paymentLabel(quote.rideType)),
                           ],
                         ),
                         const SizedBox(height: 2),
@@ -400,6 +505,40 @@ class _QuoteCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  static String _paymentLabel(String rideType) {
+    final lower = rideType.toLowerCase();
+    if (lower.contains('card')) return 'Card price';
+    return 'Cash price';
+  }
+}
+
+class _PaymentChip extends StatelessWidget {
+  const _PaymentChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.secondaryCyan.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: AppColors.secondaryCyan.withValues(alpha: 0.16),
+        ),
+      ),
+      child: Text(
+        label,
+        style: AppTextStyles.textTheme.labelSmall?.copyWith(
+          color: AppColors.secondaryCyan,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0,
         ),
       ),
     );

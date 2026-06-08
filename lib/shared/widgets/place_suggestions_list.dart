@@ -57,6 +57,19 @@ class PlaceSuggestionsList extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
+                          if (suggestions[i].isSpecificPickupPoint &&
+                              suggestions[i].venueName != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              suggestions[i].venueName!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.textTheme.labelSmall?.copyWith(
+                                color: AppColors.primaryLime.withValues(alpha: 0.85),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                           if (suggestions[i].address.isNotEmpty) ...[
                             const SizedBox(height: 2),
                             Text(
@@ -69,6 +82,26 @@ class PlaceSuggestionsList extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (suggestions[i].pickupKindLabel.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          suggestions[i].pickupKindLabel,
+                          style: AppTextStyles.textTheme.labelSmall?.copyWith(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

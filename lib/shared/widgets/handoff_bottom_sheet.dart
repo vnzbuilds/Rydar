@@ -1,30 +1,76 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/core/utils/formatters.dart';
-import 'package:rydar/data/models/booking_record.dart';
 import 'package:rydar/data/models/handoff_payload.dart';
-import 'package:rydar/data/models/payment_method.dart';
 import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/data/services/provider_app_launcher.dart';
 import 'package:rydar/shared/widgets/provider_logo.dart';
 import 'package:rydar/state/ride_session.dart';
 
-/// Figma Make handoff sheet — compact bottom panel (no scroll on typical phones).
-class HandoffBottomSheet extends ConsumerWidget {
-  const HandoffBottomSheet({super.key, required this.payload});
+/// Inline overlay host — avoids [showModalBottomSheet] ghost barriers on Android.
+class HandoffBottomSheetOverlay extends StatelessWidget {
+  const HandoffBottomSheetOverlay({
+    super.key,
+    required this.payload,
+    required this.onClose,
+    required this.onOpenProvider,
+  });
 
   final HandoffPayload payload;
+  final VoidCallback onClose;
+  final VoidCallback onOpenProvider;
 
-  static Future<void> show(BuildContext context, HandoffPayload payload) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.65),
-      builder: (_) => HandoffBottomSheet(payload: payload),
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onClose,
+          child: ColoredBox(color: Colors.black.withValues(alpha: 0.65)),
+        ),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: HandoffBottomSheet(
+            payload: payload,
+            onClose: onClose,
+            onOpenProvider: onOpenProvider,
+          ),
+        ),
+      ],
     );
+  }
+}
+
+/// Figma Make handoff sheet — compact bottom panel (no scroll on typical phones).
+class HandoffBottomSheet extends ConsumerWidget {
+  const HandoffBottomSheet({
+    super.key,
+    required this.payload,
+    required this.onClose,
+    required this.onOpenProvider,
+  });
+
+  final HandoffPayload payload;
+  final VoidCallback onClose;
+  final VoidCallback onOpenProvider;
+
+  static Future<void> launchProviderFromHandoff({
+    required WidgetRef ref,
+    required HandoffPayload payload,
+    required String paymentMethod,
+  }) async {
+    // Track the last provider app opened for this comparison flow without
+    // clearing the active route. If the user opens another provider after
+    // returning to RYDAR, this replaces the previous pending history item.
+    ref
+        .read(rideSessionProvider.notifier)
+        .recordProviderOpen(payload: payload, paymentMethod: paymentMethod);
+    await const ProviderAppLauncher().openProvider(payload.providerCode);
   }
 
   @override
@@ -65,7 +111,7 @@ class HandoffBottomSheet extends ConsumerWidget {
                     color: AppColors.warmCard,
                     shape: const CircleBorder(),
                     child: InkWell(
-                      onTap: () => Navigator.pop(context),
+                      onTap: onClose,
                       customBorder: const CircleBorder(),
                       child: const SizedBox(
                         width: 26,
@@ -123,14 +169,18 @@ class HandoffBottomSheet extends ConsumerWidget {
                         const SizedBox(height: 8),
                         _routeRow(
                           AppColors.secondaryCyan,
-                          payload.pickup.name,
-                          'Current Location',
+                          payload.pickup.displayLabel,
+                          payload.pickup.isSpecificPickupPoint
+                              ? 'Pickup point'
+                              : payload.pickup.address,
                         ),
                         const SizedBox(height: 8),
                         _routeRow(
                           const Color(0xFFFF6666),
-                          payload.dropoff.name,
-                          'Destination',
+                          payload.dropoff.displayLabel,
+                          payload.dropoff.isSpecificPickupPoint
+                              ? 'Drop-off point'
+                              : payload.dropoff.address,
                         ),
                       ],
                     ),
@@ -189,11 +239,12 @@ class HandoffBottomSheet extends ConsumerWidget {
                                       Formatters.fare(
                                         payload.quote.estimatedFare,
                                       ),
-                                      style: AppTextStyles.priceDisplay.copyWith(
-                                        color: AppColors.primaryLime,
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.w900,
-                                      ),
+                                      style: AppTextStyles.priceDisplay
+                                          .copyWith(
+                                            color: AppColors.primaryLime,
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.w900,
+                                          ),
                                     ),
                                     const SizedBox(height: 4),
                                     Container(
@@ -209,11 +260,13 @@ class HandoffBottomSheet extends ConsumerWidget {
                                       ),
                                       child: Text(
                                         'Fixed Price',
-                                        style: AppTextStyles.textTheme.labelSmall
+                                        style: AppTextStyles
+                                            .textTheme
+                                            .labelSmall
                                             ?.copyWith(
-                                          color: AppColors.primaryLime,
-                                          fontSize: 9,
-                                        ),
+                                              color: AppColors.primaryLime,
+                                              fontSize: 9,
+                                            ),
                                       ),
                                     ),
                                   ],
@@ -225,6 +278,8 @@ class HandoffBottomSheet extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  _copyPickupHint(context),
                   const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.all(10),
@@ -242,7 +297,9 @@ class HandoffBottomSheet extends ConsumerWidget {
                           width: 14,
                           height: 14,
                           decoration: BoxDecoration(
-                            color: AppColors.primaryLime.withValues(alpha: 0.15),
+                            color: AppColors.primaryLime.withValues(
+                              alpha: 0.15,
+                            ),
                             shape: BoxShape.circle,
                           ),
                           child: const Center(
@@ -258,7 +315,9 @@ class HandoffBottomSheet extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'You are about to leave RYDAR and continue in ${payload.providerName}. Please set your pickup and drop-off again in the provider app.',
+                            'Open ${payload.providerName} and paste or search this '
+                            'exact pickup. Pin the map if the app asks for a gate '
+                            'or entrance.',
                             style: AppTextStyles.textTheme.labelSmall?.copyWith(
                               fontSize: 10,
                               height: 1.35,
@@ -279,23 +338,7 @@ class HandoffBottomSheet extends ConsumerWidget {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed: () async {
-                        Navigator.pop(context);
-                        final session = ref.read(rideSessionProvider);
-                        ref.read(rideSessionProvider.notifier).addBooking(
-                              BookingRecord(
-                                id:
-                                    'RYD-${DateTime.now().millisecondsSinceEpoch}',
-                                confirmedAt: DateTime.now(),
-                                payload: payload,
-                                paymentMethod:
-                                    session.paymentMethod.displayName,
-                              ),
-                            );
-                        await const ProviderAppLauncher().openProvider(
-                          payload.providerCode,
-                        );
-                      },
+                      onPressed: onOpenProvider,
                       icon: const Icon(Icons.open_in_new, size: 16),
                       label: Text(
                         'Open ${payload.providerName}',
@@ -313,7 +356,7 @@ class HandoffBottomSheet extends ConsumerWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Continue in ${payload.providerName}. Route prefill is not available in MVP.',
+                    'Provider apps use Google Maps — search the pickup text below.',
                     textAlign: TextAlign.center,
                     style: AppTextStyles.textTheme.labelSmall?.copyWith(
                       color: AppColors.onSurfaceVariant,
@@ -346,6 +389,72 @@ class HandoffBottomSheet extends ConsumerWidget {
         border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
       ),
       child: child,
+    );
+  }
+
+  Widget _copyPickupHint(BuildContext context) {
+    final pickupText = payload.pickup.handoffSearchLabel;
+    final coords =
+        '${payload.pickup.latitude.toStringAsFixed(5)}, ${payload.pickup.longitude.toStringAsFixed(5)}';
+
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.warmCard,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'PICKUP FOR ${payload.providerName.toUpperCase()}',
+            style: _sectionLabel,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            pickupText,
+            style: AppTextStyles.textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              fontSize: 11,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            coords,
+            style: AppTextStyles.textTheme.labelSmall?.copyWith(
+              fontSize: 9,
+              color: AppColors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: pickupText));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Pickup location copied'),
+                    behavior: SnackBarBehavior.floating,
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.copy, size: 14),
+              label: const Text('Copy pickup for provider app'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primaryLime,
+                side: BorderSide(
+                  color: AppColors.primaryLime.withValues(alpha: 0.35),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

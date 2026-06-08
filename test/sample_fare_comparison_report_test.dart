@@ -1,3 +1,5 @@
+// ignore_for_file: unused_element_parameter
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:rydar/data/fare/services/billed_distance_resolver.dart';
@@ -24,7 +26,9 @@ void main() {
     final buffer = StringBuffer()
       ..writeln('')
       ..writeln('=' * 88)
-      ..writeln('RYDAR SAMPLE FARE REPORT — compare with real apps (cash, unless noted)')
+      ..writeln(
+        'RYDAR SAMPLE FARE REPORT — compare with real apps (cash, unless noted)',
+      )
       ..writeln('Generated: ${DateTime.now().toIso8601String()}')
       ..writeln('=' * 88);
 
@@ -60,7 +64,9 @@ void main() {
           '(${scenario.routingProvider}) · ${scenario.durationMin} min',
         );
       if (scenario.referenceNote != null) {
-        buffer.writeln('Reference (from field/V3 data): ${scenario.referenceNote}');
+        buffer.writeln(
+          'Reference (from field/V3 data): ${scenario.referenceNote}',
+        );
       }
       buffer.writeln('-' * 88);
       buffer.writeln(
@@ -80,8 +86,7 @@ void main() {
           distanceKm: b.billedDistanceKm,
           at: TimeContext.sampleDateTime(scenario.timeBlock),
           inNcr: true,
-          usedHaversineDistance:
-              b.source == 'haversine_fallback',
+          usedHaversineDistance: b.source == 'haversine_fallback',
           billedDistance: b,
         );
         final appRef = scenario.appReferenceFare[code];
@@ -99,7 +104,9 @@ void main() {
     buffer
       ..writeln('')
       ..writeln('=' * 88)
-      ..writeln('Reply with: route id, provider, app fare, app km (if shown), match Y/N')
+      ..writeln(
+        'Reply with: route id, provider, app fare, app km (if shown), match Y/N',
+      )
       ..writeln('=' * 88);
 
     // ignore: avoid_print
@@ -157,7 +164,8 @@ List<_Scenario> _sampleScenarios() {
       mapRouteKm: 4.5,
       durationMin: 12,
       timeBlock: TimeBlock.midday,
-      referenceNote: 'V3 anchor 4.5 km · Angkas/Move It/JoyRide midday cash samples',
+      referenceNote:
+          'V3 anchor 4.5 km · Angkas/Move It/JoyRide midday cash samples',
       appReferenceFare: {'angkas': 64, 'moveit': 64, 'joyride': 65},
     ),
     const _Scenario(
@@ -204,7 +212,8 @@ List<_Scenario> _sampleScenarios() {
     ),
     const _Scenario(
       id: 'R4',
-      label: 'Ayala Triangle Gardens, Makati → Festival Mall Alabang Entrance 1',
+      label:
+          'Ayala Triangle Gardens, Makati → Festival Mall Alabang Entrance 1',
       pickup: LocationPoint(
         name: 'Ayala Triangle Gardens, Makati',
         address: 'Paseo de Roxas, Makati',
@@ -284,7 +293,8 @@ List<_Scenario> _sampleScenarios() {
       mapRouteKm: 7.2,
       durationMin: 16,
       timeBlock: TimeBlock.midday,
-      referenceNote: 'No corridor calibration — uses routing km for all providers',
+      referenceNote:
+          'No corridor calibration — uses routing km for all providers',
     ),
     const _Scenario(
       id: 'PITX-MOA',

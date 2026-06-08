@@ -13,6 +13,8 @@ import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/data/services/location_service.dart';
 import 'package:rydar/data/services/place_search_service.dart';
 import 'package:rydar/features/route_entry/map_picker_sheet.dart';
+import 'package:rydar/features/route_entry/pickup_point_picker_sheet.dart';
+import 'package:rydar/data/services/ncr_places_index.dart';
 import 'package:rydar/shared/widgets/location_input.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/saved_places/saved_place_dialogs.dart';
@@ -92,24 +94,64 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
 
   void _onPickupFocus() {
     if (_pickupFocus.hasFocus) {
-      setState(() {
-        _activeField = _RouteField.pickup;
-        _dropoffSuggestions = [];
-        _dropoffSearching = false;
-      });
+      final session = ref.read(rideSessionProvider);
+      final text = _pickup.text.trim();
+      if (text.isNotEmpty && text == session.pickup.displayLabel.trim()) {
+        _clearPickupField(restoreCurrentLocation: false);
+      } else {
+        setState(() {
+          _activeField = _RouteField.pickup;
+          _dropoffSuggestions = [];
+          _dropoffSearching = false;
+        });
+      }
     }
     _rebuild();
   }
 
   void _onDropoffFocus() {
     if (_dropoffFocus.hasFocus) {
-      setState(() {
-        _activeField = _RouteField.dropoff;
-        _pickupSuggestions = [];
-        _pickupSearching = false;
-      });
+      final session = ref.read(rideSessionProvider);
+      final dropoff = session.dropoff;
+      final text = _dropoff.text.trim();
+      if (text.isNotEmpty &&
+          dropoff != null &&
+          text == dropoff.displayLabel.trim()) {
+        _clearDropoffField();
+      } else {
+        setState(() {
+          _activeField = _RouteField.dropoff;
+          _pickupSuggestions = [];
+          _pickupSearching = false;
+        });
+      }
     }
     _rebuild();
+  }
+
+  void _clearPickupField({required bool restoreCurrentLocation}) {
+    _searchDebounce?.cancel();
+    setState(() {
+      _pickup.clear();
+      _activeField = _RouteField.pickup;
+    });
+    ref
+        .read(rideSessionProvider.notifier)
+        .setPickup(MockLocations.unresolvedCurrentLocation);
+    _clearSuggestions(pickup: true, dismissActive: false);
+    if (restoreCurrentLocation) {
+      _resolveDefaultPickupIfNeeded();
+    }
+  }
+
+  void _clearDropoffField() {
+    _searchDebounce?.cancel();
+    setState(() {
+      _dropoff.clear();
+      _activeField = _RouteField.dropoff;
+    });
+    ref.read(rideSessionProvider.notifier).clearDropoff();
+    _clearSuggestions(pickup: false, dismissActive: false);
   }
 
   void _rebuild() => setState(() {});
@@ -292,10 +334,27 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
   }
 
   void _selectPickup(LocationPoint point) =>
-      _applyToField(pickup: true, point: point);
+      unawaited(_selectLocation(point, pickup: true));
 
   void _selectDropoff(LocationPoint point) =>
-      _applyToField(pickup: false, point: point);
+      unawaited(_selectLocation(point, pickup: false));
+
+  Future<void> _selectLocation(LocationPoint point,
+      {required bool pickup}) async {
+    final resolved = await _resolvePickupPointIfNeeded(point);
+    if (resolved == null || !mounted) return;
+    _applyToField(pickup: pickup, point: resolved);
+  }
+
+  Future<LocationPoint?> _resolvePickupPointIfNeeded(LocationPoint point) async {
+    if (point.isSpecificPickupPoint) return point;
+    final needs = await NcrPlacesIndex.needsPickupPointSelection(point);
+    if (!needs) return point;
+    final venue = await NcrPlacesIndex.matchingVenue(point);
+    if (venue == null) return point;
+    if (!mounted) return null;
+    return PickupPointPickerSheet.show(context, venue: venue);
+  }
 
   void _selectPlaceForFocusedField(LocationPoint point) {
     if (_pickupFocus.hasFocus) {
@@ -322,10 +381,12 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
       seedLocation: seed,
     );
     if (chosen == null) return;
+    final resolved = await _resolvePickupPointIfNeeded(chosen);
+    if (resolved == null) return;
     if (field == MapPinField.pickup) {
-      _selectPickup(chosen);
+      _applyToField(pickup: true, point: resolved);
     } else {
-      _selectDropoff(chosen);
+      _applyToField(pickup: false, point: resolved);
     }
   }
 
@@ -450,33 +511,9 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
                           onDropoffSuggestion: _selectDropoff,
                           onPickupMap: () => _openMap(MapPinField.pickup),
                           onDropoffMap: () => _openMap(MapPinField.dropoff),
-                          onClearPickup: () {
-                            setState(() {
-                              _pickup.clear();
-                              _activeField = _RouteField.pickup;
-                            });
-                            ref
-                                .read(rideSessionProvider.notifier)
-                                .setPickup(MockLocations.unresolvedCurrentLocation);
-                            _clearSuggestions(
-                              pickup: true,
-                              dismissActive: false,
-                            );
-                            _resolveDefaultPickupIfNeeded();
-                          },
-                          onClearDropoff: () {
-                            setState(() {
-                              _dropoff.clear();
-                              _activeField = _RouteField.dropoff;
-                            });
-                            ref
-                                .read(rideSessionProvider.notifier)
-                                .clearDropoff();
-                            _clearSuggestions(
-                              pickup: false,
-                              dismissActive: false,
-                            );
-                          },
+                          onClearPickup: () =>
+                              _clearPickupField(restoreCurrentLocation: true),
+                          onClearDropoff: () => _clearDropoffField(),
                         ),
                         const SizedBox(height: 12),
                         SingleChildScrollView(

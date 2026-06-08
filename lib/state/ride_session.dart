@@ -25,6 +25,7 @@ class RideSession {
     this.destinationUseCounts = const {},
     this.bookings = const [],
     this.activeRouting,
+    this.pendingOpenedRideId,
   });
 
   final RideMode? mode;
@@ -40,6 +41,7 @@ class RideSession {
   final Map<String, int> destinationUseCounts;
   final List<BookingRecord> bookings;
   final RoutingResult? activeRouting;
+  final String? pendingOpenedRideId;
 
   bool get canCompare => dropoff != null && dropoff!.name.trim().isNotEmpty;
 
@@ -98,6 +100,8 @@ class RideSession {
     List<BookingRecord>? bookings,
     RoutingResult? activeRouting,
     bool clearActiveRouting = false,
+    String? pendingOpenedRideId,
+    bool clearPendingOpenedRide = false,
   }) {
     return RideSession(
       mode: mode ?? this.mode,
@@ -117,6 +121,9 @@ class RideSession {
       activeRouting: clearActiveRouting
           ? null
           : (activeRouting ?? this.activeRouting),
+      pendingOpenedRideId: clearPendingOpenedRide
+          ? null
+          : (pendingOpenedRideId ?? this.pendingOpenedRideId),
     );
   }
 }
@@ -161,6 +168,7 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
     ].take(8).toList();
     state = state.copyWith(
       dropoff: dropoff,
+      clearPendingOpenedRide: true,
       recentDestinations: updatedRecent,
       destinationUseCounts: {
         ...state.destinationUseCounts,
@@ -203,6 +211,42 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
       clearHandoff: true,
       clearSelectedQuote: true,
       clearDropoff: true,
+      clearPendingOpenedRide: true,
+    );
+  }
+
+  void recordProviderOpen({
+    required HandoffPayload payload,
+    required String paymentMethod,
+  }) {
+    final id =
+        state.pendingOpenedRideId ??
+        'RYD-${DateTime.now().millisecondsSinceEpoch}';
+    final record = BookingRecord(
+      id: id,
+      confirmedAt: DateTime.now(),
+      payload: payload,
+      paymentMethod: paymentMethod,
+    );
+    final withoutPreviousPending = state.bookings
+        .where((booking) => booking.id != state.pendingOpenedRideId)
+        .toList();
+    final key = _destinationKey(payload.dropoff);
+    state = state.copyWith(
+      bookings: [record, ...withoutPreviousPending],
+      recentDestinations: [
+        payload.dropoff,
+        ...state.recentDestinations.where(
+          (location) => _destinationKey(location) != key,
+        ),
+      ].take(8).toList(),
+      destinationUseCounts: {
+        ...state.destinationUseCounts,
+        key: (state.destinationUseCounts[key] ?? 0) + 1,
+      },
+      pendingOpenedRideId: id,
+      clearHandoff: true,
+      clearSelectedQuote: true,
     );
   }
 
@@ -215,6 +259,7 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
       recentDestinations: state.recentDestinations,
       destinationUseCounts: state.destinationUseCounts,
       bookings: state.bookings,
+      pendingOpenedRideId: null,
     );
   }
 

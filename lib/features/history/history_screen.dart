@@ -19,7 +19,6 @@ class HistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bookings = ref.watch(rideSessionProvider).bookings;
-    final savedRoutes = bookings.take(3).toList();
     final dateFmt = DateFormat('MMM d, h:mm a');
 
     return Align(
@@ -30,85 +29,55 @@ class HistoryScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-              const ShellPageHeader(title: 'Ride History'),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '${bookings.length} past rides',
-                style: AppTextStyles.textTheme.bodySmall?.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
+            const ShellPageHeader(title: 'Ride Activity'),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              '${bookings.length} last rides opened',
+              style: AppTextStyles.textTheme.bodySmall?.copyWith(
+                color: AppColors.onSurfaceVariant,
               ),
-              if (savedRoutes.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.lg),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.bookmark_rounded,
-                      size: 12,
-                      color: AppColors.primaryLime,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'SAVED ROUTES',
-                      style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                        letterSpacing: 1.3,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primaryLime,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                for (final booking in savedRoutes) ...[
-                  _SavedRouteCard(
-                    pickup: booking.payload.pickup.name,
-                    dropoff: booking.payload.dropoff.name,
-                    onTap: () => _rebook(context, ref, booking),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
-              ],
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'ALL RIDES',
-                style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                  letterSpacing: 1.3,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.onSurfaceVariant,
-                ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              'ALL RIDES',
+              style: AppTextStyles.textTheme.labelSmall?.copyWith(
+                letterSpacing: 1.3,
+                fontWeight: FontWeight.w700,
+                color: AppColors.onSurfaceVariant,
               ),
-              const SizedBox(height: AppSpacing.sm),
-              if (bookings.isEmpty)
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (bookings.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'No rides yet.\nCompare and book to see history here.',
+                  'No ride activity yet.\nOpen a provider app from Available Rides to see it here.',
                   style: AppTextStyles.textTheme.bodyMedium?.copyWith(
                     color: AppColors.onSurfaceVariant,
                     height: 1.45,
                   ),
                 ),
               )
-              else
-                for (final booking in bookings) ...[
-                  _HistoryCard(
-                    providerCode: booking.payload.providerCode,
-                    providerName: booking.payload.providerName,
-                    providerColor:
-                        booking.payload.quote.brandColor ??
-                        AppColors.primaryLime,
-                    pickup: booking.payload.pickup.name,
-                    dropoff: booking.payload.dropoff.name,
-                    fare: Formatters.fare(booking.payload.quote.estimatedFare),
-                    dateText: dateFmt.format(booking.confirmedAt),
-                    modeLabel: booking.payload.mode.homeCardTitle,
-                    onRebook: () => _rebook(context, ref, booking),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
-            ],
-          ),
+            else
+              for (final booking in bookings) ...[
+                _HistoryCard(
+                  providerCode: booking.payload.providerCode,
+                  providerName: booking.payload.providerName,
+                  providerColor:
+                      booking.payload.quote.brandColor ?? AppColors.primaryLime,
+                  pickup: booking.payload.pickup.name,
+                  dropoff: booking.payload.dropoff.name,
+                  fare: Formatters.fare(booking.payload.quote.estimatedFare),
+                  dateText: dateFmt.format(booking.confirmedAt),
+                  modeLabel: booking.payload.mode.homeCardTitle,
+                  paymentLabel: booking.paymentMethod,
+                  onRebook: () => _rebook(context, ref, booking),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+          ],
         ),
+      ),
     );
   }
 
@@ -122,108 +91,6 @@ class HistoryScreen extends ConsumerWidget {
   }
 }
 
-class _SavedRouteCard extends StatelessWidget {
-  const _SavedRouteCard({
-    required this.pickup,
-    required this.dropoff,
-    required this.onTap,
-  });
-
-  final String pickup;
-  final String dropoff;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.primaryLime.withValues(alpha: 0.06),
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Ink(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: AppColors.primaryLime.withValues(alpha: 0.14),
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primaryLime,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            pickup,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.textTheme.bodySmall,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.location_on,
-                          size: 10,
-                          color: Color(0xFFFF5050),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            dropoff,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.textTheme.bodySmall?.copyWith(
-                              color: AppColors.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.warmCard,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  'Rebook',
-                  style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _HistoryCard extends StatelessWidget {
   const _HistoryCard({
     required this.providerCode,
@@ -234,6 +101,7 @@ class _HistoryCard extends StatelessWidget {
     required this.fare,
     required this.dateText,
     required this.modeLabel,
+    required this.paymentLabel,
     required this.onRebook,
   });
 
@@ -245,6 +113,7 @@ class _HistoryCard extends StatelessWidget {
   final String fare;
   final String dateText;
   final String modeLabel;
+  final String paymentLabel;
   final VoidCallback onRebook;
 
   @override
@@ -294,7 +163,7 @@ class _HistoryCard extends StatelessWidget {
                     style: AppTextStyles.priceDisplay.copyWith(fontSize: 16),
                   ),
                   Text(
-                    'Completed',
+                    'Last ride opened',
                     style: AppTextStyles.textTheme.labelSmall?.copyWith(
                       color: const Color(0xFF4ADE80),
                     ),
@@ -345,24 +214,14 @@ class _HistoryCard extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  modeLabel,
-                  style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                  ),
-                ),
-              ),
+              _metaChip(modeLabel),
+              const SizedBox(width: 6),
+              _metaChip('Pay: $paymentLabel'),
               const Spacer(),
               TextButton.icon(
                 onPressed: onRebook,
                 icon: const Icon(Icons.refresh, size: 12),
-                label: const Text('Rebook'),
+                label: const Text('Use route'),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.primaryLime,
                   backgroundColor: AppColors.primaryLime.withValues(alpha: 0.1),
@@ -377,6 +236,22 @@ class _HistoryCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _metaChip(String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: AppTextStyles.textTheme.labelSmall?.copyWith(
+          color: AppColors.onSurfaceVariant,
+        ),
       ),
     );
   }
