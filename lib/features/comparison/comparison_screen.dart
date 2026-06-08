@@ -12,6 +12,7 @@ import 'package:rydar/data/models/payment_method.dart';
 import 'package:rydar/data/models/provider_quote.dart';
 import 'package:rydar/data/models/quote_label.dart';
 import 'package:rydar/data/models/ride_mode.dart';
+import 'package:rydar/data/services/provider_app_launcher.dart';
 import 'package:rydar/shared/widgets/background/rydar_ambient_background.dart';
 import 'package:rydar/shared/widgets/handoff_bottom_sheet.dart';
 import 'package:rydar/shared/widgets/motion/entrance_delay.dart';
@@ -65,10 +66,28 @@ class _ComparisonScreenState extends ConsumerState<ComparisonScreen>
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
 
-    await HandoffBottomSheet.launchProviderFromHandoff(
+    final opened = await HandoffBottomSheet.launchProviderFromHandoff(
       ref: ref,
       payload: payload,
       paymentMethod: ref.read(rideSessionProvider).paymentMethod.displayName,
+    );
+    if (!mounted || opened) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Could not open ${payload.providerName}. Install it from the Play Store, then try again.',
+        ),
+        behavior: SnackBarBehavior.floating,
+        action: SnackBarAction(
+          label: 'Store',
+          onPressed: () {
+            unawaited(
+              const ProviderAppLauncher().openProvider(payload.providerCode),
+            );
+          },
+        ),
+      ),
     );
   }
 

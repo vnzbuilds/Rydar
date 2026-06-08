@@ -63,7 +63,10 @@
         <package android:name="com.angkas.passenger"/>
         <package android:name="com.angkas.customer"/>
         <package android:name="com.joyride.rider"/>
-        <package android:name="com.joyride.customer"/>
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent>
         <package android:name="com.moveit.rider"/>
         <package android:name="com.moveit.app"/>
         <package android:name="com.moveit.app.customer"/>

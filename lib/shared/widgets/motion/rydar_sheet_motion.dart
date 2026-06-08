@@ -50,6 +50,7 @@ abstract final class RydarSheetMotion {
     required BuildContext context,
     required WidgetBuilder builder,
     bool barrierDismissible = true,
+    bool keyboardAware = true,
   }) {
     return showGeneralDialog<T>(
       context: context,
@@ -58,11 +59,14 @@ abstract final class RydarSheetMotion {
       barrierColor: Colors.transparent,
       transitionDuration: Duration.zero,
       pageBuilder: (ctx, _, __) {
+        final sheet = keyboardAware
+            ? _KeyboardAwareBottomSheet(child: builder(ctx))
+            : builder(ctx);
         return RydarAnimatedSheetOverlay(
           onDismissed: () {
             if (Navigator.canPop(ctx)) Navigator.pop(ctx);
           },
-          sheet: _KeyboardAwareBottomSheet(child: builder(ctx)),
+          sheet: sheet,
         );
       },
       transitionBuilder: (_, __, ___, child) => child,
@@ -75,6 +79,7 @@ abstract final class RydarSheetMotion {
     required WidgetBuilder builder,
     bool barrierDismissible = true,
     String? barrierLabel,
+    bool keyboardAware = true,
   }) {
     final motionEnabled = MotionPolicy.enabled(context);
     return showGeneralDialog<T>(
@@ -85,7 +90,9 @@ abstract final class RydarSheetMotion {
       transitionDuration: motionEnabled ? sheetDuration : Duration.zero,
       pageBuilder: (ctx, _, __) => Align(
         alignment: Alignment.bottomCenter,
-        child: _KeyboardAwareBottomSheet(child: builder(ctx)),
+        child: keyboardAware
+            ? _KeyboardAwareBottomSheet(child: builder(ctx))
+            : builder(ctx),
       ),
       transitionBuilder: (ctx, animation, _, child) {
         if (!motionEnabled) {

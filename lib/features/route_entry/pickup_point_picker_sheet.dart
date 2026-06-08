@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
@@ -17,11 +15,10 @@ class PickupPointPickerSheet extends StatelessWidget {
     BuildContext context, {
     required VenuePickupProfile venue,
   }) {
-    return RydarSheetMotion.showBottomSheet<LocationPoint>(
+    return RydarSheetMotion.showDraggableBottomSheet<LocationPoint>(
       context: context,
-      builder: (_) => _DraggableSheetShell(
-        child: PickupPointPickerSheet(venue: venue),
-      ),
+      keyboardAware: false,
+      builder: (_) => PickupPointPickerSheet(venue: venue),
     );
   }
 
@@ -36,7 +33,7 @@ class PickupPointPickerSheet extends StatelessWidget {
           maxHeight: MediaQuery.sizeOf(context).height * 0.72,
         ),
         decoration: BoxDecoration(
-          color: const Color(0xFF121410),
+          color: AppColors.surface,
           border: Border(
             top: BorderSide(
               color: AppColors.primaryLime.withValues(alpha: 0.14),
@@ -57,6 +54,7 @@ class PickupPointPickerSheet extends StatelessWidget {
                     style: AppTextStyles.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w900,
                       fontSize: 18,
+                      decoration: TextDecoration.none,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -67,6 +65,7 @@ class PickupPointPickerSheet extends StatelessWidget {
                     style: AppTextStyles.textTheme.bodySmall?.copyWith(
                       color: AppColors.onSurfaceVariant,
                       height: 1.35,
+                      decoration: TextDecoration.none,
                     ),
                   ),
                 ],
@@ -143,6 +142,7 @@ class _PickupPointTile extends StatelessWidget {
                       point.name,
                       style: AppTextStyles.textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w700,
+                        decoration: TextDecoration.none,
                       ),
                     ),
                     if (point.address.isNotEmpty) ...[
@@ -153,6 +153,7 @@ class _PickupPointTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.textTheme.labelSmall?.copyWith(
                           color: AppColors.onSurfaceVariant,
+                          decoration: TextDecoration.none,
                         ),
                       ),
                     ],
@@ -167,14 +168,19 @@ class _PickupPointTile extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: AppColors.primaryLime.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: AppColors.primaryLime.withValues(alpha: 0.18),
+                    ),
                   ),
                   child: Text(
                     kind,
                     style: AppTextStyles.textTheme.labelSmall?.copyWith(
                       fontSize: 9,
                       fontWeight: FontWeight.w700,
+                      color: AppColors.primaryLime,
+                      decoration: TextDecoration.none,
                     ),
                   ),
                 ),
@@ -195,40 +201,4 @@ class _PickupPointTile extends StatelessWidget {
         'curb' => Icons.airport_shuttle_outlined,
         _ => Icons.door_sliding_outlined,
       };
-}
-
-class _DraggableSheetShell extends StatefulWidget {
-  const _DraggableSheetShell({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_DraggableSheetShell> createState() => _DraggableSheetShellState();
-}
-
-class _DraggableSheetShellState extends State<_DraggableSheetShell> {
-  var _dragOffset = 0.0;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onVerticalDragUpdate: (details) {
-        setState(() {
-          _dragOffset = math.max(0, _dragOffset + details.delta.dy);
-        });
-      },
-      onVerticalDragEnd: (details) {
-        final velocity = details.primaryVelocity ?? 0;
-        if (_dragOffset > 72 || velocity > 520) {
-          Navigator.pop(context);
-          return;
-        }
-        setState(() => _dragOffset = 0);
-      },
-      child: Transform.translate(
-        offset: Offset(0, _dragOffset),
-        child: widget.child,
-      ),
-    );
-  }
 }

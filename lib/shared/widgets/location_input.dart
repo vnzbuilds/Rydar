@@ -49,7 +49,7 @@ class LocationInputCard extends StatelessWidget {
 
   static const _warmBorder = Color.fromRGBO(255, 220, 120, 0.07);
   static const _lime = AppColors.primaryLime;
-  static const _red = Color(0xFFFF5050);
+  static const _dropoff = Color(0xFFFF5050);
 
   @override
   Widget build(BuildContext context) {
@@ -69,8 +69,8 @@ class LocationInputCard extends StatelessWidget {
                 focusNode: pickupFocus,
                 hint: 'Where from?',
                 accent: _lime,
-                mapBg: const Color.fromRGBO(202, 252, 66, 0.12),
-                mapBorder: const Color.fromRGBO(202, 252, 66, 0.22),
+                mapBg: _lime.withValues(alpha: 0.12),
+                mapBorder: _lime.withValues(alpha: 0.22),
                 onChanged: onPickupChanged,
                 onMap: onPickupMap,
                 onClear: onClearPickup,
@@ -83,13 +83,13 @@ class LocationInputCard extends StatelessWidget {
                   onSelect: onPickupSuggestion ?? (_) {},
                 ),
               _RouteRow(
-                dot: const Icon(Icons.location_on, size: 13, color: _red),
+                dot: const Icon(Icons.location_on, size: 13, color: _dropoff),
                 controller: dropoffController,
                 focusNode: dropoffFocus,
                 hint: 'Where to?',
-                accent: _red,
-                mapBg: const Color.fromRGBO(255, 80, 80, 0.12),
-                mapBorder: const Color.fromRGBO(255, 80, 80, 0.25),
+                accent: _dropoff,
+                mapBg: _dropoff.withValues(alpha: 0.12),
+                mapBorder: _dropoff.withValues(alpha: 0.25),
                 onChanged: onDropoffChanged,
                 onMap: onDropoffMap,
                 onClear: onClearDropoff,
@@ -114,7 +114,7 @@ class LocationInputCard extends StatelessWidget {
                     const Color(0xFFB8E030),
                     const Color(0xFFD4A020),
                     const Color(0xFFE86040),
-                    _red,
+                    _dropoff,
                   ])
                     Container(
                       width: 3,
@@ -205,6 +205,7 @@ class _RouteRow extends StatelessWidget {
               onChanged: onChanged,
               style: AppTextStyles.textTheme.bodyMedium,
               cursorColor: accent,
+              spellCheckConfiguration: SpellCheckConfiguration.disabled(),
               decoration: InputDecoration(
                 hintText: hint,
                 filled: false,

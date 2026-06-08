@@ -13,8 +13,24 @@ class ProviderAppLauncher {
 
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       for (final packageName in target.androidPackages) {
-        final launched = await _tryLaunchAndroidPackage(packageName);
-        if (launched) return true;
+        if (await _isAndroidPackageInstalled(packageName)) {
+          final launched = await _tryLaunchAndroidPackage(packageName);
+          if (launched) return true;
+        }
+      }
+
+      for (final packageName in target.androidPackages) {
+        final storeLaunched = await _tryLaunch(
+          Uri.parse('market://details?id=$packageName'),
+        );
+        if (storeLaunched) return true;
+
+        final webStoreLaunched = await _tryLaunch(
+          Uri.https('play.google.com', '/store/apps/details', {
+            'id': packageName,
+          }),
+        );
+        if (webStoreLaunched) return true;
       }
     }
 
@@ -31,6 +47,17 @@ class ProviderAppLauncher {
     return false;
   }
 
+  Future<bool> _isAndroidPackageInstalled(String packageName) async {
+    try {
+      final result = await _platform.invokeMethod<bool>('isPackageInstalled', {
+        'packageName': packageName,
+      });
+      return result ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool> _tryLaunchAndroidPackage(String packageName) async {
     try {
       final result = await _platform.invokeMethod<bool>('launchPackage', {
@@ -44,6 +71,7 @@ class ProviderAppLauncher {
 
   Future<bool> _tryLaunch(Uri uri) async {
     try {
+      if (!await canLaunchUrl(uri)) return false;
       return await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {
       return false;
@@ -91,7 +119,7 @@ class _ProviderAppTarget {
     ),
     _ProviderAppTarget(
       code: 'joyride',
-      androidPackages: ['com.joyride.rider', 'com.joyride.customer'],
+      androidPackages: ['com.joyride.rider'],
       urlSchemes: ['joyride'],
       searchName: 'JoyRide Philippines',
     ),

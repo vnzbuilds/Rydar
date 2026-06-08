@@ -30,7 +30,7 @@
     {
       "providerCode": "moveit",
       "displayName": "Move It",
-      "brandColor": 4283214745,
+      "brandColor": 4293010202,
       "pricingModel": "twg_ncr_matrix",
       "minimumFares": { "cash": 51, "card": 51 },
       "paymentMethods": {
@@ -51,7 +51,7 @@
     {
       "providerCode": "joyride",
       "displayName": "JoyRide",
-      "brandColor": 4294948556,
+      "brandColor": 4279971694,
       "minimumFares": { "cash": 65, "card": 65 },
       "cardConfidence": "low_cash_fallback",
       "paymentMethods": {

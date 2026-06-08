@@ -353,6 +353,7 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
     final venue = await NcrPlacesIndex.matchingVenue(point);
     if (venue == null) return point;
     if (!mounted) return null;
+    FocusManager.instance.primaryFocus?.unfocus();
     return PickupPointPickerSheet.show(context, venue: venue);
   }
 
@@ -469,16 +470,17 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.warmCard,
+                            color: AppColors.primaryLime.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(
-                              color: const Color.fromRGBO(255, 220, 120, 0.07),
+                              color: AppColors.primaryLime.withValues(alpha: 0.18),
                             ),
                           ),
                           child: Text(
                             mode.homeCardTitle,
                             style: AppTextStyles.textTheme.bodySmall?.copyWith(
-                              color: const Color(0xFF888880),
+                              color: AppColors.primaryLime,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),

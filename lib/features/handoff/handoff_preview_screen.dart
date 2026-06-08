@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
+import 'package:rydar/core/constants/provider_brand_colors.dart';
 import 'package:rydar/core/utils/formatters.dart';
 import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/data/services/provider_app_launcher.dart';
@@ -23,7 +24,8 @@ class HandoffPreviewScreen extends ConsumerWidget {
     final rideLabel = handoff.mode == RideMode.motorcycle
         ? 'Solo Ride'
         : '${handoff.seatCount} seats';
-    final brandColor = handoff.quote.brandColor ?? AppColors.primaryLime;
+    final brandColor = ProviderBrandColors.forCode(handoff.providerCode);
+    final onBrandColor = ProviderBrandColors.onBrand(handoff.providerCode);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -225,8 +227,8 @@ class HandoffPreviewScreen extends ConsumerWidget {
             },
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(56),
-              backgroundColor: AppColors.primaryLime,
-              foregroundColor: AppColors.onPrimaryLime,
+              backgroundColor: brandColor,
+              foregroundColor: onBrandColor,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),

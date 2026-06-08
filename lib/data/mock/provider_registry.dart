@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rydar/core/constants/app_icons.dart';
+import 'package:rydar/core/constants/provider_brand_colors.dart';
 
 class ProviderDefinition {
   const ProviderDefinition({
@@ -27,7 +28,7 @@ abstract final class ProviderRegistry {
       code: 'angkas',
       name: 'Angkas',
       rideType: 'MotoTaxi Cash Estimate',
-      brandColor: Color(0xFF22D3EE),
+      brandColor: ProviderBrandColors.angkas,
       icon: Icons.two_wheeler,
       logoAsset: AppIcons.angkas,
     ),
@@ -35,7 +36,7 @@ abstract final class ProviderRegistry {
       code: 'joyride',
       name: 'JoyRide',
       rideType: 'MotoTaxi Cash Estimate',
-      brandColor: Color(0xFFFB923C),
+      brandColor: ProviderBrandColors.joyride,
       icon: Icons.moped,
       logoAsset: AppIcons.joyride,
     ),
@@ -43,7 +44,7 @@ abstract final class ProviderRegistry {
       code: 'moveit',
       name: 'Move It',
       rideType: 'MotoTaxi Cash Estimate',
-      brandColor: Color(0xFF34D399),
+      brandColor: ProviderBrandColors.moveIt,
       icon: Icons.electric_moped,
       logoAsset: AppIcons.moveit,
     ),

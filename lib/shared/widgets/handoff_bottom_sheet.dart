@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
+import 'package:rydar/core/constants/provider_brand_colors.dart';
 import 'package:rydar/core/utils/formatters.dart';
 import 'package:rydar/data/models/handoff_payload.dart';
 import 'package:rydar/data/models/ride_mode.dart';
@@ -61,23 +62,21 @@ class HandoffBottomSheet extends ConsumerWidget {
   final VoidCallback onClose;
   final VoidCallback onOpenProvider;
 
-  static Future<void> launchProviderFromHandoff({
+  static Future<bool> launchProviderFromHandoff({
     required WidgetRef ref,
     required HandoffPayload payload,
     required String paymentMethod,
   }) async {
-    // Track the last provider app opened for this comparison flow without
-    // clearing the active route. If the user opens another provider after
-    // returning to RYDAR, this replaces the previous pending history item.
     ref
         .read(rideSessionProvider.notifier)
         .recordProviderOpen(payload: payload, paymentMethod: paymentMethod);
-    await const ProviderAppLauncher().openProvider(payload.providerCode);
+    return const ProviderAppLauncher().openProvider(payload.providerCode);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final brandColor = payload.quote.brandColor ?? AppColors.primaryLime;
+    final brandColor = ProviderBrandColors.forCode(payload.providerCode);
+    final onBrandColor = ProviderBrandColors.onBrand(payload.providerCode);
     final bottom = MediaQuery.paddingOf(context).bottom;
 
     return ClipRRect(
@@ -341,7 +340,7 @@ class HandoffBottomSheet extends ConsumerWidget {
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(46),
                         backgroundColor: brandColor,
-                        foregroundColor: AppColors.onPrimaryLime,
+                        foregroundColor: onBrandColor,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
