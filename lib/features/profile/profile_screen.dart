@@ -8,12 +8,12 @@ import 'package:rydar/data/models/location_point.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/saved_places/new_place_card.dart';
 import 'package:rydar/shared/widgets/saved_places/saved_place_dialogs.dart';
+import 'package:rydar/shared/widgets/shell_page_header.dart';
+import 'package:rydar/shared/widgets/rydar_logo_mark.dart';
 import 'package:rydar/state/profile_state.dart';
 
 class ProfileScreen extends ConsumerWidget {
-  const ProfileScreen({super.key, this.onBack});
-
-  final VoidCallback? onBack;
+  const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,30 +29,11 @@ class ProfileScreen extends ConsumerWidget {
           child: _Halo(size: 220, alpha: 0.04),
         ),
         SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          padding: ShellPageHeader.scrollPadding(bottom: 24),
           child: StaggeredEntrance(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (onBack != null) ...[
-                TextButton.icon(
-                  onPressed: onBack,
-                  icon: const Icon(Icons.arrow_back, size: 18),
-                  label: const Text('Back'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.onSurfaceVariant,
-                    alignment: Alignment.centerLeft,
-                    padding: EdgeInsets.zero,
-                  ),
-                ),
-                const SizedBox(height: 6),
-              ],
-              Text(
-                'Profile',
-                style: AppTextStyles.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 20,
-                ),
-              ),
+              const ShellPageHeader(title: 'Profile'),
               const SizedBox(height: AppSpacing.lg),
               _AccountCard(
                 profile: profile,
@@ -74,9 +55,9 @@ class ProfileScreen extends ConsumerWidget {
                 onEdit: () => SavedPlaceDialogs.showCustomPlaceForm(
                   context,
                   ref,
-                  title: 'Update Home',
-                  subtitle: 'Set your home address',
-                  initial: profile.homeLocation.copyWith(name: 'Home'),
+                  title: profile.homeLocation == null ? 'Set Home' : 'Update Home',
+                  subtitle: 'Save your home address',
+                  initial: profile.homeLocation?.copyWith(name: 'Home'),
                   onSave: (loc) =>
                       notifier.updateHome(loc.copyWith(name: 'Home')),
                 ),
@@ -89,36 +70,39 @@ class ProfileScreen extends ConsumerWidget {
                 onEdit: () => SavedPlaceDialogs.showCustomPlaceForm(
                   context,
                   ref,
-                  title: 'Update Work',
-                  subtitle: 'Set your work address',
-                  initial: profile.workLocation.copyWith(name: 'Work'),
+                  title: profile.workLocation == null ? 'Set Work' : 'Update Work',
+                  subtitle: 'Save your work address',
+                  initial: profile.workLocation?.copyWith(name: 'Work'),
                   onSave: (loc) =>
                       notifier.updateWork(loc.copyWith(name: 'Work')),
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                'CUSTOM PLACES',
-                style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                  letterSpacing: 1.3,
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              for (final place in profile.customPlaces) ...[
-                _CustomPlaceCard(
-                  place: place,
-                  onEdit: () => SavedPlaceDialogs.showCustomPlaceForm(
-                    context,
-                    ref,
-                    title: 'Edit Place',
-                    subtitle: 'Update this saved location',
-                    editing: place,
+              if (profile.customPlaces.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  'CUSTOM PLACES',
+                  style: AppTextStyles.textTheme.labelSmall?.copyWith(
+                    letterSpacing: 1.3,
+                    color: AppColors.onSurfaceVariant,
                   ),
-                  onDelete: () => _confirmDelete(context, ref, place),
                 ),
                 const SizedBox(height: AppSpacing.sm),
+                for (final place in profile.customPlaces) ...[
+                  _CustomPlaceCard(
+                    place: place,
+                    onEdit: () => SavedPlaceDialogs.showCustomPlaceForm(
+                      context,
+                      ref,
+                      title: 'Edit Place',
+                      subtitle: 'Update this saved location',
+                      editing: place,
+                    ),
+                    onDelete: () => _confirmDelete(context, ref, place),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
               ],
+              const SizedBox(height: AppSpacing.sm),
               NewPlaceCard(
                 onTap: () =>
                     SavedPlaceDialogs.showCustomPlaceForm(context, ref),
@@ -129,18 +113,10 @@ class ProfileScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryLime,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Icon(
-                      Icons.change_history_rounded,
-                      size: 12,
-                      color: AppColors.onPrimaryLime,
-                    ),
+                  const RydarLogoMark(
+                    size: 20,
+                    borderRadius: 6,
+                    showBackground: false,
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -202,7 +178,7 @@ class _SavedPlaceCard extends StatelessWidget {
 
   final String title;
   final IconData icon;
-  final LocationPoint location;
+  final LocationPoint? location;
   final VoidCallback onEdit;
 
   @override
@@ -238,10 +214,16 @@ class _SavedPlaceCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  location.address,
+                  location?.address.isNotEmpty == true
+                      ? location!.address
+                      : 'Not set',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.textTheme.bodySmall,
+                  style: AppTextStyles.textTheme.bodySmall?.copyWith(
+                    color: location?.address.isNotEmpty == true
+                        ? null
+                        : AppColors.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),

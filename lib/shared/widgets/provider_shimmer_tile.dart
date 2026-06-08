@@ -1,12 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:rydar/shared/widgets/provider_vehicle_icon.dart';
 
-/// Provider card metrics from Figma Make `ComparingLoader.tsx` (icon 28×22 only).
+/// Provider card metrics from Figma Make `ComparingLoader.tsx` (logo ~28px).
 abstract final class ProviderTileMetrics {
   static const double iconWidth = 28;
-  static const double iconHeight = 22;
+  static const double iconHeight = 28;
   static const double iconLabelGap = 8; // gap-2
   static const double padH = 8; // px-2
   static const double padV = 14; // py-3.5
@@ -30,19 +29,18 @@ class ProviderShimmerTile extends StatelessWidget {
     super.key,
     required this.name,
     required this.color,
-    required this.vehicleType,
+    required this.logoAsset,
     required this.shimmerT,
     required this.phase,
   });
 
   final String name;
   final Color color;
-  final ProviderVehicleType vehicleType;
+  final String logoAsset;
   final double shimmerT;
   final double phase;
 
   static const _borderGrey = Color(0xFF9A9AA4);
-  static const _dimGrey = Color(0xFF4A4A52);
   static const _labelDim = Color(0xFF5C5C64);
   static const _labelBright = Color(0xFFC8C8D0);
 
@@ -67,12 +65,13 @@ class ProviderShimmerTile extends StatelessWidget {
     final scale = 0.975 + breathe * 0.05;
     final borderOpacity = 0.11 + borderWave * 0.24;
 
-    final iconColor = Color.lerp(_dimGrey, color, 0.32 + iconWave * 0.48)!;
     final labelColor = Color.lerp(_labelDim, _labelBright, labelWave * 0.55)!;
 
     final topLeft = Color.lerp(_fillDeep, _fillLight, fillWave)!;
     final bottomRight = Color.lerp(_fillMid, _fillHighlight, fillWaveB)!;
     final centerWash = Color.lerp(_fillMid, _fillLight, breathe * 0.5)!;
+
+    final borderColor = Color.lerp(_borderGrey, color, borderWave * 0.45)!;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -100,7 +99,7 @@ class ProviderShimmerTile extends StatelessWidget {
                     stops: const [0.0, 0.45, 1.0],
                   ),
                   border: Border.all(
-                    color: _borderGrey.withValues(alpha: borderOpacity),
+                    color: borderColor.withValues(alpha: borderOpacity),
                     width: ProviderTileMetrics.borderWidth,
                   ),
                 ),
@@ -113,11 +112,15 @@ class ProviderShimmerTile extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ProviderVehicleIcon(
-                        type: vehicleType,
-                        color: iconColor,
-                        width: ProviderTileMetrics.iconWidth,
-                        height: ProviderTileMetrics.iconHeight,
+                      Opacity(
+                        opacity: 0.35 + iconWave * 0.65,
+                        child: Image.asset(
+                          logoAsset,
+                          width: ProviderTileMetrics.iconWidth,
+                          height: ProviderTileMetrics.iconHeight,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.medium,
+                        ),
                       ),
                       const SizedBox(height: ProviderTileMetrics.iconLabelGap),
                       Text(

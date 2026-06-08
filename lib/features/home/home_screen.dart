@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rydar/app/routes.dart';
 import 'package:rydar/core/constants/app_colors.dart';
+import 'package:rydar/core/constants/app_strings.dart';
 import 'package:rydar/core/constants/app_spacing.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/core/constants/figma_assets.dart';
@@ -9,6 +10,8 @@ import 'package:rydar/data/models/location_point.dart';
 import 'package:rydar/shared/widgets/figma_network_image.dart';
 import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
+import 'package:rydar/shared/widgets/rydar_logo_mark.dart';
+import 'package:rydar/shared/widgets/shell_page_header.dart';
 import 'package:rydar/state/ride_session.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -22,86 +25,39 @@ class HomeScreen extends ConsumerWidget {
 
     return Stack(
       children: [
-        Positioned(
-          top: -80,
-          left: 0,
-          right: 0,
-          child: Center(
-            child: Container(
-              width: 360,
-              height: 300,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    AppColors.primaryLime.withValues(alpha: 0.08),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          bottom: 60,
-          right: -60,
-          child: Container(
-            width: 220,
-            height: 220,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  AppColors.primaryLime.withValues(alpha: 0.05),
-                  Colors.transparent,
-                ],
-              ),
-            ),
-          ),
-        ),
-        SafeArea(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 780),
+        Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 780),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.marginMobile,
-                  4,
-                  AppSpacing.marginMobile,
-                  AppSpacing.lg,
-                ),
+              padding: ShellPageHeader.scrollPadding(),
                 child: StaggeredEntrance(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 28,
-                              height: 28,
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryLime,
-                                borderRadius: BorderRadius.circular(10),
+                        SizedBox(
+                          height: ShellPageHeader.rowHeight,
+                          child: Row(
+                            children: [
+                              const RydarLogoMark(
+                                size: 28,
+                                borderRadius: 10,
+                                showBackground: false,
                               ),
-                              child: const Icon(
-                                Icons.change_history_rounded,
-                                size: 16,
-                                color: AppColors.onPrimaryLime,
+                              const SizedBox(width: AppSpacing.sm),
+                              Text(
+                                AppStrings.appName,
+                                style: AppTextStyles.textTheme.titleMedium
+                                    ?.copyWith(
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -0.4,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Text(
-                              'RYDAR',
-                              style: AppTextStyles.textTheme.titleMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: -0.4,
-                                  ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         Material(
                           color: AppColors.warmCard,
@@ -195,7 +151,6 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
           ),
-        ),
       ],
     );
   }

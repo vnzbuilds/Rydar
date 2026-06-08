@@ -6,6 +6,7 @@ import 'package:rydar/core/utils/formatters.dart';
 import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/data/services/provider_app_launcher.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
+import 'package:rydar/shared/widgets/provider_logo.dart';
 import 'package:rydar/shared/widgets/rydar_top_bar.dart';
 import 'package:rydar/state/ride_session.dart';
 
@@ -22,9 +23,6 @@ class HandoffPreviewScreen extends ConsumerWidget {
     final rideLabel = handoff.mode == RideMode.motorcycle
         ? 'Solo Ride'
         : '${handoff.seatCount} seats';
-    final vehicleIcon = handoff.mode == RideMode.motorcycle
-        ? Icons.two_wheeler
-        : Icons.directions_car;
     final brandColor = handoff.quote.brandColor ?? AppColors.primaryLime;
 
     return Scaffold(
@@ -49,7 +47,10 @@ class HandoffPreviewScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              child: Icon(vehicleIcon, size: 38, color: brandColor),
+              child: ProviderLogo(
+                providerCode: handoff.providerCode,
+                size: 48,
+              ),
             ),
             const SizedBox(height: 18),
             Text(
@@ -110,11 +111,9 @@ class HandoffPreviewScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          handoff.mode == RideMode.motorcycle
-                              ? Icons.two_wheeler
-                              : Icons.directions_car,
-                          color: AppColors.onSurface,
+                        ProviderLogo(
+                          providerCode: handoff.providerCode,
+                          size: 24,
                         ),
                         const SizedBox(height: 12),
                         Text(

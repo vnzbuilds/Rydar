@@ -29,7 +29,7 @@ class RydarTopBar extends StatelessWidget implements PreferredSizeWidget {
     return SafeArea(
       bottom: false,
       child: Container(
-        color: backgroundColor ?? AppColors.background,
+        color: backgroundColor ?? Colors.transparent,
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
         child: Row(
           children: [

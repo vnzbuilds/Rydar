@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rydar/app/routes.dart';
 import 'package:rydar/core/constants/app_colors.dart';
+import 'package:rydar/core/constants/app_spacing.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/data/mock/mock_locations.dart';
 import 'package:rydar/data/models/location_point.dart';
@@ -15,6 +16,7 @@ import 'package:rydar/features/route_entry/map_picker_sheet.dart';
 import 'package:rydar/shared/widgets/location_input.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/saved_places/saved_place_dialogs.dart';
+import 'package:rydar/shared/widgets/shell_page_header.dart';
 import 'package:rydar/state/profile_state.dart';
 import 'package:rydar/state/ride_session.dart';
 
@@ -49,8 +51,7 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
     super.initState();
     final session = ref.read(rideSessionProvider);
     final initialPickup =
-        session.pickup.isCurrentLocation &&
-            session.pickup.address == MockLocations.currentLocation.address &&
+        MockLocations.isPlaceholderCurrentLocation(session.pickup) &&
             session.dropoff == null
         ? ''
         : session.pickup.displayLabel;
@@ -63,6 +64,30 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
     _dropoff.addListener(_rebuild);
     _pickupFocus.addListener(_onPickupFocus);
     _dropoffFocus.addListener(_onDropoffFocus);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _resolveDefaultPickupIfNeeded();
+    });
+  }
+
+  Future<void> _resolveDefaultPickupIfNeeded() async {
+    final pickup = ref.read(rideSessionProvider).pickup;
+    if (!MockLocations.isPlaceholderCurrentLocation(pickup)) return;
+
+    setState(() => _locatingPickup = true);
+    try {
+      await ref.read(rideSessionProvider.notifier).refreshCurrentLocationPickup(
+            _locationService,
+          );
+      if (!mounted) return;
+      final resolved = ref.read(rideSessionProvider).pickup;
+      if (!MockLocations.isPlaceholderCurrentLocation(resolved) &&
+          !_pickupFocus.hasFocus &&
+          _pickup.text.trim().isEmpty) {
+        _pickup.text = resolved.displayLabel;
+      }
+    } finally {
+      if (mounted) setState(() => _locatingPickup = false);
+    }
   }
 
   void _onPickupFocus() {
@@ -164,10 +189,8 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
   void _commitRouteFromFields() {
     final session = ref.read(rideSessionProvider);
     final pickupText = _pickup.text.trim();
-    if (pickupText.isNotEmpty && session.pickup.name != pickupText) {
-      ref
-          .read(rideSessionProvider.notifier)
-          .setPickup(
+    if (pickupText.isNotEmpty && session.pickup.displayLabel != pickupText) {
+      ref.read(rideSessionProvider.notifier).setPickup(
             session.pickup.copyWith(
               name: pickupText,
               address: pickupText,
@@ -177,20 +200,59 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
     }
 
     final dropText = _dropoff.text.trim();
-    if (dropText.isNotEmpty && session.dropoff?.name != dropText) {
-      final existing = session.dropoff;
-      ref
-          .read(rideSessionProvider.notifier)
-          .setDropoff(
-            (existing ??
+    final dropoff = session.dropoff;
+    if (dropText.isNotEmpty &&
+        (dropoff == null || dropoff.displayLabel != dropText)) {
+      ref.read(rideSessionProvider.notifier).setDropoff(
+            (dropoff ??
                     const LocationPoint(
                       name: '',
                       address: '',
-                      latitude: 14.55,
-                      longitude: 121.02,
+                      latitude: 0,
+                      longitude: 0,
                     ))
                 .copyWith(name: dropText, address: dropText),
           );
+    }
+  }
+
+  Future<bool> _ensureRouteCoordinates() async {
+    _commitRouteFromFields();
+    var session = ref.read(rideSessionProvider);
+
+    Future<LocationPoint> resolve(LocationPoint point, String query) async {
+      if (point.hasCoordinates &&
+          !MockLocations.isPlaceholderCurrentLocation(point)) {
+        return point;
+      }
+      final results = await _placeSearch.search(query);
+      if (results.isNotEmpty) return results.first;
+      if (point.isCurrentLocation) {
+        return _locationService.currentLocation();
+      }
+      throw StateError('Could not locate "$query"');
+    }
+
+    try {
+      final pickup = await resolve(session.pickup, _pickup.text.trim());
+      ref.read(rideSessionProvider.notifier).setPickup(pickup);
+      if (!mounted) return false;
+
+      final dropoff = session.dropoff;
+      if (dropoff != null) {
+        final resolvedDrop = await resolve(dropoff, _dropoff.text.trim());
+        ref.read(rideSessionProvider.notifier).setDropoff(resolvedDrop);
+      }
+      return mounted;
+    } catch (e) {
+      if (!mounted) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return false;
     }
   }
 
@@ -248,7 +310,17 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
   }
 
   Future<void> _openMap(MapPinField field) async {
-    final chosen = await MapPickerSheet.show(context, field: field);
+    final session = ref.read(rideSessionProvider);
+    final seed = switch (field) {
+      MapPinField.pickup => session.pickup,
+      MapPinField.dropoff => session.dropoff,
+      MapPinField.savedPlace => null,
+    };
+    final chosen = await MapPickerSheet.show(
+      context,
+      field: field,
+      seedLocation: seed,
+    );
     if (chosen == null) return;
     if (field == MapPinField.pickup) {
       _selectPickup(chosen);
@@ -278,6 +350,18 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(rideSessionProvider, (previous, next) {
+      if (previous?.pickup == next.pickup || _pickupFocus.hasFocus) return;
+      if (MockLocations.isPlaceholderCurrentLocation(next.pickup)) return;
+      if (!next.pickup.isCurrentLocation) return;
+      final fieldEmpty = _pickup.text.trim().isEmpty;
+      final wasPlaceholder = previous == null ||
+          MockLocations.isPlaceholderCurrentLocation(previous.pickup);
+      if (fieldEmpty || wasPlaceholder) {
+        _pickup.text = next.pickup.displayLabel;
+      }
+    });
+
     final session = ref.watch(rideSessionProvider);
     final profile = ref.watch(profileProvider);
     final recent = session.mostUsedDestinations;
@@ -301,38 +385,44 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                  child: Row(
-                    children: [
-                      _BackButton(onTap: () => Navigator.pop(context)),
-                      const SizedBox(width: 12),
-                      Text(
-                        'Set Route',
-                        style: AppTextStyles.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w900,
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.marginMobile,
+                    ShellPageHeader.topInset,
+                    AppSpacing.marginMobile,
+                    0,
+                  ),
+                  child: SizedBox(
+                    height: ShellPageHeader.rowHeight,
+                    child: Row(
+                      children: [
+                        _BackButton(onTap: () => Navigator.pop(context)),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Set Route',
+                          style: ShellPageHeader.titleStyle(context),
                         ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.warmCard,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: const Color.fromRGBO(255, 220, 120, 0.07),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.warmCard,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: const Color.fromRGBO(255, 220, 120, 0.07),
+                            ),
+                          ),
+                          child: Text(
+                            mode.homeCardTitle,
+                            style: AppTextStyles.textTheme.bodySmall?.copyWith(
+                              color: const Color(0xFF888880),
+                            ),
                           ),
                         ),
-                        child: Text(
-                          mode.homeCardTitle,
-                          style: AppTextStyles.textTheme.bodySmall?.copyWith(
-                            color: const Color(0xFF888880),
-                          ),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 Expanded(
@@ -367,11 +457,12 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
                             });
                             ref
                                 .read(rideSessionProvider.notifier)
-                                .setPickup(MockLocations.currentLocation);
+                                .setPickup(MockLocations.unresolvedCurrentLocation);
                             _clearSuggestions(
                               pickup: true,
                               dismissActive: false,
                             );
+                            _resolveDefaultPickupIfNeeded();
                           },
                           onClearDropoff: () {
                             setState(() {
@@ -401,22 +492,25 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
                                 onTap: _useCurrentLocation,
                               ),
                               const SizedBox(width: 8),
-                              _ShortcutChip(
-                                icon: Icons.home_outlined,
-                                label: 'Home',
-                                onTap: () => _selectPlaceForFocusedField(
-                                  profile.homeLocation,
+                              if (profile.homeLocation != null)
+                                _ShortcutChip(
+                                  icon: Icons.home_outlined,
+                                  label: 'Home',
+                                  onTap: () => _selectPlaceForFocusedField(
+                                    profile.homeLocation!,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              _ShortcutChip(
-                                icon: Icons.work_outline,
-                                label: 'Work',
-                                onTap: () => _selectPlaceForFocusedField(
-                                  profile.workLocation,
+                              if (profile.homeLocation != null &&
+                                  profile.workLocation != null)
+                                const SizedBox(width: 8),
+                              if (profile.workLocation != null)
+                                _ShortcutChip(
+                                  icon: Icons.work_outline,
+                                  label: 'Work',
+                                  onTap: () => _selectPlaceForFocusedField(
+                                    profile.workLocation!,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 8),
                               for (final custom in profile.customPlaces) ...[
                                 const SizedBox(width: 8),
                                 _ShortcutChip(
@@ -500,8 +594,9 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
             width: double.infinity,
             child: FilledButton(
               onPressed: canCompare
-                  ? () {
-                      _commitRouteFromFields();
+                  ? () async {
+                      final ok = await _ensureRouteCoordinates();
+                      if (!ok || !context.mounted) return;
                       Navigator.pushNamed(context, AppRoutes.searching);
                     }
                   : null,

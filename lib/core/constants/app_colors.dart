@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 /// RYDAR design tokens aligned with Figma file Ryder (1RqSAV2miI92dto5n7SkH6).
 abstract final class AppColors {
-  static const Color background = Color(0xFF111111);
-  static const Color backgroundAlt = Color(0xFF111111);
+  /// Unified app canvas — matches ambient flare base.
+  static const Color background = Color(0xFF0A0A0A);
+  static const Color backgroundAlt = Color(0xFF0A0A0A);
   static const Color onBackground = Color(0xFFE5E2E1);
 
   static const Color surface = Color(0xFF131313);

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rydar/data/mock/mock_locations.dart';
 import 'package:rydar/data/models/custom_saved_place.dart';
 import 'package:rydar/data/models/location_point.dart';
 import 'package:rydar/data/storage/saved_places_storage.dart';
@@ -13,38 +12,17 @@ class ProfileState {
     this.isLoggedIn = false,
     this.userName = 'Kanya Suwan',
     this.email = 'kanya@example.com',
-    this.homeLocation = MockLocations.savedHome,
-    this.workLocation = MockLocations.savedWork,
-    this.customPlaces = ProfileState.defaultCustomPlaces,
+    this.homeLocation,
+    this.workLocation,
+    this.customPlaces = const [],
     this.isHydrated = false,
   });
-
-  static const defaultCustomPlaces = [
-    CustomSavedPlace(
-      id: 'gym',
-      location: LocationPoint(
-        name: 'Gym',
-        address: 'Legazpi Active Zone, Makati',
-        latitude: 14.5534,
-        longitude: 121.0188,
-      ),
-    ),
-    CustomSavedPlace(
-      id: 'mom',
-      location: LocationPoint(
-        name: "Mom's House",
-        address: 'Marikina Heights, Marikina',
-        latitude: 14.6302,
-        longitude: 121.1024,
-      ),
-    ),
-  ];
 
   final bool isLoggedIn;
   final String userName;
   final String email;
-  final LocationPoint homeLocation;
-  final LocationPoint workLocation;
+  final LocationPoint? homeLocation;
+  final LocationPoint? workLocation;
   final List<CustomSavedPlace> customPlaces;
   final bool isHydrated;
 
@@ -56,13 +34,15 @@ class ProfileState {
     LocationPoint? workLocation,
     List<CustomSavedPlace>? customPlaces,
     bool? isHydrated,
+    bool clearHome = false,
+    bool clearWork = false,
   }) {
     return ProfileState(
       isLoggedIn: isLoggedIn ?? this.isLoggedIn,
       userName: userName ?? this.userName,
       email: email ?? this.email,
-      homeLocation: homeLocation ?? this.homeLocation,
-      workLocation: workLocation ?? this.workLocation,
+      homeLocation: clearHome ? null : (homeLocation ?? this.homeLocation),
+      workLocation: clearWork ? null : (workLocation ?? this.workLocation),
       customPlaces: customPlaces ?? this.customPlaces,
       isHydrated: isHydrated ?? this.isHydrated,
     );
@@ -78,8 +58,13 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
 
   Future<void> _hydrate() async {
     try {
-      final loaded = await _storage.load();
+      final raw = await _storage.load();
+      final loaded = SavedPlacesJson.sanitizeLegacyDefaults(raw);
       state = loaded.copyWith(isHydrated: true);
+      if (loaded.homeLocation != raw.homeLocation ||
+          loaded.workLocation != raw.workLocation) {
+        unawaited(_storage.save(loaded));
+      }
     } catch (e, st) {
       debugPrint('ProfileNotifier hydrate failed: $e\n$st');
       state = state.copyWith(isHydrated: true);

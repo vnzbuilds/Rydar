@@ -8,13 +8,14 @@ import 'package:rydar/data/models/provider_quote.dart';
 import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/data/models/ride_search_request.dart';
 import 'package:rydar/data/routing/routing_result.dart';
+import 'package:rydar/data/services/location_service.dart';
 
 class RideSession {
   const RideSession({
     this.mode,
     this.seatCount = 4,
     this.paymentMethod = PaymentMethod.cash,
-    this.pickup = MockLocations.currentLocation,
+    this.pickup = MockLocations.unresolvedCurrentLocation,
     this.dropoff,
     this.quotes = const [],
     this.selectedQuote,
@@ -133,6 +134,23 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
   void setPickup(LocationPoint pickup) =>
       state = state.copyWith(pickup: pickup);
 
+  /// Resolves GPS pickup when permission is granted and pickup is still a placeholder.
+  Future<void> refreshCurrentLocationPickup(LocationService service) async {
+    if (!state.pickup.isCurrentLocation) return;
+
+    final status = await service.permissionStatus();
+    if (status != AppLocationPermission.granted) return;
+
+    try {
+      final location = await service.currentLocation();
+      if (state.pickup.isCurrentLocation) {
+        state = state.copyWith(pickup: location);
+      }
+    } catch (_) {
+      // Manual pickup remains available if GPS fails.
+    }
+  }
+
   void setDropoff(LocationPoint dropoff) {
     final key = _destinationKey(dropoff);
     final updatedRecent = [
@@ -193,7 +211,7 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
       mode: state.mode,
       seatCount: state.seatCount,
       paymentMethod: state.paymentMethod,
-      pickup: MockLocations.currentLocation,
+      pickup: MockLocations.unresolvedCurrentLocation,
       recentDestinations: state.recentDestinations,
       destinationUseCounts: state.destinationUseCounts,
       bookings: state.bookings,

@@ -10,6 +10,7 @@ import 'package:rydar/data/models/handoff_payload.dart';
 import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/shared/widgets/app_button.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
+import 'package:rydar/shared/widgets/provider_logo.dart';
 import 'package:rydar/state/ride_session.dart';
 
 /// Simulated external provider app — receives handoff payload from RYDAR.
@@ -35,9 +36,6 @@ class _ProviderBookingScreenState extends ConsumerState<ProviderBookingScreen> {
     }
 
     final brand = handoff.quote.brandColor ?? AppColors.primaryLime;
-    final vehicleIcon = handoff.mode == RideMode.motorcycle
-        ? Icons.two_wheeler
-        : Icons.directions_car;
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -90,7 +88,10 @@ class _ProviderBookingScreenState extends ConsumerState<ProviderBookingScreen> {
                 ),
                 child: Row(
                   children: [
-                    Icon(vehicleIcon, color: brand),
+                    ProviderLogo(
+                      providerCode: handoff.providerCode,
+                      size: 28,
+                    ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(

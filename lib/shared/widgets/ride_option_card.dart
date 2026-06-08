@@ -5,8 +5,8 @@ import 'package:rydar/core/constants/app_spacing.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/data/models/provider_quote.dart';
 import 'package:rydar/data/models/quote_label.dart';
-import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/shared/widgets/provider_badge.dart';
+import 'package:rydar/shared/widgets/provider_logo.dart';
 
 class RideOptionCard extends StatelessWidget {
   const RideOptionCard({
@@ -28,9 +28,6 @@ class RideOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = quote.mode == RideMode.motorcycle
-        ? Icons.two_wheeler
-        : Icons.directions_car;
     final brandColor = quote.brandColor ?? AppColors.onSurface;
 
     return Material(
@@ -58,16 +55,11 @@ class RideOptionCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: brandColor.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(
-                            AppSpacing.radiusLg,
-                          ),
-                        ),
-                        child: Icon(icon, color: AppColors.onSurface),
+                      ProviderLogoBadge(
+                        providerCode: quote.providerCode,
+                        badgeSize: 44,
+                        logoSize: 28,
+                        brandColor: brandColor,
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(

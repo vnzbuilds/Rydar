@@ -9,8 +9,8 @@ import 'package:rydar/data/fare/services/fare_engine.dart';
 import 'package:rydar/data/models/location_point.dart';
 import 'package:rydar/data/models/ride_search_request.dart';
 import 'package:rydar/data/routing/routing_service.dart';
+import 'package:rydar/core/constants/app_icons.dart';
 import 'package:rydar/shared/widgets/provider_shimmer_tile.dart';
-import 'package:rydar/shared/widgets/provider_vehicle_icon.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/satellite_signal_animation.dart';
 import 'package:rydar/state/ride_session.dart';
@@ -30,19 +30,22 @@ class _SearchingScreenState extends ConsumerState<SearchingScreen> {
 
   static const _providers = [
     _ScanProvider(
+      code: 'angkas',
       name: 'Angkas',
       color: Color(0xFF22D3EE),
-      type: ProviderVehicleType.moto,
+      logoAsset: AppIcons.angkas,
     ),
     _ScanProvider(
+      code: 'joyride',
       name: 'JoyRide',
       color: Color(0xFFFB923C),
-      type: ProviderVehicleType.moto,
+      logoAsset: AppIcons.joyride,
     ),
     _ScanProvider(
+      code: 'moveit',
       name: 'Move It',
       color: Color(0xFF34D399),
-      type: ProviderVehicleType.moto,
+      logoAsset: AppIcons.moveit,
     ),
   ];
 
@@ -306,7 +309,7 @@ class _ProviderFlickerGridState extends State<_ProviderFlickerGrid>
                 child: ProviderShimmerTile(
                   name: widget.providers[i].name,
                   color: widget.providers[i].color,
-                  vehicleType: widget.providers[i].type,
+                  logoAsset: widget.providers[i].logoAsset,
                   shimmerT: _shimmer.value,
                   phase: _phases[i % _phases.length],
                 ),
@@ -321,11 +324,13 @@ class _ProviderFlickerGridState extends State<_ProviderFlickerGrid>
 
 class _ScanProvider {
   const _ScanProvider({
+    required this.code,
     required this.name,
     required this.color,
-    required this.type,
+    required this.logoAsset,
   });
+  final String code;
   final String name;
   final Color color;
-  final ProviderVehicleType type;
+  final String logoAsset;
 }

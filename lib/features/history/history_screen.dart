@@ -9,12 +9,12 @@ import 'package:rydar/core/utils/formatters.dart';
 import 'package:rydar/data/models/booking_record.dart';
 import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
+import 'package:rydar/shared/widgets/provider_logo.dart';
+import 'package:rydar/shared/widgets/shell_page_header.dart';
 import 'package:rydar/state/ride_session.dart';
 
 class HistoryScreen extends ConsumerWidget {
-  const HistoryScreen({super.key, this.onBack});
-
-  final VoidCallback? onBack;
+  const HistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,70 +22,15 @@ class HistoryScreen extends ConsumerWidget {
     final savedRoutes = bookings.take(3).toList();
     final dateFmt = DateFormat('MMM d, h:mm a');
 
-    return Stack(
-      children: [
-        Positioned(
-          top: -50,
-          left: 0,
-          right: 0,
-          child: Center(
-            child: Container(
-              width: 300,
-              height: 250,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    AppColors.primaryLime.withValues(alpha: 0.07),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          bottom: 80,
-          right: -50,
-          child: Container(
-            width: 200,
-            height: 200,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  AppColors.primaryLime.withValues(alpha: 0.04),
-                  Colors.transparent,
-                ],
-              ),
-            ),
-          ),
-        ),
-        SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          child: StaggeredEntrance(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 4),
-              if (onBack != null) ...[
-                TextButton.icon(
-                  onPressed: onBack,
-                  icon: const Icon(Icons.arrow_back, size: 18),
-                  label: const Text('Back'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.onSurfaceVariant,
-                    alignment: Alignment.centerLeft,
-                    padding: EdgeInsets.zero,
-                  ),
-                ),
-                const SizedBox(height: 6),
-              ],
-              Text(
-                'Ride History',
-                style: AppTextStyles.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
+    return Align(
+      alignment: Alignment.topCenter,
+      child: SingleChildScrollView(
+        padding: ShellPageHeader.scrollPadding(bottom: 24),
+        child: StaggeredEntrance(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+              const ShellPageHeader(title: 'Ride History'),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 '${bookings.length} past rides',
@@ -134,19 +79,20 @@ class HistoryScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               if (bookings.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 32),
-                  child: Text(
-                    'No rides yet.\nCompare and book to see history here.',
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.onSurfaceVariant,
-                    ),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  'No rides yet.\nCompare and book to see history here.',
+                  style: AppTextStyles.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                    height: 1.45,
                   ),
-                )
+                ),
+              )
               else
                 for (final booking in bookings) ...[
                   _HistoryCard(
+                    providerCode: booking.payload.providerCode,
                     providerName: booking.payload.providerName,
                     providerColor:
                         booking.payload.quote.brandColor ??
@@ -163,7 +109,6 @@ class HistoryScreen extends ConsumerWidget {
             ],
           ),
         ),
-      ],
     );
   }
 
@@ -281,6 +226,7 @@ class _SavedRouteCard extends StatelessWidget {
 
 class _HistoryCard extends StatelessWidget {
   const _HistoryCard({
+    required this.providerCode,
     required this.providerName,
     required this.providerColor,
     required this.pickup,
@@ -291,6 +237,7 @@ class _HistoryCard extends StatelessWidget {
     required this.onRebook,
   });
 
+  final String providerCode;
   final String providerName;
   final Color providerColor;
   final String pickup;
@@ -315,26 +262,11 @@ class _HistoryCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: providerColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: providerColor.withValues(alpha: 0.2),
-                  ),
-                ),
-                child: Center(
-                  child: Container(
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(
-                      color: providerColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
+              ProviderLogoBadge(
+                providerCode: providerCode,
+                badgeSize: 32,
+                logoSize: 20,
+                brandColor: providerColor,
               ),
               const SizedBox(width: 10),
               Expanded(

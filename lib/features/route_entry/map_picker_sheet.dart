@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/core/constants/map_tiles.dart';
+import 'package:rydar/data/mock/mock_locations.dart';
 import 'package:rydar/data/models/location_point.dart';
 import 'package:rydar/data/services/location_service.dart';
 
@@ -16,15 +17,18 @@ class MapPickerSheet extends StatefulWidget {
     required this.field,
     required this.onConfirm,
     required this.onClose,
+    this.seedLocation,
   });
 
   final MapPinField field;
   final ValueChanged<LocationPoint> onConfirm;
   final VoidCallback onClose;
+  final LocationPoint? seedLocation;
 
   static Future<LocationPoint?> show(
     BuildContext context, {
     required MapPinField field,
+    LocationPoint? seedLocation,
   }) {
     return showGeneralDialog<LocationPoint>(
       context: context,
@@ -35,6 +39,7 @@ class MapPickerSheet extends StatefulWidget {
       pageBuilder: (context, animation, secondaryAnimation) {
         return MapPickerSheet(
           field: field,
+          seedLocation: seedLocation,
           onClose: () => Navigator.pop(context),
           onConfirm: (point) => Navigator.pop(context, point),
         );
@@ -62,15 +67,17 @@ class MapPickerSheet extends StatefulWidget {
 enum MapPinField { pickup, dropoff, savedPlace }
 
 class _MapPickerSheetState extends State<MapPickerSheet> {
-  static const _defaultCenter = LatLng(14.5547, 121.0244);
+  /// Fallback only when GPS is unavailable.
+  static const _fallbackCenter = LatLng(14.5995, 120.9842);
   final _mapController = MapController();
   final _locationService = LocationService();
   Timer? _reverseDebounce;
-  LatLng _center = _defaultCenter;
+  LatLng _center = _fallbackCenter;
   LocationPoint? _resolvedPin;
-  var _isMyLocation = true;
+  var _isMyLocation = false;
   var _resolvingAddress = false;
   var _confirmed = false;
+  var _locatingInitial = true;
 
   Color get _accent => switch (widget.field) {
     MapPinField.pickup => AppColors.primaryLime,
@@ -144,7 +151,19 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
     });
   }
 
-  Future<void> _goToMyLocation() async {
+  Future<void> _applySeed(LocationPoint seed) async {
+    final center = LatLng(seed.latitude, seed.longitude);
+    setState(() {
+      _center = center;
+      _resolvedPin = seed;
+      _isMyLocation = seed.isCurrentLocation;
+      _resolvingAddress = false;
+      _locatingInitial = false;
+    });
+    _mapController.move(center, 15);
+  }
+
+  Future<void> _goToMyLocation({bool initial = false}) async {
     try {
       final point = await _locationService.currentLocation();
       final center = LatLng(point.latitude, point.longitude);
@@ -153,17 +172,39 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
         _center = center;
         _resolvedPin = point;
         _isMyLocation = true;
+        _resolvingAddress = false;
+        if (initial) _locatingInitial = false;
       });
       _mapController.move(center, _mapController.camera.zoom);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString()),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      setState(() {
+        _isMyLocation = false;
+        if (initial) {
+          _locatingInitial = false;
+          _center = _fallbackCenter;
+        }
+      });
+      if (initial) {
+        unawaited(_resolvePinnedAddress());
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString()),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
+  }
+
+  void _onMapReady() {
+    final seed = widget.seedLocation;
+    if (MockLocations.isUsableMapSeed(seed)) {
+      unawaited(_applySeed(seed!));
+      return;
+    }
+    unawaited(_goToMyLocation(initial: true));
   }
 
   void _zoomIn() {
@@ -179,10 +220,6 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
   @override
   void initState() {
     super.initState();
-    _isMyLocation =
-        widget.field == MapPinField.pickup ||
-        widget.field == MapPinField.savedPlace;
-    unawaited(_resolvePinnedAddress(currentLocation: _isMyLocation));
   }
 
   @override
@@ -259,6 +296,7 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                           options: MapOptions(
                             initialCenter: _center,
                             initialZoom: 15,
+                            onMapReady: _onMapReady,
                             onPositionChanged: (camera, hasGesture) {
                               if (!hasGesture) return;
                               _center = camera.center;
@@ -362,7 +400,9 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                _pinnedAddress,
+                                _locatingInitial
+                                    ? 'Finding your location…'
+                                    : _pinnedAddress,
                                 style: AppTextStyles.textTheme.bodyMedium
                                     ?.copyWith(fontWeight: FontWeight.w500),
                               ),
@@ -479,33 +519,40 @@ class _MyLocationButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: active
-          ? Colors.white.withValues(alpha: 0.15)
-          : const Color(0xD9111111),
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
-        child: Container(
+        child: Ink(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
+            color: active
+                ? const Color(0xFF141614)
+                : const Color(0xF0111111),
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.25),
+              color: active
+                  ? AppColors.primaryLime.withValues(alpha: 0.85)
+                  : Colors.white.withValues(alpha: 0.35),
               width: 1.5,
             ),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.navigation, size: 12, color: Colors.white),
-              SizedBox(width: 6),
+              Icon(
+                Icons.navigation,
+                size: 12,
+                color: active ? AppColors.primaryLime : Colors.white,
+              ),
+              const SizedBox(width: 6),
               Text(
                 'My location',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: active ? AppColors.primaryLime : Colors.white,
                 ),
               ),
             ],

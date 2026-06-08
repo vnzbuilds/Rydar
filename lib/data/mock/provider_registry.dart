@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rydar/core/constants/app_icons.dart';
 
 class ProviderDefinition {
   const ProviderDefinition({
@@ -7,6 +8,7 @@ class ProviderDefinition {
     required this.rideType,
     required this.brandColor,
     required this.icon,
+    required this.logoAsset,
     this.inspiredBy,
   });
 
@@ -15,6 +17,7 @@ class ProviderDefinition {
   final String rideType;
   final Color brandColor;
   final IconData icon;
+  final String logoAsset;
   final String? inspiredBy;
 }
 
@@ -26,6 +29,7 @@ abstract final class ProviderRegistry {
       rideType: 'MotoTaxi Cash Estimate',
       brandColor: Color(0xFF22D3EE),
       icon: Icons.two_wheeler,
+      logoAsset: AppIcons.angkas,
     ),
     ProviderDefinition(
       code: 'joyride',
@@ -33,6 +37,7 @@ abstract final class ProviderRegistry {
       rideType: 'MotoTaxi Cash Estimate',
       brandColor: Color(0xFFFB923C),
       icon: Icons.moped,
+      logoAsset: AppIcons.joyride,
     ),
     ProviderDefinition(
       code: 'moveit',
@@ -40,6 +45,7 @@ abstract final class ProviderRegistry {
       rideType: 'MotoTaxi Cash Estimate',
       brandColor: Color(0xFF34D399),
       icon: Icons.electric_moped,
+      logoAsset: AppIcons.moveit,
     ),
   ];
 

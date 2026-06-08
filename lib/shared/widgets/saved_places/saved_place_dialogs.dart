@@ -4,6 +4,8 @@ import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/data/models/custom_saved_place.dart';
 import 'package:rydar/data/models/location_point.dart';
+import 'package:rydar/data/services/location_service.dart';
+import 'package:rydar/data/services/place_search_service.dart';
 import 'package:rydar/features/route_entry/map_picker_sheet.dart';
 import 'package:rydar/shared/widgets/saved_places/new_place_card.dart';
 import 'package:rydar/shared/widgets/saved_places/saved_place_dialog_theme.dart';
@@ -140,16 +142,21 @@ class _AddSavedPlaceDialog extends ConsumerWidget {
                       _ChooserRow(
                         icon: Icons.home_outlined,
                         title: 'Home',
-                        subtitle: profile.homeLocation.address,
+                        subtitle: profile.homeLocation?.address.isNotEmpty == true
+                            ? profile.homeLocation!.address
+                            : 'Not set',
                         onTap: () async {
                           Navigator.pop(context);
                           await SavedPlaceDialogs.showCustomPlaceForm(
                             context,
                             ref,
-                            title: 'Update Home',
-                            subtitle: 'Set your home address',
-                            initial: profile.homeLocation.copyWith(name: 'Home'),
-                            onSave: (loc) => notifier.updateHome(loc.copyWith(name: 'Home')),
+                            title: profile.homeLocation == null
+                                ? 'Set Home'
+                                : 'Update Home',
+                            subtitle: 'Save your home address',
+                            initial: profile.homeLocation?.copyWith(name: 'Home'),
+                            onSave: (loc) =>
+                                notifier.updateHome(loc.copyWith(name: 'Home')),
                           );
                         },
                         onMap: () async {
@@ -165,16 +172,21 @@ class _AddSavedPlaceDialog extends ConsumerWidget {
                       _ChooserRow(
                         icon: Icons.work_outline,
                         title: 'Work',
-                        subtitle: profile.workLocation.address,
+                        subtitle: profile.workLocation?.address.isNotEmpty == true
+                            ? profile.workLocation!.address
+                            : 'Not set',
                         onTap: () async {
                           Navigator.pop(context);
                           await SavedPlaceDialogs.showCustomPlaceForm(
                             context,
                             ref,
-                            title: 'Update Work',
-                            subtitle: 'Set your work address',
-                            initial: profile.workLocation.copyWith(name: 'Work'),
-                            onSave: (loc) => notifier.updateWork(loc.copyWith(name: 'Work')),
+                            title: profile.workLocation == null
+                                ? 'Set Work'
+                                : 'Update Work',
+                            subtitle: 'Save your work address',
+                            initial: profile.workLocation?.copyWith(name: 'Work'),
+                            onSave: (loc) =>
+                                notifier.updateWork(loc.copyWith(name: 'Work')),
                           );
                         },
                         onMap: () async {
@@ -368,8 +380,11 @@ class _CustomPlaceFormDialog extends StatefulWidget {
 class _CustomPlaceFormDialogState extends State<_CustomPlaceFormDialog> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _addrCtrl;
+  final _placeSearch = PlaceSearchService();
+  final _locationService = LocationService();
   double? _lat;
   double? _lng;
+  var _saving = false;
 
   @override
   void initState() {
@@ -411,10 +426,40 @@ class _CustomPlaceFormDialogState extends State<_CustomPlaceFormDialog> {
     });
   }
 
-  void _submit() {
-    if (!_canSave) return;
-    final lat = _lat ?? 14.5547;
-    final lng = _lng ?? 121.0244;
+  Future<void> _submit() async {
+    if (!_canSave || _saving) return;
+    setState(() => _saving = true);
+
+    var lat = _lat;
+    var lng = _lng;
+    if (lat == null || lng == null) {
+      final addr = _addrCtrl.text.trim();
+      final results = await _placeSearch.search(addr);
+      if (results.isNotEmpty) {
+        lat = results.first.latitude;
+        lng = results.first.longitude;
+      } else {
+        try {
+          final here = await _locationService.currentLocation();
+          lat = here.latitude;
+          lng = here.longitude;
+        } catch (_) {
+          if (!mounted) return;
+          setState(() => _saving = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Use the map pin to set a location, or allow location access.',
+              ),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+          return;
+        }
+      }
+    }
+
+    if (!mounted) return;
     widget.onSave(
       LocationPoint(
         name: _nameCtrl.text.trim(),
@@ -472,8 +517,14 @@ class _CustomPlaceFormDialogState extends State<_CustomPlaceFormDialog> {
             ),
             const SizedBox(height: 20),
             FilledButton.icon(
-              onPressed: _canSave ? _submit : null,
-              icon: const Icon(Icons.check, size: 18),
+              onPressed: _canSave && !_saving ? _submit : null,
+              icon: _saving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.check, size: 18),
               label: const Text('Save Place'),
               style: SavedPlaceDialogTheme.saveButtonStyle(enabled: _canSave),
             ),

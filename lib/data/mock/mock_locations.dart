@@ -4,13 +4,30 @@ import 'package:rydar/data/models/location_point.dart';
 import 'package:rydar/data/services/ncr_places_index.dart';
 
 abstract final class MockLocations {
-  static const currentLocation = LocationPoint(
+  /// Placeholder until GPS reverse-geocode completes.
+  static const unresolvedCurrentLocation = LocationPoint(
     name: 'Current Location',
-    address: 'Ayala Avenue, Makati City',
-    latitude: 14.5547,
-    longitude: 121.0244,
+    address: '',
+    latitude: 0,
+    longitude: 0,
     isCurrentLocation: true,
   );
+
+  static bool isPlaceholderCurrentLocation(LocationPoint point) {
+    if (!point.isCurrentLocation) return false;
+    if (point.address.isEmpty) return true;
+    if (point.address == 'Ayala Avenue, Makati City') return true;
+    return point.latitude.abs() < 1e-6 && point.longitude.abs() < 1e-6;
+  }
+
+  static bool isUsableMapSeed(LocationPoint? point) {
+    if (point == null) return false;
+    if (!point.hasCoordinates) return false;
+    return !isPlaceholderCurrentLocation(point);
+  }
+
+  /// @deprecated Use [unresolvedCurrentLocation] or a resolved GPS point.
+  static const currentLocation = unresolvedCurrentLocation;
 
   static const recentDestinations = [
     LocationPoint(

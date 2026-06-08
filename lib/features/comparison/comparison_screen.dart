@@ -9,10 +9,12 @@ import 'package:rydar/data/models/location_point.dart';
 import 'package:rydar/data/models/provider_quote.dart';
 import 'package:rydar/data/models/quote_label.dart';
 import 'package:rydar/data/models/ride_mode.dart';
+import 'package:rydar/shared/widgets/background/rydar_ambient_background.dart';
 import 'package:rydar/shared/widgets/handoff_bottom_sheet.dart';
 import 'package:rydar/shared/widgets/motion/entrance_delay.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/route_preview_map.dart';
+import 'package:rydar/shared/widgets/provider_logo.dart';
 import 'package:rydar/shared/widgets/rydar_top_bar.dart';
 import 'package:rydar/state/ride_session.dart';
 
@@ -32,10 +34,18 @@ class ComparisonScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const RydarTopBar(title: 'RYDAR'),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      body: Stack(
+        fit: StackFit.expand,
         children: [
+          const RydarAmbientBackground(style: AmbientBackgroundStyle.screen),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const RydarTopBar(title: 'RYDAR'),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
           StaggeredEntrance(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -153,6 +163,11 @@ class ComparisonScreen extends ConsumerWidget {
                 ),
               ),
             ),
+          ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -297,23 +312,9 @@ class _QuoteCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: color.withValues(alpha: 0.2)),
-                    ),
-                    child: Center(
-                      child: Icon(
-                        quote.mode == RideMode.motorcycle
-                            ? Icons.two_wheeler
-                            : Icons.directions_car,
-                        color: color,
-                        size: 22,
-                      ),
-                    ),
+                  ProviderLogoBadge(
+                    providerCode: quote.providerCode,
+                    brandColor: color,
                   ),
                   const SizedBox(width: 12),
                   Expanded(

@@ -166,13 +166,18 @@ class LocationService {
   String _shortAddress(dynamic rawAddress, String? display) {
     if (rawAddress is Map<String, dynamic>) {
       final parts = <String>[
+        rawAddress['amenity']?.toString() ?? '',
+        rawAddress['building']?.toString() ?? '',
         rawAddress['road']?.toString() ?? '',
-        rawAddress['suburb']?.toString() ??
+        rawAddress['neighbourhood']?.toString() ??
+            rawAddress['suburb']?.toString() ??
             rawAddress['quarter']?.toString() ??
+            rawAddress['village']?.toString() ??
             '',
         rawAddress['city']?.toString() ??
             rawAddress['municipality']?.toString() ??
             rawAddress['town']?.toString() ??
+            rawAddress['city_district']?.toString() ??
             '',
         rawAddress['state']?.toString() ?? '',
       ].where((part) => part.trim().isNotEmpty).toList();

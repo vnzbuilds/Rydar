@@ -17,11 +17,11 @@ class RydarBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-        child: Container(
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 8, 20, 12 + bottomInset),
+      child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: AppColors.warmCard,
@@ -54,7 +54,6 @@ class RydarBottomNav extends StatelessWidget {
             ],
           ),
         ),
-      ),
     );
   }
 }
