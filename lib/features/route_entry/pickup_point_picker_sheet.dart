@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/data/models/location_point.dart';
 import 'package:rydar/data/models/venue_pickup_profile.dart';
+import 'package:rydar/shared/widgets/motion/rydar_sheet_motion.dart';
 
 /// Lets the user pick a specific gate/entrance inside a large venue (Grab-style).
 class PickupPointPickerSheet extends StatelessWidget {
@@ -14,12 +17,11 @@ class PickupPointPickerSheet extends StatelessWidget {
     BuildContext context, {
     required VenuePickupProfile venue,
   }) {
-    return showModalBottomSheet<LocationPoint>(
+    return RydarSheetMotion.showBottomSheet<LocationPoint>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.65),
-      builder: (_) => PickupPointPickerSheet(venue: venue),
+      builder: (_) => _DraggableSheetShell(
+        child: PickupPointPickerSheet(venue: venue),
+      ),
     );
   }
 
@@ -44,15 +46,7 @@ class PickupPointPickerSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 10),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
+            const RydarSheetDragHandle(),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Column(
@@ -201,4 +195,40 @@ class _PickupPointTile extends StatelessWidget {
         'curb' => Icons.airport_shuttle_outlined,
         _ => Icons.door_sliding_outlined,
       };
+}
+
+class _DraggableSheetShell extends StatefulWidget {
+  const _DraggableSheetShell({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_DraggableSheetShell> createState() => _DraggableSheetShellState();
+}
+
+class _DraggableSheetShellState extends State<_DraggableSheetShell> {
+  var _dragOffset = 0.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onVerticalDragUpdate: (details) {
+        setState(() {
+          _dragOffset = math.max(0, _dragOffset + details.delta.dy);
+        });
+      },
+      onVerticalDragEnd: (details) {
+        final velocity = details.primaryVelocity ?? 0;
+        if (_dragOffset > 72 || velocity > 520) {
+          Navigator.pop(context);
+          return;
+        }
+        setState(() => _dragOffset = 0);
+      },
+      child: Transform.translate(
+        offset: Offset(0, _dragOffset),
+        child: widget.child,
+      ),
+    );
+  }
 }

@@ -9,6 +9,8 @@ import 'package:rydar/core/constants/map_tiles.dart';
 import 'package:rydar/data/mock/mock_locations.dart';
 import 'package:rydar/data/models/location_point.dart';
 import 'package:rydar/data/services/location_service.dart';
+import 'package:rydar/shared/widgets/motion/motion_policy.dart';
+import 'package:rydar/shared/widgets/motion/rydar_sheet_motion.dart';
 
 /// Map picker with OpenStreetMap tiles and a fixed center pin.
 class MapPickerSheet extends StatefulWidget {
@@ -33,9 +35,9 @@ class MapPickerSheet extends StatefulWidget {
     return showGeneralDialog<LocationPoint>(
       context: context,
       barrierDismissible: true,
-      barrierColor: Colors.black54,
+      barrierColor: Colors.transparent,
       barrierLabel: 'Close map picker',
-      transitionDuration: const Duration(milliseconds: 380),
+      transitionDuration: RydarSheetMotion.sheetDuration,
       pageBuilder: (context, animation, secondaryAnimation) {
         return MapPickerSheet(
           field: field,
@@ -45,16 +47,16 @@ class MapPickerSheet extends StatefulWidget {
         );
       },
       transitionBuilder: (context, animation, secondaryAnimation, child) {
-        final curve = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-        );
-        return SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 1),
-            end: Offset.zero,
-          ).animate(curve),
-          child: child,
+        if (!MotionPolicy.enabled(context)) return child;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            FadeTransition(
+              opacity: animation,
+              child: const ColoredBox(color: Colors.black54),
+            ),
+            RydarSheetMotion.bottomSheetEnter(animation, child),
+          ],
         );
       },
     );

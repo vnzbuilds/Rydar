@@ -7,41 +7,43 @@ import 'package:rydar/core/utils/formatters.dart';
 import 'package:rydar/data/models/handoff_payload.dart';
 import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/data/services/provider_app_launcher.dart';
+import 'package:rydar/shared/widgets/motion/rydar_sheet_motion.dart';
 import 'package:rydar/shared/widgets/provider_logo.dart';
 import 'package:rydar/state/ride_session.dart';
 
-/// Inline overlay host — avoids [showModalBottomSheet] ghost barriers on Android.
-class HandoffBottomSheetOverlay extends StatelessWidget {
+/// Inline animated overlay — avoids modal route ghost barriers on Android.
+class HandoffBottomSheetOverlay extends StatefulWidget {
   const HandoffBottomSheetOverlay({
     super.key,
     required this.payload,
-    required this.onClose,
+    required this.onDismissed,
     required this.onOpenProvider,
   });
 
   final HandoffPayload payload;
-  final VoidCallback onClose;
+  final VoidCallback onDismissed;
   final VoidCallback onOpenProvider;
 
   @override
+  State<HandoffBottomSheetOverlay> createState() =>
+      _HandoffBottomSheetOverlayState();
+}
+
+class _HandoffBottomSheetOverlayState extends State<HandoffBottomSheetOverlay> {
+  final _motionKey = GlobalKey<RydarAnimatedSheetOverlayState>();
+
+  @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onClose,
-          child: ColoredBox(color: Colors.black.withValues(alpha: 0.65)),
-        ),
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: HandoffBottomSheet(
-            payload: payload,
-            onClose: onClose,
-            onOpenProvider: onOpenProvider,
-          ),
-        ),
-      ],
+    return RydarAnimatedSheetOverlay(
+      key: _motionKey,
+      onDismissed: widget.onDismissed,
+      sheet: HandoffBottomSheet(
+        payload: widget.payload,
+        onClose: () => _motionKey.currentState?.dismiss(),
+        onOpenProvider: () => _motionKey.currentState?.dismiss(
+              then: widget.onOpenProvider,
+            ),
+      ),
     );
   }
 }
@@ -93,15 +95,7 @@ class HandoffBottomSheet extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 10),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
+            const RydarSheetDragHandle(),
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
               child: Row(

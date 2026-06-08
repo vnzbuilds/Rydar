@@ -61,13 +61,7 @@ class _ComparisonScreenState extends ConsumerState<ComparisonScreen>
     setState(() => _activeHandoff = payload);
   }
 
-  void _closeHandoff() {
-    if (_activeHandoff == null) return;
-    setState(() => _activeHandoff = null);
-  }
-
   Future<void> _openProvider(HandoffPayload payload) async {
-    setState(() => _activeHandoff = null);
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
 
@@ -237,7 +231,7 @@ class _ComparisonScreenState extends ConsumerState<ComparisonScreen>
           if (_activeHandoff != null)
             HandoffBottomSheetOverlay(
               payload: _activeHandoff!,
-              onClose: _closeHandoff,
+              onDismissed: () => setState(() => _activeHandoff = null),
               onOpenProvider: () {
                 final payload = _activeHandoff!;
                 unawaited(_openProvider(payload));
