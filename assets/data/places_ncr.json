@@ -79,6 +79,78 @@
       "address": "Pasay",
       "latitude": 14.5086,
       "longitude": 121.0198
+    },
+    {
+      "name": "SM Megamall",
+      "address": "EDSA corner Julia Vargas, Mandaluyong",
+      "latitude": 14.5832,
+      "longitude": 121.0567
+    },
+    {
+      "name": "SM North EDSA",
+      "address": "North Avenue, Quezon City",
+      "latitude": 14.6567,
+      "longitude": 121.0289
+    },
+    {
+      "name": "SM Aura",
+      "address": "26th Street, BGC, Taguig",
+      "latitude": 14.5462,
+      "longitude": 121.0545
+    },
+    {
+      "name": "Market! Market!",
+      "address": "Bonifacio Global City, Taguig",
+      "latitude": 14.5494,
+      "longitude": 121.0556
+    },
+    {
+      "name": "Uptown Mall BGC",
+      "address": "9th Avenue, BGC, Taguig",
+      "latitude": 14.5567,
+      "longitude": 121.0536
+    },
+    {
+      "name": "Eastwood City",
+      "address": "Eastwood Ave, Quezon City",
+      "latitude": 14.6089,
+      "longitude": 121.0801
+    },
+    {
+      "name": "Robinsons Galleria",
+      "address": "EDSA corner Ortigas, Quezon City",
+      "latitude": 14.5889,
+      "longitude": 121.0608
+    },
+    {
+      "name": "Rockwell Power Plant Mall",
+      "address": "Estrella Street, Makati",
+      "latitude": 14.5637,
+      "longitude": 121.036
+    },
+    {
+      "name": "Festival Mall",
+      "address": "Filinvest City, Alabang",
+      "latitude": 14.4172,
+      "longitude": 121.0406
+    },
+    {
+      "name": "Alabang Town Center",
+      "address": "Alabang-Zapote Road, Muntinlupa",
+      "latitude": 14.4233,
+      "longitude": 121.0259
+    },
+    {
+      "name": "Araneta City",
+      "address": "General Aguinaldo Ave, Quezon City",
+      "latitude": 14.621,
+      "longitude": 121.0535
+    },
+    {
+      "name": "Newport World Resorts",
+      "address": "Newport Blvd, Pasay",
+      "latitude": 14.5196,
+      "longitude": 121.0201
     }
   ],
   "calibratedRoutes": [
@@ -111,6 +183,1063 @@
         "joyride": 12.3
       },
       "note": "Field samples 2026-06: Move It ₱143 (9.87 km TWG); JoyRide app 12.3 km / ₱169 / 29 min"
+    }
+  ],
+  "venuePickupPoints": [
+    {
+      "id": "one_ayala",
+      "name": "One Ayala",
+      "address": "Ayala Ave cor. EDSA, Makati",
+      "latitude": 14.5494,
+      "longitude": 121.0278,
+      "searchTokens": ["one ayala", "ayala terminal", "intermodal", "ayala exchange", "mrt ayala"],
+      "pickupPoints": [
+        {
+          "name": "Ayala Ave Drop-off (P2P Lane)",
+          "address": "Upper Ground, One Ayala, Makati",
+          "latitude": 14.5497,
+          "longitude": 121.0291,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "EDSA Busway Southbound Bays",
+          "address": "Lower Ground, One Ayala, Makati",
+          "latitude": 14.5486,
+          "longitude": 121.0284,
+          "kind": "terminal"
+        },
+        {
+          "name": "MRT-3 Ayala Station Bridge",
+          "address": "Level 2, One Ayala, Makati",
+          "latitude": 14.5491,
+          "longitude": 121.0281,
+          "kind": "bridge"
+        },
+        {
+          "name": "PUV / UV Express Terminal",
+          "address": "Lower Ground, One Ayala, Makati",
+          "latitude": 14.5493,
+          "longitude": 121.0274,
+          "kind": "terminal"
+        },
+        {
+          "name": "Glorietta 5 Walkway",
+          "address": "Level 2 connector, One Ayala, Makati",
+          "latitude": 14.5499,
+          "longitude": 121.027,
+          "kind": "entrance"
+        },
+        {
+          "name": "SM Makati Walkway",
+          "address": "Level 2-3 connector, One Ayala, Makati",
+          "latitude": 14.5501,
+          "longitude": 121.0268,
+          "kind": "entrance"
+        },
+        {
+          "name": "East St Parking Entrance",
+          "address": "East St / Ayala Ave, One Ayala, Makati",
+          "latitude": 14.5495,
+          "longitude": 121.0293,
+          "kind": "parking"
+        }
+      ]
+    },
+    {
+      "id": "glorietta",
+      "name": "Glorietta",
+      "address": "Ayala Center, Makati",
+      "latitude": 14.5511,
+      "longitude": 121.0265,
+      "searchTokens": ["glorietta", "ayala center"],
+      "pickupPoints": [
+        {
+          "name": "Activity Center Front",
+          "address": "Glorietta 1-5, Makati",
+          "latitude": 14.5513,
+          "longitude": 121.026,
+          "kind": "entrance"
+        },
+        {
+          "name": "Hotel Drive Taxi Stand",
+          "address": "Glorietta, Makati",
+          "latitude": 14.5515,
+          "longitude": 121.0272,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "Rustan's / Palm Drive",
+          "address": "Glorietta, Makati",
+          "latitude": 14.5508,
+          "longitude": 121.0268,
+          "kind": "entrance"
+        },
+        {
+          "name": "Glorietta 5 One Ayala Link",
+          "address": "Glorietta 5, Makati",
+          "latitude": 14.5499,
+          "longitude": 121.0271,
+          "kind": "bridge"
+        }
+      ]
+    },
+    {
+      "id": "greenbelt",
+      "name": "Greenbelt",
+      "address": "Legazpi Street, Makati",
+      "latitude": 14.5517,
+      "longitude": 121.021,
+      "searchTokens": ["greenbelt", "green belt"],
+      "pickupPoints": [
+        {
+          "name": "Greenbelt 5 Laguna Entrance",
+          "address": "Legazpi St, Makati",
+          "latitude": 14.5512,
+          "longitude": 121.0218,
+          "kind": "entrance"
+        },
+        {
+          "name": "Greenbelt 1 Ayala Museum Side",
+          "address": "Ayala Ave, Makati",
+          "latitude": 14.552,
+          "longitude": 121.0205,
+          "kind": "entrance"
+        },
+        {
+          "name": "Dela Rosa Street Loading",
+          "address": "Dela Rosa St, Makati",
+          "latitude": 14.5522,
+          "longitude": 121.021,
+          "kind": "dropoff_zone"
+        }
+      ]
+    },
+    {
+      "id": "sm_moa",
+      "name": "SM Mall of Asia",
+      "address": "Seaside Blvd, Pasay",
+      "latitude": 14.5352,
+      "longitude": 120.9822,
+      "searchTokens": ["sm moa", "mall of asia", "moa"],
+      "pickupPoints": [
+        {
+          "name": "Main Mall North Entrance",
+          "address": "SM Mall of Asia, Pasay",
+          "latitude": 14.5368,
+          "longitude": 120.982,
+          "kind": "entrance"
+        },
+        {
+          "name": "SM by the BAY / Arena Side",
+          "address": "SM Mall of Asia, Pasay",
+          "latitude": 14.5335,
+          "longitude": 120.981,
+          "kind": "entrance"
+        },
+        {
+          "name": "Seaside Blvd Main Entrance",
+          "address": "Seaside Blvd, Pasay",
+          "latitude": 14.534,
+          "longitude": 120.9835,
+          "kind": "entrance"
+        },
+        {
+          "name": "MOA Square / IKEA Side",
+          "address": "SM Mall of Asia, Pasay",
+          "latitude": 14.5328,
+          "longitude": 120.9798,
+          "kind": "entrance"
+        },
+        {
+          "name": "Public Transport / Jeepney Bay",
+          "address": "SM Mall of Asia, Pasay",
+          "latitude": 14.5358,
+          "longitude": 120.984,
+          "kind": "terminal"
+        }
+      ]
+    },
+    {
+      "id": "pitx",
+      "name": "PITX",
+      "address": "Kennedy Road, Tambo, Parañaque",
+      "latitude": 14.5042,
+      "longitude": 121.0367,
+      "searchTokens": ["pitx", "paranaque integrated", "terminal exchange"],
+      "pickupPoints": [
+        {
+          "name": "Arrival Hall Entrance",
+          "address": "PITX, Parañaque",
+          "latitude": 14.5045,
+          "longitude": 121.0365,
+          "kind": "entrance"
+        },
+        {
+          "name": "Departure / Ticketing",
+          "address": "PITX, Parañaque",
+          "latitude": 14.5038,
+          "longitude": 121.037,
+          "kind": "terminal"
+        },
+        {
+          "name": "UV Express Bay",
+          "address": "PITX, Parañaque",
+          "latitude": 14.504,
+          "longitude": 121.0375,
+          "kind": "terminal"
+        }
+      ]
+    },
+    {
+      "id": "naia_t3",
+      "name": "NAIA Terminal 3",
+      "address": "Pasay",
+      "latitude": 14.5086,
+      "longitude": 121.0198,
+      "searchTokens": ["naia t3", "terminal 3", "naia terminal 3"],
+      "pickupPoints": [
+        {
+          "name": "Arrivals Curbside",
+          "address": "NAIA Terminal 3, Pasay",
+          "latitude": 14.5089,
+          "longitude": 121.0195,
+          "kind": "curb"
+        },
+        {
+          "name": "Departures Upper Level",
+          "address": "NAIA Terminal 3, Pasay",
+          "latitude": 14.5082,
+          "longitude": 121.0202,
+          "kind": "curb"
+        },
+        {
+          "name": "Ride-hailing Pickup Zone",
+          "address": "NAIA Terminal 3, Pasay",
+          "latitude": 14.5085,
+          "longitude": 121.019,
+          "kind": "dropoff_zone"
+        }
+      ]
+    },
+    {
+      "id": "trinoma",
+      "name": "Trinoma",
+      "address": "North Avenue, Quezon City",
+      "latitude": 14.6537,
+      "longitude": 121.0342,
+      "searchTokens": ["trinoma", "tri-noma", "landmark trinoma"],
+      "pickupPoints": [
+        {
+          "name": "Mindanao Ave Entrance",
+          "address": "Trinoma, Quezon City",
+          "latitude": 14.654,
+          "longitude": 121.0345,
+          "kind": "entrance"
+        },
+        {
+          "name": "North Ave MRT Side",
+          "address": "Trinoma, Quezon City",
+          "latitude": 14.6535,
+          "longitude": 121.0338,
+          "kind": "entrance"
+        },
+        {
+          "name": "Landmark Trinoma Passage",
+          "address": "Trinoma, Quezon City",
+          "latitude": 14.6539,
+          "longitude": 121.034,
+          "kind": "bridge"
+        },
+        {
+          "name": "Landmark Department Store Entrance",
+          "address": "Landmark Trinoma, Quezon City",
+          "latitude": 14.6536,
+          "longitude": 121.0344,
+          "kind": "entrance"
+        }
+      ]
+    },
+    {
+      "id": "bgc_high_street",
+      "name": "BGC High Street",
+      "address": "Bonifacio Global City, Taguig",
+      "latitude": 14.5509,
+      "longitude": 121.0503,
+      "searchTokens": ["bgc", "high street", "bonifacio high street", "bhs"],
+      "pickupPoints": [
+        {
+          "name": "Central Square",
+          "address": "BGC High Street, Taguig",
+          "latitude": 14.5512,
+          "longitude": 121.05,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "7th Ave / Market! Market! Side",
+          "address": "BGC, Taguig",
+          "latitude": 14.5505,
+          "longitude": 121.0508,
+          "kind": "entrance"
+        },
+        {
+          "name": "Bonifacio High Street Top",
+          "address": "BGC, Taguig",
+          "latitude": 14.5515,
+          "longitude": 121.0498,
+          "kind": "entrance"
+        }
+      ]
+    },
+    {
+      "id": "manila_bay",
+      "name": "Ayala Malls Manila Bay",
+      "address": "Diosdado Macapagal Blvd, Pasay",
+      "latitude": 14.5312,
+      "longitude": 120.9831,
+      "searchTokens": ["manila bay", "ayala malls manila bay"],
+      "pickupPoints": [
+        {
+          "name": "Macapagal Blvd Main Entrance",
+          "address": "Ayala Malls Manila Bay, Pasay",
+          "latitude": 14.5314,
+          "longitude": 120.9834,
+          "kind": "entrance"
+        },
+        {
+          "name": "Hotel Drive Drop-off",
+          "address": "Ayala Malls Manila Bay, Pasay",
+          "latitude": 14.531,
+          "longitude": 120.9828,
+          "kind": "dropoff_zone"
+        }
+      ]
+    },
+    {
+      "id": "sm_megamall",
+      "name": "SM Megamall",
+      "address": "EDSA corner Julia Vargas, Mandaluyong",
+      "latitude": 14.5832,
+      "longitude": 121.0567,
+      "searchTokens": ["sm megamall", "megamall", "ortigas megamall"],
+      "pickupPoints": [
+        {
+          "name": "Building A Main Entrance",
+          "address": "SM Megamall, Mandaluyong",
+          "latitude": 14.5838,
+          "longitude": 121.0562,
+          "kind": "entrance"
+        },
+        {
+          "name": "Building B / Mega Fashion Hall",
+          "address": "SM Megamall, Mandaluyong",
+          "latitude": 14.5826,
+          "longitude": 121.0574,
+          "kind": "entrance"
+        },
+        {
+          "name": "Julia Vargas Ave Drop-off",
+          "address": "SM Megamall, Mandaluyong",
+          "latitude": 14.5841,
+          "longitude": 121.0578,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "EDSA Carousel / MRT Ortigas Side",
+          "address": "SM Megamall, Mandaluyong",
+          "latitude": 14.5829,
+          "longitude": 121.0558,
+          "kind": "terminal"
+        }
+      ]
+    },
+    {
+      "id": "sm_north",
+      "name": "SM North EDSA",
+      "address": "North Avenue, Quezon City",
+      "latitude": 14.6567,
+      "longitude": 121.0289,
+      "searchTokens": ["sm north", "north edsa", "sm city north"],
+      "pickupPoints": [
+        {
+          "name": "Main Mall Entrance (North Ave)",
+          "address": "SM North EDSA, Quezon City",
+          "latitude": 14.6572,
+          "longitude": 121.0294,
+          "kind": "entrance"
+        },
+        {
+          "name": "The Block Entrance",
+          "address": "SM North EDSA, Quezon City",
+          "latitude": 14.6561,
+          "longitude": 121.0282,
+          "kind": "entrance"
+        },
+        {
+          "name": "Sky Garden / City Center",
+          "address": "SM North EDSA, Quezon City",
+          "latitude": 14.6558,
+          "longitude": 121.0298,
+          "kind": "entrance"
+        },
+        {
+          "name": "North Ave Taxi Stand",
+          "address": "SM North EDSA, Quezon City",
+          "latitude": 14.6575,
+          "longitude": 121.0286,
+          "kind": "dropoff_zone"
+        }
+      ]
+    },
+    {
+      "id": "sm_aura",
+      "name": "SM Aura",
+      "address": "26th Street, BGC, Taguig",
+      "latitude": 14.5462,
+      "longitude": 121.0545,
+      "searchTokens": ["sm aura", "aura premier", "bgc aura"],
+      "pickupPoints": [
+        {
+          "name": "26th Street Main Entrance",
+          "address": "SM Aura, BGC, Taguig",
+          "latitude": 14.5465,
+          "longitude": 121.0548,
+          "kind": "entrance"
+        },
+        {
+          "name": "McKinley Parkway Drop-off",
+          "address": "SM Aura, BGC, Taguig",
+          "latitude": 14.5458,
+          "longitude": 121.054,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "Tower / Office Lobby Side",
+          "address": "SM Aura, BGC, Taguig",
+          "latitude": 14.5468,
+          "longitude": 121.0538,
+          "kind": "entrance"
+        }
+      ]
+    },
+    {
+      "id": "market_market",
+      "name": "Market! Market!",
+      "address": "Bonifacio Global City, Taguig",
+      "latitude": 14.5494,
+      "longitude": 121.0556,
+      "searchTokens": ["market market", "market! market!", "bgc market"],
+      "pickupPoints": [
+        {
+          "name": "Main Entrance (McKinley Pkwy)",
+          "address": "Market! Market!, BGC, Taguig",
+          "latitude": 14.5498,
+          "longitude": 121.0552,
+          "kind": "entrance"
+        },
+        {
+          "name": "Food Court / Lower Level",
+          "address": "Market! Market!, BGC, Taguig",
+          "latitude": 14.549,
+          "longitude": 121.056,
+          "kind": "entrance"
+        },
+        {
+          "name": "Loading Bay (26th St side)",
+          "address": "Market! Market!, BGC, Taguig",
+          "latitude": 14.5488,
+          "longitude": 121.0558,
+          "kind": "dropoff_zone"
+        }
+      ]
+    },
+    {
+      "id": "uptown_mall",
+      "name": "Uptown Mall BGC",
+      "address": "9th Avenue, BGC, Taguig",
+      "latitude": 14.5567,
+      "longitude": 121.0536,
+      "searchTokens": ["uptown mall", "uptown bgc", "uptown bonifacio"],
+      "pickupPoints": [
+        {
+          "name": "9th Avenue Main Entrance",
+          "address": "Uptown Mall, BGC, Taguig",
+          "latitude": 14.557,
+          "longitude": 121.0539,
+          "kind": "entrance"
+        },
+        {
+          "name": "36th Street Drop-off",
+          "address": "Uptown Mall, BGC, Taguig",
+          "latitude": 14.5562,
+          "longitude": 121.0542,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "Uptown Place / Office Tower",
+          "address": "Uptown Mall, BGC, Taguig",
+          "latitude": 14.5572,
+          "longitude": 121.0532,
+          "kind": "entrance"
+        }
+      ]
+    },
+    {
+      "id": "eastwood",
+      "name": "Eastwood City",
+      "address": "Eastwood Ave, Quezon City",
+      "latitude": 14.6089,
+      "longitude": 121.0801,
+      "searchTokens": ["eastwood", "eastwood city", "eastwood mall"],
+      "pickupPoints": [
+        {
+          "name": "Eastwood Mall Main Entrance",
+          "address": "Eastwood City, Quezon City",
+          "latitude": 14.6092,
+          "longitude": 121.0798,
+          "kind": "entrance"
+        },
+        {
+          "name": "City Walk / Open Park",
+          "address": "Eastwood City, Quezon City",
+          "latitude": 14.6085,
+          "longitude": 121.0806,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "Cyber and Fashion Mall",
+          "address": "Eastwood City, Quezon City",
+          "latitude": 14.6095,
+          "longitude": 121.0808,
+          "kind": "entrance"
+        },
+        {
+          "name": "Eastwood Ave Jeepney Stop",
+          "address": "Eastwood City, Quezon City",
+          "latitude": 14.6082,
+          "longitude": 121.0795,
+          "kind": "terminal"
+        }
+      ]
+    },
+    {
+      "id": "up_town_center",
+      "name": "UP Town Center",
+      "address": "Katipunan Ave, Quezon City",
+      "latitude": 14.6495,
+      "longitude": 121.0758,
+      "searchTokens": ["up town", "uptown center", "up town center", "katipunan mall"],
+      "pickupPoints": [
+        {
+          "name": "Katipunan Ave Main Entrance",
+          "address": "UP Town Center, Quezon City",
+          "latitude": 14.6498,
+          "longitude": 121.0762,
+          "kind": "entrance"
+        },
+        {
+          "name": "Phase 2 / Expansion Wing",
+          "address": "UP Town Center, Quezon City",
+          "latitude": 14.649,
+          "longitude": 121.0754,
+          "kind": "entrance"
+        },
+        {
+          "name": "Taxi Stand (Emerald Ave side)",
+          "address": "UP Town Center, Quezon City",
+          "latitude": 14.6501,
+          "longitude": 121.0756,
+          "kind": "dropoff_zone"
+        }
+      ]
+    },
+    {
+      "id": "vertis_north",
+      "name": "Ayala Malls Vertis North",
+      "address": "North Avenue, Quezon City",
+      "latitude": 14.6542,
+      "longitude": 121.0355,
+      "searchTokens": ["vertis north", "ayala vertis", "vertis"],
+      "pickupPoints": [
+        {
+          "name": "North Ave Main Entrance",
+          "address": "Vertis North, Quezon City",
+          "latitude": 14.6545,
+          "longitude": 121.0358,
+          "kind": "entrance"
+        },
+        {
+          "name": "Garden Area Drop-off",
+          "address": "Vertis North, Quezon City",
+          "latitude": 14.6538,
+          "longitude": 121.0352,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "Link to TriNoma / MRT",
+          "address": "Vertis North, Quezon City",
+          "latitude": 14.654,
+          "longitude": 121.0348,
+          "kind": "bridge"
+        }
+      ]
+    },
+    {
+      "id": "the_30th",
+      "name": "Ayala Malls The 30th",
+      "address": "Meralco Ave, Pasig",
+      "latitude": 14.5798,
+      "longitude": 121.0635,
+      "searchTokens": ["the 30th", "30th pasig", "ayala 30th"],
+      "pickupPoints": [
+        {
+          "name": "Meralco Ave Main Entrance",
+          "address": "The 30th, Pasig",
+          "latitude": 14.5801,
+          "longitude": 121.0638,
+          "kind": "entrance"
+        },
+        {
+          "name": "Ortigas Ave Drop-off",
+          "address": "The 30th, Pasig",
+          "latitude": 14.5794,
+          "longitude": 121.064,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "Parking Ramp Entrance",
+          "address": "The 30th, Pasig",
+          "latitude": 14.5804,
+          "longitude": 121.0632,
+          "kind": "parking"
+        }
+      ]
+    },
+    {
+      "id": "robinsons_galleria",
+      "name": "Robinsons Galleria",
+      "address": "EDSA corner Ortigas, Quezon City",
+      "latitude": 14.5889,
+      "longitude": 121.0608,
+      "searchTokens": ["robinsons galleria", "galleria ortigas", "galleria"],
+      "pickupPoints": [
+        {
+          "name": "EDSA Main Entrance",
+          "address": "Robinsons Galleria, Quezon City",
+          "latitude": 14.5892,
+          "longitude": 121.0604,
+          "kind": "entrance"
+        },
+        {
+          "name": "Ortigas Ave Drop-off",
+          "address": "Robinsons Galleria, Quezon City",
+          "latitude": 14.5885,
+          "longitude": 121.0614,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "MRT Ortigas Walkway",
+          "address": "Robinsons Galleria, Quezon City",
+          "latitude": 14.5895,
+          "longitude": 121.0608,
+          "kind": "bridge"
+        }
+      ]
+    },
+    {
+      "id": "rockwell",
+      "name": "Rockwell Power Plant Mall",
+      "address": "Estrella Street, Makati",
+      "latitude": 14.5637,
+      "longitude": 121.036,
+      "searchTokens": ["rockwell", "power plant mall", "rockwell makati"],
+      "pickupPoints": [
+        {
+          "name": "Estrella St Main Entrance",
+          "address": "Power Plant Mall, Makati",
+          "latitude": 14.564,
+          "longitude": 121.0364,
+          "kind": "entrance"
+        },
+        {
+          "name": "Apartment Ridge Drive",
+          "address": "Rockwell Center, Makati",
+          "latitude": 14.5632,
+          "longitude": 121.0356,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "Amorsolo Street Gate",
+          "address": "Rockwell Center, Makati",
+          "latitude": 14.5643,
+          "longitude": 121.0352,
+          "kind": "gate"
+        }
+      ]
+    },
+    {
+      "id": "festival_mall",
+      "name": "Festival Mall",
+      "address": "Filinvest City, Alabang",
+      "latitude": 14.4172,
+      "longitude": 121.0406,
+      "searchTokens": ["festival mall", "filinvest", "alabang festival"],
+      "pickupPoints": [
+        {
+          "name": "Main Entrance (Filinvest Ave)",
+          "address": "Festival Mall, Alabang",
+          "latitude": 14.4176,
+          "longitude": 121.0402,
+          "kind": "entrance"
+        },
+        {
+          "name": "West Gate / Corporate Ave",
+          "address": "Festival Mall, Alabang",
+          "latitude": 14.4168,
+          "longitude": 121.041,
+          "kind": "gate"
+        },
+        {
+          "name": "Jeepney / PUV Terminal",
+          "address": "Festival Mall, Alabang",
+          "latitude": 14.417,
+          "longitude": 121.0412,
+          "kind": "terminal"
+        }
+      ]
+    },
+    {
+      "id": "alabang_town_center",
+      "name": "Alabang Town Center",
+      "address": "Alabang-Zapote Road, Muntinlupa",
+      "latitude": 14.4233,
+      "longitude": 121.0259,
+      "searchTokens": ["atc", "alabang town center", "town center alabang"],
+      "pickupPoints": [
+        {
+          "name": "Main Entrance (Commerce Ave)",
+          "address": "Alabang Town Center, Muntinlupa",
+          "latitude": 14.4236,
+          "longitude": 121.0262,
+          "kind": "entrance"
+        },
+        {
+          "name": "Parking A Drop-off",
+          "address": "Alabang Town Center, Muntinlupa",
+          "latitude": 14.4229,
+          "longitude": 121.0256,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "Theater Drive Gate",
+          "address": "Alabang Town Center, Muntinlupa",
+          "latitude": 14.4238,
+          "longitude": 121.0252,
+          "kind": "gate"
+        }
+      ]
+    },
+    {
+      "id": "araneta_city",
+      "name": "Araneta City",
+      "address": "General Aguinaldo Ave, Quezon City",
+      "latitude": 14.621,
+      "longitude": 121.0535,
+      "searchTokens": ["araneta", "gateway mall", "farmers plaza", "cubao araneta"],
+      "pickupPoints": [
+        {
+          "name": "Gateway Mall Entrance",
+          "address": "Araneta City, Cubao, Quezon City",
+          "latitude": 14.6214,
+          "longitude": 121.0538,
+          "kind": "entrance"
+        },
+        {
+          "name": "Farmers Plaza / MRT Cubao",
+          "address": "Araneta City, Cubao, Quezon City",
+          "latitude": 14.6206,
+          "longitude": 121.0532,
+          "kind": "bridge"
+        },
+        {
+          "name": "Ali Mall Entrance",
+          "address": "Araneta City, Cubao, Quezon City",
+          "latitude": 14.6202,
+          "longitude": 121.0542,
+          "kind": "entrance"
+        },
+        {
+          "name": "General Aguinaldo Taxi Stand",
+          "address": "Araneta City, Cubao, Quezon City",
+          "latitude": 14.6216,
+          "longitude": 121.0528,
+          "kind": "dropoff_zone"
+        }
+      ]
+    },
+    {
+      "id": "sm_manila",
+      "name": "SM City Manila",
+      "address": "Concepcion cor. Arroceros, Manila",
+      "latitude": 14.5898,
+      "longitude": 120.9838,
+      "searchTokens": ["sm manila", "sm city manila"],
+      "pickupPoints": [
+        {
+          "name": "Concepcion St Entrance",
+          "address": "SM City Manila, Manila",
+          "latitude": 14.5901,
+          "longitude": 120.9841,
+          "kind": "entrance"
+        },
+        {
+          "name": "Arroceros / City Hall Side",
+          "address": "SM City Manila, Manila",
+          "latitude": 14.5894,
+          "longitude": 120.9834,
+          "kind": "entrance"
+        },
+        {
+          "name": "Taxi Stand (San Marcelino)",
+          "address": "SM City Manila, Manila",
+          "latitude": 14.5904,
+          "longitude": 120.9832,
+          "kind": "dropoff_zone"
+        }
+      ]
+    },
+    {
+      "id": "sm_fairview",
+      "name": "SM City Fairview",
+      "address": "Quirino Highway, Quezon City",
+      "latitude": 14.7334,
+      "longitude": 121.0433,
+      "searchTokens": ["sm fairview", "fairview"],
+      "pickupPoints": [
+        {
+          "name": "Main Mall Entrance",
+          "address": "SM Fairview, Quezon City",
+          "latitude": 14.7338,
+          "longitude": 121.0436,
+          "kind": "entrance"
+        },
+        {
+          "name": "Annex / Sky Garden",
+          "address": "SM Fairview, Quezon City",
+          "latitude": 14.733,
+          "longitude": 121.0428,
+          "kind": "entrance"
+        },
+        {
+          "name": "Quirino Hwy Drop-off",
+          "address": "SM Fairview, Quezon City",
+          "latitude": 14.7341,
+          "longitude": 121.043,
+          "kind": "dropoff_zone"
+        }
+      ]
+    },
+    {
+      "id": "naia_t1",
+      "name": "NAIA Terminal 1",
+      "address": "Pasay",
+      "latitude": 14.5086,
+      "longitude": 121.0122,
+      "searchTokens": ["naia t1", "terminal 1", "naia terminal 1"],
+      "pickupPoints": [
+        {
+          "name": "Arrivals Curbside",
+          "address": "NAIA Terminal 1, Pasay",
+          "latitude": 14.5089,
+          "longitude": 121.0119,
+          "kind": "curb"
+        },
+        {
+          "name": "Departures Level",
+          "address": "NAIA Terminal 1, Pasay",
+          "latitude": 14.5082,
+          "longitude": 121.0125,
+          "kind": "curb"
+        }
+      ]
+    },
+    {
+      "id": "naia_t2",
+      "name": "NAIA Terminal 2",
+      "address": "Pasay",
+      "latitude": 14.5094,
+      "longitude": 121.0125,
+      "searchTokens": ["naia t2", "terminal 2", "naia terminal 2", "centennial"],
+      "pickupPoints": [
+        {
+          "name": "Arrivals Curbside",
+          "address": "NAIA Terminal 2, Pasay",
+          "latitude": 14.5097,
+          "longitude": 121.0122,
+          "kind": "curb"
+        },
+        {
+          "name": "Departures Level",
+          "address": "NAIA Terminal 2, Pasay",
+          "latitude": 14.509,
+          "longitude": 121.0128,
+          "kind": "curb"
+        }
+      ]
+    },
+    {
+      "id": "newport",
+      "name": "Newport World Resorts",
+      "address": "Newport Blvd, Pasay",
+      "latitude": 14.5196,
+      "longitude": 121.0201,
+      "searchTokens": ["newport", "resorts world", "rwm", "newport mall"],
+      "pickupPoints": [
+        {
+          "name": "Newport Mall Main Entrance",
+          "address": "Newport World Resorts, Pasay",
+          "latitude": 14.5199,
+          "longitude": 121.0204,
+          "kind": "entrance"
+        },
+        {
+          "name": "Runway Manila / NAIA Link",
+          "address": "Newport World Resorts, Pasay",
+          "latitude": 14.5192,
+          "longitude": 121.0196,
+          "kind": "bridge"
+        },
+        {
+          "name": "Marriott / Maxims Drop-off",
+          "address": "Newport World Resorts, Pasay",
+          "latitude": 14.5202,
+          "longitude": 121.0198,
+          "kind": "dropoff_zone"
+        }
+      ]
+    },
+    {
+      "id": "venice_mckinley",
+      "name": "Venice Grand Canal Mall",
+      "address": "McKinley Hill, Taguig",
+      "latitude": 14.5344,
+      "longitude": 121.0515,
+      "searchTokens": ["venice mall", "venice grand canal", "mckinley hill"],
+      "pickupPoints": [
+        {
+          "name": "Upper McKinley Road Entrance",
+          "address": "Venice Grand Canal, Taguig",
+          "latitude": 14.5347,
+          "longitude": 121.0518,
+          "kind": "entrance"
+        },
+        {
+          "name": "Turin Road Drop-off",
+          "address": "Venice Grand Canal, Taguig",
+          "latitude": 14.534,
+          "longitude": 121.0512,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "BF Homes / C5 Side Gate",
+          "address": "McKinley Hill, Taguig",
+          "latitude": 14.5336,
+          "longitude": 121.052,
+          "kind": "gate"
+        }
+      ]
+    },
+    {
+      "id": "sm_southmall",
+      "name": "SM Southmall",
+      "address": "Alabang-Zapote Road, Las Piñas",
+      "latitude": 14.4352,
+      "longitude": 121.0105,
+      "searchTokens": ["sm southmall", "south mall", "las pinas sm"],
+      "pickupPoints": [
+        {
+          "name": "Main Entrance (Alabang-Zapote)",
+          "address": "SM Southmall, Las Piñas",
+          "latitude": 14.4356,
+          "longitude": 121.0108,
+          "kind": "entrance"
+        },
+        {
+          "name": "Annex / Sky Ranch Side",
+          "address": "SM Southmall, Las Piñas",
+          "latitude": 14.4348,
+          "longitude": 121.0102,
+          "kind": "entrance"
+        },
+        {
+          "name": "Taxi / UV Express Bay",
+          "address": "SM Southmall, Las Piñas",
+          "latitude": 14.4354,
+          "longitude": 121.0112,
+          "kind": "terminal"
+        }
+      ]
+    },
+    {
+      "id": "landmark_makati",
+      "name": "Landmark Makati",
+      "address": "Ayala Center, Makati",
+      "latitude": 14.5524,
+      "longitude": 121.0248,
+      "searchTokens": ["landmark makati", "landmark ayala"],
+      "pickupPoints": [
+        {
+          "name": "Ayala Center Main Entrance",
+          "address": "Landmark Makati, Makati",
+          "latitude": 14.5526,
+          "longitude": 121.0251,
+          "kind": "entrance"
+        },
+        {
+          "name": "Loading Zone (Ayala Ave)",
+          "address": "Landmark Makati, Makati",
+          "latitude": 14.5522,
+          "longitude": 121.0244,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "Glorietta Link Walkway",
+          "address": "Landmark Makati, Makati",
+          "latitude": 14.5528,
+          "longitude": 121.0256,
+          "kind": "bridge"
+        }
+      ]
+    },
+    {
+      "id": "sm_makati",
+      "name": "SM Makati",
+      "address": "Ayala Center, Makati",
+      "latitude": 14.5498,
+      "longitude": 121.0262,
+      "searchTokens": ["sm makati", "sm ayala"],
+      "pickupPoints": [
+        {
+          "name": "Hotel Drive Entrance",
+          "address": "SM Makati, Makati",
+          "latitude": 14.5501,
+          "longitude": 121.0265,
+          "kind": "entrance"
+        },
+        {
+          "name": "Ayala Ave Drop-off",
+          "address": "SM Makati, Makati",
+          "latitude": 14.5495,
+          "longitude": 121.0258,
+          "kind": "dropoff_zone"
+        },
+        {
+          "name": "One Ayala Walkway",
+          "address": "SM Makati, Makati",
+          "latitude": 14.5503,
+          "longitude": 121.0268,
+          "kind": "bridge"
+        }
+      ]
     }
   ]
 }
