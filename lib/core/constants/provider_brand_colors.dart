@@ -13,15 +13,17 @@ abstract final class ProviderBrandColors {
   /// Move It logo red.
   static const moveIt = Color(0xFFE2231A);
 
-  static Color forCode(String providerCode) => switch (providerCode) {
+  static Color forCode(String providerCode) => switch (providerCode.toLowerCase()) {
         'angkas' => angkas,
         'joyride' => joyride,
         'moveit' => moveIt,
         _ => AppColors.primaryLime,
       };
 
-  static Color onBrand(String providerCode) {
-    final background = forCode(providerCode);
+  static Color onBrand(String providerCode) =>
+      onBrandForBackground(forCode(providerCode));
+
+  static Color onBrandForBackground(Color background) {
     return background.computeLuminance() > 0.55
         ? AppColors.onPrimaryLime
         : Colors.white;

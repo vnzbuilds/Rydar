@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rydar/core/constants/provider_brand_colors.dart';
 import 'package:rydar/data/fare/models/billed_distance_result.dart';
 import 'package:rydar/data/fare/models/fare_anchor.dart';
 import 'package:rydar/data/fare/models/fare_calibration.dart';
@@ -176,9 +177,7 @@ class FareEngine {
           label: QuoteLabel.none,
           available: true,
           handoffRoute: '/provider/${provider.providerCode}',
-          brandColor: provider.brandColorValue != null
-              ? Color(provider.brandColorValue!)
-              : null,
+          brandColor: ProviderBrandColors.forCode(provider.providerCode),
           confidence: fareResult.confidence,
           confidenceNote: _combinedNote(fareResult.note, billed),
         ),

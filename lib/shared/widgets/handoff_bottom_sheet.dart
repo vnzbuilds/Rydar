@@ -23,7 +23,7 @@ class HandoffBottomSheetOverlay extends StatefulWidget {
 
   final HandoffPayload payload;
   final VoidCallback onDismissed;
-  final VoidCallback onOpenProvider;
+  final Future<void> Function(HandoffPayload payload) onOpenProvider;
 
   @override
   State<HandoffBottomSheetOverlay> createState() =>
@@ -33,6 +33,12 @@ class HandoffBottomSheetOverlay extends StatefulWidget {
 class _HandoffBottomSheetOverlayState extends State<HandoffBottomSheetOverlay> {
   final _motionKey = GlobalKey<RydarAnimatedSheetOverlayState>();
 
+  Future<void> _handleOpenProvider() async {
+    await widget.onOpenProvider(widget.payload);
+    if (!mounted) return;
+    await _motionKey.currentState?.dismiss();
+  }
+
   @override
   Widget build(BuildContext context) {
     return RydarAnimatedSheetOverlay(
@@ -41,9 +47,7 @@ class _HandoffBottomSheetOverlayState extends State<HandoffBottomSheetOverlay> {
       sheet: HandoffBottomSheet(
         payload: widget.payload,
         onClose: () => _motionKey.currentState?.dismiss(),
-        onOpenProvider: () => _motionKey.currentState?.dismiss(
-              then: widget.onOpenProvider,
-            ),
+        onOpenProvider: _handleOpenProvider,
       ),
     );
   }
@@ -60,7 +64,7 @@ class HandoffBottomSheet extends ConsumerWidget {
 
   final HandoffPayload payload;
   final VoidCallback onClose;
-  final VoidCallback onOpenProvider;
+  final Future<void> Function() onOpenProvider;
 
   static Future<bool> launchProviderFromHandoff({
     required WidgetRef ref,
@@ -337,12 +341,19 @@ class HandoffBottomSheet extends ConsumerWidget {
                         'Open ${payload.providerName}',
                         style: const TextStyle(fontSize: 14),
                       ),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(46),
-                        backgroundColor: brandColor,
-                        foregroundColor: onBrandColor,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                      style: ButtonStyle(
+                        minimumSize: const WidgetStatePropertyAll(
+                          Size.fromHeight(46),
+                        ),
+                        backgroundColor: WidgetStatePropertyAll(brandColor),
+                        foregroundColor: WidgetStatePropertyAll(onBrandColor),
+                        overlayColor: WidgetStatePropertyAll(
+                          Colors.white.withValues(alpha: 0.08),
+                        ),
+                        shape: WidgetStatePropertyAll(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
                       ),
                     ),

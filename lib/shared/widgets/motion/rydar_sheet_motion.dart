@@ -228,14 +228,14 @@ class RydarAnimatedSheetOverlayState extends State<RydarAnimatedSheetOverlay>
     if (_dismissing) return;
     _dismissing = true;
     if (_controller == null || !MotionPolicy.enabled(context)) {
-      widget.onDismissed();
       then?.call();
+      widget.onDismissed();
       return;
     }
     await _controller!.reverse();
     if (!mounted) return;
-    widget.onDismissed();
     then?.call();
+    widget.onDismissed();
   }
 
   void _onVerticalDragUpdate(DragUpdateDetails details) {

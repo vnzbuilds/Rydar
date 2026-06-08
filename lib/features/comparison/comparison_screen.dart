@@ -251,10 +251,7 @@ class _ComparisonScreenState extends ConsumerState<ComparisonScreen>
             HandoffBottomSheetOverlay(
               payload: _activeHandoff!,
               onDismissed: () => setState(() => _activeHandoff = null),
-              onOpenProvider: () {
-                final payload = _activeHandoff!;
-                unawaited(_openProvider(payload));
-              },
+              onOpenProvider: _openProvider,
             ),
         ],
       ),
