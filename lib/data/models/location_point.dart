@@ -15,7 +15,11 @@ class LocationPoint {
 
   /// Single-line label for route text fields.
   String get displayLabel {
-    if (isCurrentLocation) return 'Current Location';
+    if (isCurrentLocation) {
+      return address.isEmpty
+          ? 'Current Location'
+          : 'Current Location — $address';
+    }
     if (address.isEmpty || address == name) return name;
     return '$name, $address';
   }

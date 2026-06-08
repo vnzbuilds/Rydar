@@ -3,39 +3,70 @@ import 'package:rydar/data/mock/mock_locations.dart';
 import 'package:rydar/data/models/booking_record.dart';
 import 'package:rydar/data/models/handoff_payload.dart';
 import 'package:rydar/data/models/location_point.dart';
+import 'package:rydar/data/models/payment_method.dart';
 import 'package:rydar/data/models/provider_quote.dart';
 import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/data/models/ride_search_request.dart';
+import 'package:rydar/data/routing/routing_result.dart';
 
 class RideSession {
   const RideSession({
     this.mode,
     this.seatCount = 4,
+    this.paymentMethod = PaymentMethod.cash,
     this.pickup = MockLocations.currentLocation,
     this.dropoff,
     this.quotes = const [],
     this.selectedQuote,
     this.handoff,
     this.isSearching = false,
+    this.recentDestinations = const [],
+    this.destinationUseCounts = const {},
     this.bookings = const [],
+    this.activeRouting,
   });
 
   final RideMode? mode;
   final int seatCount;
+  final PaymentMethod paymentMethod;
   final LocationPoint pickup;
   final LocationPoint? dropoff;
   final List<ProviderQuote> quotes;
   final ProviderQuote? selectedQuote;
   final HandoffPayload? handoff;
   final bool isSearching;
+  final List<LocationPoint> recentDestinations;
+  final Map<String, int> destinationUseCounts;
   final List<BookingRecord> bookings;
+  final RoutingResult? activeRouting;
 
   bool get canCompare => dropoff != null && dropoff!.name.trim().isNotEmpty;
 
+  /// Destinations from this session, deduped and sorted by use count.
+  List<LocationPoint> get mostUsedDestinations {
+    final destinations = <LocationPoint>[
+      ...recentDestinations,
+      for (final booking in bookings) booking.payload.dropoff,
+    ];
+
+    final seen = <String>{};
+    final unique = <LocationPoint>[];
+    for (final destination in destinations) {
+      final key = destination.displayLabel.toLowerCase();
+      if (seen.add(key)) unique.add(destination);
+    }
+
+    unique.sort((a, b) {
+      final aCount = destinationUseCounts[a.displayLabel.toLowerCase()] ?? 0;
+      final bCount = destinationUseCounts[b.displayLabel.toLowerCase()] ?? 0;
+      return bCount.compareTo(aCount);
+    });
+    return unique;
+  }
+
   RideSearchRequest? toSearchRequest() {
     if (mode == null || dropoff == null) return null;
-    final distanceKm =
-        MockLocations.estimateDistanceKm(pickup, dropoff!);
+    final distanceKm = MockLocations.estimateDistanceKmSync(pickup, dropoff!);
     final durationMin = MockLocations.estimateDurationMin(distanceKm);
     return RideSearchRequest(
       mode: mode!,
@@ -43,6 +74,7 @@ class RideSession {
       dropoff: dropoff!,
       distanceKm: distanceKm,
       durationMin: durationMin,
+      paymentMethod: paymentMethod,
       seatCount: mode == RideMode.car ? seatCount : 1,
     );
   }
@@ -50,6 +82,7 @@ class RideSession {
   RideSession copyWith({
     RideMode? mode,
     int? seatCount,
+    PaymentMethod? paymentMethod,
     LocationPoint? pickup,
     LocationPoint? dropoff,
     bool clearDropoff = false,
@@ -59,19 +92,30 @@ class RideSession {
     HandoffPayload? handoff,
     bool clearHandoff = false,
     bool? isSearching,
+    List<LocationPoint>? recentDestinations,
+    Map<String, int>? destinationUseCounts,
     List<BookingRecord>? bookings,
+    RoutingResult? activeRouting,
+    bool clearActiveRouting = false,
   }) {
     return RideSession(
       mode: mode ?? this.mode,
       seatCount: seatCount ?? this.seatCount,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
       pickup: pickup ?? this.pickup,
       dropoff: clearDropoff ? null : (dropoff ?? this.dropoff),
       quotes: quotes ?? this.quotes,
-      selectedQuote:
-          clearSelectedQuote ? null : (selectedQuote ?? this.selectedQuote),
+      selectedQuote: clearSelectedQuote
+          ? null
+          : (selectedQuote ?? this.selectedQuote),
       handoff: clearHandoff ? null : (handoff ?? this.handoff),
       isSearching: isSearching ?? this.isSearching,
+      recentDestinations: recentDestinations ?? this.recentDestinations,
+      destinationUseCounts: destinationUseCounts ?? this.destinationUseCounts,
       bookings: bookings ?? this.bookings,
+      activeRouting: clearActiveRouting
+          ? null
+          : (activeRouting ?? this.activeRouting),
     );
   }
 }
@@ -83,16 +127,38 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
 
   void setSeatCount(int count) => state = state.copyWith(seatCount: count);
 
+  void setPaymentMethod(PaymentMethod method) =>
+      state = state.copyWith(paymentMethod: method);
+
   void setPickup(LocationPoint pickup) =>
       state = state.copyWith(pickup: pickup);
 
-  void setDropoff(LocationPoint dropoff) =>
-      state = state.copyWith(dropoff: dropoff);
+  void setDropoff(LocationPoint dropoff) {
+    final key = _destinationKey(dropoff);
+    final updatedRecent = [
+      dropoff,
+      ...state.recentDestinations.where(
+        (location) => _destinationKey(location) != key,
+      ),
+    ].take(8).toList();
+    state = state.copyWith(
+      dropoff: dropoff,
+      recentDestinations: updatedRecent,
+      destinationUseCounts: {
+        ...state.destinationUseCounts,
+        key: (state.destinationUseCounts[key] ?? 0) + 1,
+      },
+    );
+  }
 
   void clearDropoff() => state = state.copyWith(clearDropoff: true);
 
-  void setQuotes(List<ProviderQuote> quotes) =>
-      state = state.copyWith(quotes: quotes, isSearching: false);
+  void setQuotes(List<ProviderQuote> quotes, {RoutingResult? routing}) =>
+      state = state.copyWith(
+        quotes: quotes,
+        isSearching: false,
+        activeRouting: routing,
+      );
 
   void selectQuote(ProviderQuote quote) =>
       state = state.copyWith(selectedQuote: quote);
@@ -100,12 +166,22 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
   void setHandoff(HandoffPayload payload) =>
       state = state.copyWith(handoff: payload);
 
-  void setSearching(bool value) =>
-      state = state.copyWith(isSearching: value);
+  void setSearching(bool value) => state = state.copyWith(isSearching: value);
 
   void addBooking(BookingRecord record) {
+    final key = _destinationKey(record.payload.dropoff);
     state = state.copyWith(
       bookings: [record, ...state.bookings],
+      recentDestinations: [
+        record.payload.dropoff,
+        ...state.recentDestinations.where(
+          (location) => _destinationKey(location) != key,
+        ),
+      ].take(8).toList(),
+      destinationUseCounts: {
+        ...state.destinationUseCounts,
+        key: (state.destinationUseCounts[key] ?? 0) + 1,
+      },
       clearHandoff: true,
       clearSelectedQuote: true,
       clearDropoff: true,
@@ -116,13 +192,19 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
     state = RideSession(
       mode: state.mode,
       seatCount: state.seatCount,
+      paymentMethod: state.paymentMethod,
       pickup: MockLocations.currentLocation,
+      recentDestinations: state.recentDestinations,
+      destinationUseCounts: state.destinationUseCounts,
       bookings: state.bookings,
     );
   }
+
+  String _destinationKey(LocationPoint location) =>
+      location.displayLabel.toLowerCase();
 }
 
 final rideSessionProvider =
     StateNotifierProvider<RideSessionNotifier, RideSession>(
-  (ref) => RideSessionNotifier(),
-);
+      (ref) => RideSessionNotifier(),
+    );

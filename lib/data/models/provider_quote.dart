@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:rydar/data/fare/models/fare_estimate.dart';
 import 'package:rydar/data/models/quote_label.dart';
 import 'package:rydar/data/models/ride_mode.dart';
 
-/// Response from a simulated external provider API.
+/// Provider fare estimate shown on the comparison screen.
 class ProviderQuote {
   const ProviderQuote({
     required this.providerName,
@@ -10,15 +11,17 @@ class ProviderQuote {
     required this.mode,
     required this.rideType,
     required this.estimatedFare,
-    required this.etaMinutes,
     required this.durationMinutes,
     required this.distanceKm,
     required this.seatCount,
     required this.label,
     required this.available,
     required this.handoffRoute,
+    this.mapRouteKm,
+    this.billedDistanceSource,
     this.brandColor,
-    this.bookingToken,
+    this.confidence,
+    this.confidenceNote,
   });
 
   final String providerName;
@@ -26,15 +29,22 @@ class ProviderQuote {
   final RideMode mode;
   final String rideType;
   final double estimatedFare;
-  final int etaMinutes;
   final int durationMinutes;
+  /// Billed km used for fare (may differ from [mapRouteKm]).
   final double distanceKm;
   final int seatCount;
   final QuoteLabel label;
   final bool available;
   final String handoffRoute;
+
+  /// Road-routing km shown on the map preview (shared across providers).
+  final double? mapRouteKm;
+
+  /// How [distanceKm] was chosen — see [BilledDistanceResult.source].
+  final String? billedDistanceSource;
   final Color? brandColor;
-  final String? bookingToken;
+  final FareConfidence? confidence;
+  final String? confidenceNote;
 
   ProviderQuote copyWith({
     String? providerName,
@@ -42,15 +52,17 @@ class ProviderQuote {
     RideMode? mode,
     String? rideType,
     double? estimatedFare,
-    int? etaMinutes,
     int? durationMinutes,
     double? distanceKm,
     int? seatCount,
     QuoteLabel? label,
     bool? available,
     String? handoffRoute,
+    double? mapRouteKm,
+    String? billedDistanceSource,
     Color? brandColor,
-    String? bookingToken,
+    FareConfidence? confidence,
+    String? confidenceNote,
   }) {
     return ProviderQuote(
       providerName: providerName ?? this.providerName,
@@ -58,15 +70,17 @@ class ProviderQuote {
       mode: mode ?? this.mode,
       rideType: rideType ?? this.rideType,
       estimatedFare: estimatedFare ?? this.estimatedFare,
-      etaMinutes: etaMinutes ?? this.etaMinutes,
       durationMinutes: durationMinutes ?? this.durationMinutes,
       distanceKm: distanceKm ?? this.distanceKm,
       seatCount: seatCount ?? this.seatCount,
       label: label ?? this.label,
       available: available ?? this.available,
       handoffRoute: handoffRoute ?? this.handoffRoute,
+      mapRouteKm: mapRouteKm ?? this.mapRouteKm,
+      billedDistanceSource: billedDistanceSource ?? this.billedDistanceSource,
       brandColor: brandColor ?? this.brandColor,
-      bookingToken: bookingToken ?? this.bookingToken,
+      confidence: confidence ?? this.confidence,
+      confidenceNote: confidenceNote ?? this.confidenceNote,
     );
   }
 }

@@ -1,0 +1,6 @@
+map.osm.pbf
+graph-cache/
+*.osm.pbf
+!config.yml
+!motorcycle.json
+!.gitkeep

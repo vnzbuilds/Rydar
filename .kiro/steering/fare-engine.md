@@ -1,176 +1,174 @@
 # Fare Engine
 
-RYDAR computes ride fare **estimates on-device** from bundled provider profiles and rule-based logic. No partner fare APIs, no in-app mock booking screens. Handoff to external apps is separate — see [handoff.md](handoff.md).
+RYDAR computes ride fare **estimates on-device** from bundled NCR calibration data and rule-based logic. No partner fare APIs, no scraping, no in-app mock booking screens. Handoff to external apps is separate — see [handoff.md](handoff.md).
 
-## Purpose
+Canonical deep reference: [`reference/RYDAR_Fare_Estimation_Algorithm_Report.md`](../../reference/RYDAR_Fare_Estimation_Algorithm_Report.md) (§20 PITX case study, §21 per-provider km).
 
-Give users a side-by-side comparison of estimated prices across **named providers** (Angkas, Grab, …) for a given route, time of day, and ride mode — using proprietary constants RYDAR owns from manual NCR sampling.
+## MVP Scope
 
-## Rollout
+| Provider code | Display name | Fare model | Payment confidence |
+|---|---|---|---|
+| `angkas` | Angkas | V3 anchor interpolation + time residuals | Cash + card |
+| `joyride` | JoyRide | V3 anchor interpolation + time residuals | Cash only; card = cash fallback |
+| `moveit` | Move It | **TWG NCR motorcycle matrix** × billed km | Cash + card (same matrix) |
 
-| Version | Providers | Notes |
-|---------|-----------|-------|
-| **v0** | Angkas (motorcycle) only | Prove map + routing + formula pipeline |
-| **v1+** | Add Grab, others | Each provider gets own profile JSON row as sampling data arrives |
+Car providers are future scope.
+
+## Current Algorithm Direction
+
+V3 workbook: 98 observations, 4 route bands. MVP uses explainable rules, not ML/surge:
+
+```text
+Move It:  Fare = round(TWG_Matrix(billed_km))
+Others:   Fare = round(InterpolatedFare(provider, payment, billed_km) + TimeAdjustment(provider, timeBlock))
+```
+
+`billed_km` = per-provider corridor km when calibrated (§21), else `RoutingService` routed km.
+
+Weather, promo, surge remain `0` until sampled.
 
 ## Inputs
 
 | Input | Source |
 |-------|--------|
-| Pickup / dropoff coordinates | Map route selection |
-| Route distance (km) | Route calculation (see [map.md](map.md)) |
-| Trip duration (min) | Route calculation |
-| Ride mode | User selection (motorcycle / car) |
-| Seat count | User selection (car: 4–6) |
-| Timestamp | Device clock (day of week + hour) |
+| Pickup / dropoff | Route entry / place search |
+| **Billed distance (km)** | `places_ncr.json` `providerDistancesKm` **or** routed km |
+| Map polyline / routed km | GraphHopper → OSRM (`driving`) → haversine |
+| Trip duration (min) | Routing result; display only |
+| Payment method | User selection |
+| Timestamp | Device clock → time block |
 
-## Provider Profiles
+## Bundled Data Assets
 
-A **provider profile** is a static pricing template for a named ride-hailing brand — **not** a live API integration.
-
-- Identified by `providerCode`: e.g. `angkas`, `grab`
-- Display name: e.g. "Angkas", "Grab"
-- Each provider may use a different `formula` key for proprietary computation
-- Stored in bundled JSON: `assets/data/provider_profiles.json` (future)
-
-### v0 schema example — Angkas moto
-
-```json
-{
-  "providerCode": "angkas",
-  "displayName": "Angkas",
-  "mode": "motorcycle",
-  "baseFare": 45,
-  "ratePerKm": 12,
-  "ratePerMin": 2,
-  "minFare": 50,
-  "formula": "standard_v1"
-}
+```text
+assets/data/fare_calibrations.json      — V3 anchors + Move It pricingModel
+assets/data/time_adjustments.json       — V3 time residuals (Move It, JoyRide)
+assets/data/places_ncr.json             — landmarks + calibratedRoutes + providerDistancesKm
+reference/field-samples/                — provider app screenshots (PITX → One Ayala)
 ```
 
-### Future provider example — Grab car
+## Move It — TWG Matrix
 
-```json
-{
-  "providerCode": "grab",
-  "displayName": "Grab",
-  "mode": "car",
-  "baseFare": 55,
-  "ratePerKm": 15,
-  "ratePerMin": 3.5,
-  "minFare": 70,
-  "formula": "grab_car_v1",
-  "seatCount": 4
-}
+Published in Move It app (LTFRB/TWG Metro Manila motorcycle taxi):
+
+```text
+₱50 base — first 2 km
++₱10/km — km 3–7
++₱15/km — km 8+
 ```
 
-Providers are **not** generic labels. Each brand has its own constants (and optionally its own formula implementation) derived from manual sampling — not from partner API responses.
+Code: `lib/data/fare/services/twg_ncr_moto_fare_matrix.dart`
 
-**Do not** build in-app UIs that simulate partner booking flows. Profiles are data only; booking happens via [handoff](handoff.md).
+**Example:** PITX → One Ayala billed **9.87 km** → **₱143** (field sample).
 
-## Time Bands
+## JoyRide — V3 + Field Anchor
 
-Fare multipliers vary by time of day. Bands are defined in bundled JSON and populated from NCR sampling.
+Workbook anchors at 4.5, 5.25, 12.25, 21.0 km. **Gap at 8–12 km** caused under-estimates.
 
-| Band | Description | Example NCR windows (placeholder) |
-|------|-------------|-----------------------------------|
-| `off_peak` | Normal demand | Weekdays 10:00–16:00 |
-| `am_rush` | Morning rush | Weekdays 07:00–10:00 |
-| `pm_rush` | Evening rush | Weekdays 17:00–20:00 |
-| `late_night` | Low traffic / surcharge | Daily 00:00–05:00 |
-| `weekend` | Saturday & Sunday | All day |
+**PITX → One Ayala (JoyRide app price breakdown, June 2026):**
 
-Each band has a multiplier (e.g. `am_rush: 1.25`, `off_peak: 1.0`). Values are placeholders until sampling refines them. Providers may apply band multipliers differently (future per-provider override).
+| km | min | fare |
+|---:|---:|---:|
+| **12.3** | **29** | **₱169** |
 
-## Computation Model (v1 — rule-based)
+Implemented as anchor `{ distanceKm: 12.3, fare: 169 }` + `providerDistancesKm.joyride: 12.3`.
 
-Default formula (`standard_v1`):
+Screenshot path: `reference/field-samples/joyride_pitx_one_ayala_price_breakdown.png`
 
-```
-estimated_fare = max(
-  min_fare,
-  base_fare + (distance_km × rate_per_km) + (duration_min × rate_per_min)
-) × time_band_multiplier
-```
+## Per-Provider Billed Distance (Partial V4)
 
-Optional per-provider variants via `formula` key (e.g. Grab weights time more heavily).
+Same pickup/dropoff can have **different billed km per provider**:
 
-Optional seat surcharge for 6-seat car profiles:
+| Corridor | Move It km | JoyRide km |
+|---|---:|---:|
+| PITX → One Ayala | 9.87 | **12.3** |
 
-```
-if seat_count >= 6: estimated_fare × seat_multiplier
+```text
+lib/data/fare/models/billed_distance_result.dart
+lib/data/fare/services/billed_distance_resolver.dart
+lib/data/services/ncr_places_index.dart
+lib/features/searching/searching_screen.dart  → resolveAll() before FareEngine
+lib/data/fare/services/fare_engine.dart     → quotesForRequest(mapRouteKm, billedDistances)
+lib/data/models/provider_quote.dart         → mapRouteKm vs distanceKm (billed)
 ```
 
-## Output
+Map uses OSRM/GraphHopper polyline; quote cards show **per-provider km**.
 
-Each provider profile produces a `FareEstimate` (maps to existing `ProviderQuote` UI during migration):
+## Routing (distance input)
 
-| Field | Included |
-|-------|----------|
-| Provider name, code, mode, ride type label | Yes |
-| Estimated fare (PHP) | Yes |
-| Trip distance (km) | Yes |
-| Trip duration (min) | Yes |
-| Comparison label (cheapest / fastest / best value) | Yes — "fastest" = shortest **trip** time |
-| Driver-to-pickup ETA | **No — removed** |
+Chain: precomputed corridor (single km only) → GraphHopper → OSRM → haversine.
 
-## NCR Sampling Plan
+- OSRM `/nearest` snap when GraphHopper off
+- OSRM `alternatives=true` + `RouteCandidateSelector` (main-road preference)
+- Corridors with `providerDistancesKm` skip precomputed polyline; OSRM draws map
 
-Geographic scope: **Metro Manila / NCR**.
+See report §16, §22.
 
-1. Generate random origin–destination pairs within NCR bounding box
-2. At sample time, record:
-   - Coordinates, distance, duration
-   - Day of week, hour, time band
-   - Observed fares **per provider name** (manual field notes — not automated scraping)
-   - Weather / event notes (optional)
-3. Store as structured JSON or CSV for import into `assets/data/`
-4. Use samples to calibrate provider profile constants and time-band multipliers
-5. Repeat periodically to detect pricing drift
+## Calibration Anchors (V3 + field)
 
-### Sample record (schema sketch)
+| Provider | 4.5 km | 5.25 km | 12.3 km (field) | 12.25 km | 21.0 km |
+|---|---:|---:|---:|---:|---:|
+| Angkas cash | ₱64 | ₱72 | — | ₱198 | ₱280 |
+| Move It | TWG | TWG | TWG @ 9.87→₱143 | TWG | TWG |
+| JoyRide cash | ₱64.20 | ₱71 | **₱169** | ₱196.80 | ₱277 |
 
-```json
-{
-  "sampleId": "ncr-2026-001",
-  "pickup": { "lat": 14.5547, "lng": 121.0244, "label": "Makati" },
-  "dropoff": { "lat": 14.5350, "lng": 120.9822, "label": "MOA Pasay" },
-  "distanceKm": 8.2,
-  "durationMin": 28,
-  "sampledAt": "2026-06-06T08:15:00+08:00",
-  "timeBand": "am_rush",
-  "observations": [
-    { "provider": "angkas", "fare": 89 },
-    { "provider": "grab", "fare": 220 }
-  ]
-}
+## Time Adjustment (V3)
+
+| Provider | Morning | Midday | Afternoon | Evening | Night |
+|---|---:|---:|---:|---:|---:|
+| Angkas | 0 | 0 | 0 | 0 | 0 |
+| JoyRide | 0 | +₱1 | 0 | −₱1 | 0 |
+| Move It | +₱4.08 | −₱3.09 | −₱2.34 | +₱6.33 | −₱2.84 |
+
+Move It time residuals **do not apply** when `pricingModel: twg_ncr_matrix`.
+
+## Confidence Rules
+
+| Confidence | Conditions |
+|---|---|
+| High | Known provider/payment, 4.5–21 km, corridor or GraphHopper km, Angkas/JoyRide cash |
+| Medium | OSRM road distance, Move It TWG, interpolated between anchors |
+| Low | Outside range, haversine only, JoyRide card fallback, uncalibrated mid-band JoyRide |
+
+## Code Layout
+
+```text
+lib/data/fare/
+├── models/
+│   ├── fare_anchor.dart
+│   ├── fare_calibration.dart
+│   └── fare_estimate.dart
+└── services/
+    ├── fare_engine.dart
+    ├── twg_ncr_moto_fare_matrix.dart
+    └── time_context.dart
+
+lib/data/routing/…
+lib/data/services/ncr_places_index.dart
 ```
 
-## Future v2 — Pattern Recognition
+## Tests
 
-Once enough NCR samples exist:
+```text
+test/fare_engine_test.dart
+test/fare_engine_dataset_fit_test.dart
+test/ncr_calibrated_routes_test.dart
+test/route_candidate_selector_test.dart
+```
 
-- Regression or clustering on route + time → predicted fare per provider
-- Corridor-specific multipliers (e.g. EDSA vs BGC routes)
-- Optional per-km price overlay on map (Phase 5+)
-- Still fully on-device or bundled — no live external fare API
+## Sampling Needed Next
+
+- Angkas **PITX → One Ayala** price breakdown (km + ₱138 fare)
+- Move It km line item on same route (confirm 9.87)
+- More 8–12 km corridors with **per-provider km**
+- Rainy / rush-hour receipts
+- JoyRide card/cashless
 
 ## Explicit Non-Goals
 
-- Live provider REST/GraphQL fare APIs
-- In-app mock partner booking UI (Grab/Angkas clone screens)
-- Scraping or automated in-app price collection from partner apps
-- Any ride-hailing external endpoint for fares
-- Driver dispatch / supply / pickup ETA modeling
-- Backend server (for now)
+- Live provider fare APIs
+- Scraping provider apps
+- Global distance multipliers without ≥3 samples per provider
+- In-app mock partner booking UI
 
-## Legacy Replacement
-
-| Legacy | Replacement |
-|--------|-------------|
-| `MockProviderService` | `FareEngine` with provider profiles |
-| Hardcoded provider names in mock service | `provider_profiles.json` |
-| `etaMinutes` on quotes | Remove; use `tripDurationMin` only |
-| "Scanning providers" UI copy | "Computing estimates" |
-
-See [roadmap.md](roadmap.md) for implementation phases.
+See [roadmap.md](roadmap.md), [map.md](map.md), [handoff.md](handoff.md).

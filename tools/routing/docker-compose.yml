@@ -1,0 +1,16 @@
+# Self-hosted GraphHopper for RYDAR motorcycle routing (NCR / Philippines OSM).
+#
+# First run imports map.osm.pbf into graph-cache (15–45 min depending on extract size).
+# API: http://localhost:8989/route?point=lat,lng&point=lat,lng&profile=motorcycle
+
+services:
+  graphhopper:
+    image: israelhikingmap/graphhopper:10.0.0
+    container_name: rydar-graphhopper
+    ports:
+      - "8989:8989"
+    volumes:
+      - ./graphhopper-data:/data
+    environment:
+      JAVA_OPTS: "-Xms2g -Xmx4g -XX:+UseG1GC"
+    restart: unless-stopped

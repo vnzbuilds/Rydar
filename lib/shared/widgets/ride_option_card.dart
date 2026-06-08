@@ -23,7 +23,7 @@ class RideOptionCard extends StatelessWidget {
   static final _currency = NumberFormat.currency(
     locale: 'en_PH',
     symbol: '₱',
-    decimalDigits: 2,
+    decimalDigits: 0,
   );
 
   @override
@@ -63,7 +63,9 @@ class RideOptionCard extends StatelessWidget {
                         height: 44,
                         decoration: BoxDecoration(
                           color: brandColor.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusLg,
+                          ),
                         ),
                         child: Icon(icon, color: AppColors.onSurface),
                       ),
@@ -74,14 +76,13 @@ class RideOptionCard extends StatelessWidget {
                           children: [
                             Text(
                               quote.providerName,
-                              style: AppTextStyles.textTheme.labelLarge?.copyWith(
-                                fontSize: compact ? 14 : 16,
-                              ),
+                              style: AppTextStyles.textTheme.labelLarge
+                                  ?.copyWith(fontSize: compact ? 14 : 16),
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${quote.rideType} • ${quote.etaMinutes} mins',
+                              '${quote.rideType} • ${quote.durationMinutes} min trip',
                               style: AppTextStyles.textTheme.labelMedium,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -105,7 +106,7 @@ class RideOptionCard extends StatelessWidget {
                       ),
                       const Spacer(),
                       Text(
-                        _currency.format(quote.estimatedFare),
+                        _currency.format(quote.estimatedFare.round()),
                         style: AppTextStyles.priceDisplay.copyWith(
                           fontSize: compact ? 32 / 1.8 : 32 / 1.5,
                         ),

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rydar/app/routes.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/core/utils/formatters.dart';
 import 'package:rydar/data/models/ride_mode.dart';
+import 'package:rydar/data/services/provider_app_launcher.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/rydar_top_bar.dart';
 import 'package:rydar/state/ride_session.dart';
@@ -191,7 +191,7 @@ class HandoffPreviewScreen extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'You are about to be redirected to ${handoff.providerName} to complete your booking. Your route details have already been synced securely.',
+                      'You are about to leave RYDAR and continue in ${handoff.providerName}. Please set your pickup and drop-off again in the provider app.',
                       style: AppTextStyles.textTheme.bodyMedium?.copyWith(
                         color: AppColors.onSurfaceVariant,
                         fontSize: 14,
@@ -208,11 +208,20 @@ class HandoffPreviewScreen extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
           child: FilledButton(
-            onPressed: () {
-              Navigator.pushNamed(
-                context,
-                AppRoutes.providerBooking,
-                arguments: handoff,
+            onPressed: () async {
+              final opened = await const ProviderAppLauncher().openProvider(
+                handoff.providerCode,
+              );
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    opened
+                        ? 'Opening ${handoff.providerName}…'
+                        : 'Could not open ${handoff.providerName}.',
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                ),
               );
             },
             style: FilledButton.styleFrom(
@@ -224,7 +233,7 @@ class HandoffPreviewScreen extends ConsumerWidget {
               ),
             ),
             child: const Text(
-              'Continue to Book  ->',
+              'Continue to Provider App  ->',
               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
             ),
           ),

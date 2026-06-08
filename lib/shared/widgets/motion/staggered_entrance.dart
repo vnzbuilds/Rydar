@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:rydar/shared/widgets/motion/motion_policy.dart';
 
 /// Children appear in sequence with a short fade + rise (lists, cards, sections).
@@ -29,6 +30,21 @@ class StaggeredEntrance extends StatefulWidget {
 class _StaggeredEntranceState extends State<StaggeredEntrance>
     with SingleTickerProviderStateMixin {
   AnimationController? _controller;
+
+  Widget _buildAnimatedChild(int index, int count) {
+    final child = widget.children[index];
+    if (child is ParentDataWidget<ParentData>) {
+      return child;
+    }
+
+    return FadeTransition(
+      opacity: _opacityFor(index, count),
+      child: SlideTransition(
+        position: _slideFor(index, count),
+        child: child,
+      ),
+    );
+  }
 
   @override
   void didChangeDependencies() {
@@ -118,16 +134,7 @@ class _StaggeredEntranceState extends State<StaggeredEntrance>
           crossAxisAlignment: widget.crossAxisAlignment,
           mainAxisAlignment: widget.mainAxisAlignment,
           mainAxisSize: widget.mainAxisSize,
-          children: [
-            for (var i = 0; i < count; i++)
-              FadeTransition(
-                opacity: _opacityFor(i, count),
-                child: SlideTransition(
-                  position: _slideFor(i, count),
-                  child: widget.children[i],
-                ),
-              ),
-          ],
+          children: [for (var i = 0; i < count; i++) _buildAnimatedChild(i, count)],
         );
       },
     );

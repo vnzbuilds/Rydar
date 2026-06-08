@@ -40,6 +40,8 @@ dependencies:
   http: ^1.2.2
   shared_preferences: ^2.5.3
   shared_preferences_web: ^2.4.3
+  url_launcher: ^6.3.2
+  geolocator: ^14.0.2
 
 dev_dependencies:
   flutter_test:
@@ -65,6 +67,9 @@ flutter:
   assets:
     - assets/images/
     - assets/figma/
+    - assets/data/fare_calibrations.json
+    - assets/data/time_adjustments.json
+    - assets/data/places_ncr.json
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

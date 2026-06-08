@@ -42,8 +42,8 @@ lib/
 
 ```
 lib/data/
-├── fare/                  # NEW — provider profiles, time bands, fare engine
-│   ├── models/            # ProviderProfile, TimeBand, FareEstimate
+├── fare/                  # NEW — fare calibrations, time adjustments, fare engine
+│   ├── models/            # FareCalibration, FareAnchor, FareEstimate
 │   └── services/          # FareEngine, TimeContext
 ├── routing/               # NEW — trip distance/duration (strategy TBD — see map.md)
 └── mock/                  # DEPRECATE — remove after FareEngine ships (Phase 3–4)
@@ -57,8 +57,8 @@ assets/
 ├── images/
 ├── figma/
 └── data/                  # NEW — bundled NCR datasets (Phase 2)
-    ├── provider_profiles.json   # v0: Angkas only
-    ├── time_bands.json
+    ├── fare_calibrations.json  # MVP: Angkas, JoyRide, Move It moto anchors
+    ├── time_adjustments.json
     ├── places_ncr.json
     └── samples/                 # NCR route sampling imports (optional)
 ```
@@ -68,12 +68,13 @@ assets/
 | Path | Action | Phase |
 |------|--------|-------|
 | `lib/data/mock/mock_provider_service.dart` | Replace with `FareEngine` | 3–4 |
-| `lib/features/provider_booking/` | **Remove** — fake in-app partner UI | 4 |
-| Route `/provider-booking` | **Remove** | 4 |
-| `lib/features/handoff/` | **Keep** — refine for external app exit | 4 |
-| `lib/shared/widgets/handoff_bottom_sheet.dart` | **Keep** — refine | 4 |
-| Route `/handoff` | **Keep** | — |
+| `lib/features/provider_booking/` | Retain for now / legacy provider-booking flow | 4 |
+| Route `/provider-booking` | Retain for now | 4 |
+| `lib/features/handoff/` | Legacy/inactive for MVP direct app launch | 4 |
+| `lib/shared/widgets/handoff_bottom_sheet.dart` | Legacy/inactive for MVP direct app launch | 4 |
+| Route `/handoff` | **Remove from active routes** | 4 |
 | `ProviderQuote.etaMinutes` | Remove from UI; use trip duration only | 4 |
+| `lib/features/seat_selection/` | Hide/remove for MVP; car returns later | 4 |
 
 Do not delete legacy code until Phase 4 (except fare engine replaces mock service in Phase 3). New code goes under `fare/`, `routing/`, and `map/`.
 
@@ -87,12 +88,12 @@ Do not delete legacy code until Phase 4 (except fare engine replaces mock servic
 - **State**: Riverpod `StateNotifier<T>` + `StateNotifierProvider` in `lib/state/`.
 - **No code generation**: Hand-written models; manual JSON parsing.
 - **Naming**: Files `snake_case.dart`; classes `PascalCase`; private widgets prefixed with `_`.
-- **Provider profiles**: Named brands (`angkas`, `grab`); v0 ships Angkas motorcycle only. Each provider has proprietary constants in JSON — not generic anonymous codes.
+- **Provider profiles/calibrations**: Named brands (`angkas`, `joyride`, `moveit`); MVP ships motorcycle calibration anchors for all three — not generic anonymous codes.
 
 ## Related Docs
 
 - [product.md](product.md) — vision and pivot
-- [fare-engine.md](fare-engine.md) — provider profiles and fare computation
+- [fare-engine.md](fare-engine.md) — fare calibrations and computation
 - [map.md](map.md) — map UX and routing R&D
 - [handoff.md](handoff.md) — external app exit vs mock booking
 - [roadmap.md](roadmap.md) — build phases

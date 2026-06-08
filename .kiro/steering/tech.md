@@ -23,7 +23,7 @@
 | http | HTTP client (place search fallback; optional routing R&D) |
 | shared_preferences | Local key-value persistence |
 
-**Planned (Phase 4 handoff):** `url_launcher` for opening external provider apps / store links.
+**External launch:** `url_launcher` opens external provider apps / store links.
 
 ## Map Stack
 
@@ -35,18 +35,18 @@
 ## Fare Computation
 
 - **Engine**: On-device `FareEngine` (planned under `lib/data/fare/`)
-- **Data**: Bundled JSON in `assets/data/provider_profiles.json` — **v0: Angkas moto only**
-- **Time context**: Device clock → time band multiplier (peak, rush, off-peak)
-- **Per-provider formulas**: Each provider (Angkas, Grab, …) has proprietary constants; optional `formula` key for different computation shapes
+- **Data**: Bundled JSON in `assets/data/fare_calibrations.json` and `time_adjustments.json` — **MVP: Angkas, JoyRide, Move It moto**
+- **Time context**: Device clock → time block adjustment (morning, midday, afternoon, evening, night)
+- **Per-provider formulas**: Each provider (Angkas, JoyRide, Move It, …) has proprietary calibration anchors; optional formula variants can be added later
 - **No backend**, no provider fare APIs, no external fare endpoints
 - See [fare-engine.md](fare-engine.md)
 
 ## Handoff
 
-- **Purpose**: Exit RYDAR to book in real provider app — see [handoff.md](handoff.md)
-- **v0**: Simulate "Open Angkas" via toast / Play Store link
-- **Future**: `url_launcher` + deep links when partnerships exist
-- **Not built**: In-app mock partner booking UI (`ProviderBookingScreen`)
+- **Purpose**: Exit RYDAR to book in the real provider app — see [handoff.md](handoff.md)
+- **MVP**: Provider card tap uses `url_launcher` to open installed provider apps by Android intent / iOS URL scheme, then falls back to Play Store / App Store search
+- **Future**: Official deep links when partnerships exist
+- **MVP flow**: keep quick popup/provider-booking legacy for now; remove full handoff preview page from active routes
 
 ## ETA Removal (future code task)
 
@@ -81,8 +81,8 @@ Documented now; code changes in Phase 4.
 | `MockProviderService` | Replace with `FareEngine` (Phase 3) |
 | `provider_booking/` | **Remove** (Phase 4) |
 | `handoff/`, `handoff_bottom_sheet` | **Keep** — refine for external exit |
-| Route `/provider-booking` | Remove (Phase 4) |
-| Route `/handoff` | Keep |
+| Route `/provider-booking` | Retained for now |
+| Route `/handoff` | Removed from active routes |
 
 ## Dev Dependencies
 
@@ -111,7 +111,7 @@ cd android && ./gradlew --stop
 ## Assets
 
 - `assets/images/`, `assets/figma/` — design assets
-- **Planned:** `assets/data/` — `provider_profiles.json` (Angkas v0), `time_bands.json`, `places_ncr.json`
+- **Planned:** `assets/data/` — `fare_calibrations.json`, `time_adjustments.json`, `places_ncr.json`
 - Register new asset paths in `pubspec.yaml` when datasets are added
 
 ## Data Format

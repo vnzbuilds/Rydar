@@ -5,10 +5,10 @@ import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_spacing.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/core/constants/figma_assets.dart';
+import 'package:rydar/data/models/location_point.dart';
 import 'package:rydar/shared/widgets/figma_network_image.dart';
 import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
-import 'package:rydar/state/profile_state.dart';
 import 'package:rydar/state/ride_session.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -16,7 +16,9 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(profileProvider);
+    final session = ref.watch(rideSessionProvider);
+    final recentDestinations = session.mostUsedDestinations;
+    final hasMostUsedDestinations = recentDestinations.isNotEmpty;
 
     return Stack(
       children: [
@@ -58,13 +60,14 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
         SafeArea(
-          child: Center(
+          child: Align(
+            alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 780),
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.marginMobile,
-                  AppSpacing.md,
+                  4,
                   AppSpacing.marginMobile,
                   AppSpacing.lg,
                 ),
@@ -138,17 +141,17 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Select your ride mode to get started.',
+                      'Compare motorcycle fares from Angkas, JoyRide, and Move It.',
                       style: AppTextStyles.textTheme.bodyMedium?.copyWith(
                         color: AppColors.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     _ModeCard(
-                      title: 'MotoTaxi',
-                      badge: 'FASTEST',
-                      badgeFilled: true,
-                      subtitle: 'Fast & Agile • Solo ride,\nbeat the traffic.',
+                      title: 'Plan a MotoTaxi route',
+                      badge: 'MVP',
+                      subtitle:
+                          'Set pickup and drop-off to compute RYDAR fare estimates.',
                       assetPath: FigmaAssets.motoIllustration,
                       networkUrl: FigmaAssets.motoIllustrationNetwork,
                       onTap: () {
@@ -158,25 +161,11 @@ class HomeScreen extends ConsumerWidget {
                         Navigator.pushNamed(context, AppRoutes.routeEntry);
                       },
                     ),
-                    const SizedBox(height: AppSpacing.md),
-                    _ModeCard(
-                      title: 'Car',
-                      badge: 'COMFORT',
-                      badgeFilled: false,
-                      subtitle:
-                          'Comfort & Space • Up to\n6 seats, climate controlled.',
-                      assetPath: FigmaAssets.carIllustration,
-                      networkUrl: FigmaAssets.carIllustrationNetwork,
-                      onTap: () {
-                        ref
-                            .read(rideSessionProvider.notifier)
-                            .setMode(RideMode.car);
-                        Navigator.pushNamed(context, AppRoutes.seatSelection);
-                      },
-                    ),
                     const SizedBox(height: AppSpacing.lg),
                     Text(
-                      'RECENT DESTINATIONS',
+                      hasMostUsedDestinations
+                          ? 'MOST USED DESTINATIONS'
+                          : 'NO RECENT DESTINATIONS YET',
                       style: AppTextStyles.textTheme.labelSmall?.copyWith(
                         letterSpacing: 1.2,
                         color: AppColors.onSurfaceVariant,
@@ -184,17 +173,23 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    _RecentDest(
-                      icon: Icons.work_outline,
-                      label: 'Office',
-                      address: profile.workLocation.address,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _RecentDest(
-                      icon: Icons.home_outlined,
-                      label: 'Home',
-                      address: profile.homeLocation.address,
-                    ),
+                    if (!hasMostUsedDestinations)
+                      Text(
+                        'Set a drop-off location to build your frequently used places.',
+                        style: AppTextStyles.textTheme.bodySmall?.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                    for (final destination in recentDestinations.take(2)) ...[
+                      _RecentDest(
+                        icon: _iconForDestination(destination),
+                        label: destination.name,
+                        address: destination.address,
+                        onTap: () =>
+                            _openDestination(context, ref, destination),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
                   ],
                 ),
               ),
@@ -204,13 +199,40 @@ class HomeScreen extends ConsumerWidget {
       ],
     );
   }
+
+  IconData _iconForDestination(LocationPoint destination) {
+    final label = destination.displayLabel.toLowerCase();
+    if (label.contains('home') || label.contains('bgc')) {
+      return Icons.home_outlined;
+    }
+    if (label.contains('office') || label.contains('ayala')) {
+      return Icons.work_outline;
+    }
+    if (label.contains('airport') || label.contains('naia')) {
+      return Icons.flight_takeoff;
+    }
+    if (label.contains('mall') || label.contains('greenbelt')) {
+      return Icons.storefront_outlined;
+    }
+    return Icons.place_outlined;
+  }
+
+  void _openDestination(
+    BuildContext context,
+    WidgetRef ref,
+    LocationPoint destination,
+  ) {
+    final notifier = ref.read(rideSessionProvider.notifier);
+    notifier.setMode(RideMode.motorcycle);
+    notifier.setDropoff(destination);
+    Navigator.pushNamed(context, AppRoutes.routeEntry);
+  }
 }
 
 class _ModeCard extends StatelessWidget {
   const _ModeCard({
     required this.title,
     required this.badge,
-    required this.badgeFilled,
     required this.subtitle,
     required this.assetPath,
     required this.networkUrl,
@@ -219,7 +241,6 @@ class _ModeCard extends StatelessWidget {
 
   final String title;
   final String badge;
-  final bool badgeFilled;
   final String subtitle;
   final String assetPath;
   final String networkUrl;
@@ -255,9 +276,7 @@ class _ModeCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: badgeFilled
-                              ? AppColors.primaryLime
-                              : Colors.white.withValues(alpha: 0.1),
+                          color: AppColors.primaryLime,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -266,9 +285,7 @@ class _ModeCard extends StatelessWidget {
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1,
-                            color: badgeFilled
-                                ? AppColors.onPrimaryLime
-                                : const Color(0xFFA0998A),
+                            color: AppColors.onPrimaryLime,
                           ),
                         ),
                       ),
@@ -298,11 +315,9 @@ class _ModeCard extends StatelessWidget {
                   assetPath: assetPath,
                   networkUrl: networkUrl,
                   width: 110,
-                  height: title == 'MotoTaxi' ? 72 : 68,
-                  opacity: title == 'MotoTaxi' ? 0.4 : 0.35,
-                  fallbackIcon: title == 'MotoTaxi'
-                      ? Icons.two_wheeler
-                      : Icons.directions_car,
+                  height: 72,
+                  opacity: 0.4,
+                  fallbackIcon: Icons.two_wheeler,
                 ),
               ),
             ],
@@ -318,55 +333,66 @@ class _RecentDest extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.address,
+    required this.onTap,
   });
 
   final IconData icon;
   final String label;
   final String address;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
-      decoration: BoxDecoration(
-        color: AppColors.warmCard,
+    return Material(
+      color: AppColors.warmCard,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(14),
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: const Color.fromRGBO(255, 220, 120, 0.07),
             ),
-            child: Icon(icon, size: 16),
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: AppTextStyles.textTheme.labelLarge),
-                Text(
-                  address,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.textTheme.bodySmall?.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                  ),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-              ],
-            ),
+                child: Icon(icon, size: 16),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: AppTextStyles.textTheme.labelLarge),
+                    Text(
+                      address,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.textTheme.bodySmall?.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                size: 15,
+                color: AppColors.onSurfaceVariant,
+              ),
+            ],
           ),
-          Icon(
-            Icons.chevron_right,
-            size: 15,
-            color: AppColors.onSurfaceVariant,
-          ),
-        ],
+        ),
       ),
     );
   }

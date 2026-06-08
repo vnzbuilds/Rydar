@@ -7,7 +7,9 @@ import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/data/mock/mock_locations.dart';
 import 'package:rydar/data/models/location_point.dart';
+import 'package:rydar/data/models/payment_method.dart';
 import 'package:rydar/data/models/ride_mode.dart';
+import 'package:rydar/data/services/location_service.dart';
 import 'package:rydar/data/services/place_search_service.dart';
 import 'package:rydar/features/route_entry/map_picker_sheet.dart';
 import 'package:rydar/shared/widgets/location_input.dart';
@@ -30,8 +32,8 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
   late final TextEditingController _dropoff;
   late final FocusNode _pickupFocus;
   late final FocusNode _dropoffFocus;
-  late List<LocationPoint> _recent;
   final _placeSearch = PlaceSearchService();
+  final _locationService = LocationService();
 
   List<LocationPoint> _pickupSuggestions = [];
   List<LocationPoint> _dropoffSuggestions = [];
@@ -39,6 +41,7 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
   var _dropoffSearching = false;
   Timer? _searchDebounce;
   var _applyingSelection = false;
+  var _locatingPickup = false;
   _RouteField? _activeField;
 
   @override
@@ -46,7 +49,9 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
     super.initState();
     final session = ref.read(rideSessionProvider);
     final initialPickup =
-        session.pickup.isCurrentLocation && session.dropoff == null
+        session.pickup.isCurrentLocation &&
+            session.pickup.address == MockLocations.currentLocation.address &&
+            session.dropoff == null
         ? ''
         : session.pickup.displayLabel;
     final initialDropoff = session.dropoff?.displayLabel ?? '';
@@ -54,7 +59,6 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
     _dropoff = TextEditingController(text: initialDropoff);
     _pickupFocus = FocusNode();
     _dropoffFocus = FocusNode();
-    _recent = [...MockLocations.recentDestinations];
     _pickup.addListener(_rebuild);
     _dropoff.addListener(_rebuild);
     _pickupFocus.addListener(_onPickupFocus);
@@ -194,7 +198,7 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
     _searchDebounce?.cancel();
     _applyingSelection = true;
 
-    final label = point.isCurrentLocation ? '' : point.displayLabel;
+    final label = point.displayLabel;
 
     setState(() {
       if (pickup) {
@@ -211,7 +215,6 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
         );
         _dropoffSuggestions = [];
         _dropoffSearching = false;
-        _recent = [point, ..._recent.where((e) => e.name != point.name)];
       }
       _activeField = null;
       _applyingSelection = false;
@@ -254,10 +257,30 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
     }
   }
 
+  Future<void> _useCurrentLocation() async {
+    setState(() => _locatingPickup = true);
+    try {
+      final location = await _locationService.currentLocation();
+      if (!mounted) return;
+      _selectPickup(location);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _locatingPickup = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(rideSessionProvider);
     final profile = ref.watch(profileProvider);
+    final recent = session.mostUsedDestinations;
     final mode = session.mode ?? RideMode.motorcycle;
     final canCompare =
         _pickup.text.trim().length > 2 && _dropoff.text.trim().length > 2;
@@ -364,18 +387,18 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
                             );
                           },
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(
                             children: [
                               _ShortcutChip(
                                 icon: Icons.navigation,
-                                label: 'Current Location',
+                                label: _locatingPickup
+                                    ? 'Locating...'
+                                    : 'Use Current Location',
                                 highlighted: true,
-                                onTap: () => _selectPickup(
-                                  MockLocations.currentLocation,
-                                ),
+                                onTap: _useCurrentLocation,
                               ),
                               const SizedBox(width: 8),
                               _ShortcutChip(
@@ -417,6 +440,13 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
                             ],
                           ),
                         ),
+                        const SizedBox(height: 12),
+                        _PaymentMethodSelector(
+                          selected: session.paymentMethod,
+                          onChanged: (method) => ref
+                              .read(rideSessionProvider.notifier)
+                              .setPaymentMethod(method),
+                        ),
                         const SizedBox(height: 16),
                         Row(
                           children: [
@@ -438,14 +468,22 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        ..._recent
-                            .take(5)
-                            .map(
-                              (loc) => _RecentTile(
-                                label: loc.name,
-                                onTap: () => _selectPlaceForFocusedField(loc),
-                              ),
+                        if (recent.isEmpty)
+                          Text(
+                            'No recent destinations yet. Compare a ride to build your list.',
+                            style: AppTextStyles.textTheme.bodySmall?.copyWith(
+                              color: AppColors.onSurfaceVariant,
                             ),
+                          )
+                        else
+                          ...recent
+                              .take(5)
+                              .map(
+                                (loc) => _RecentTile(
+                                  label: loc.name,
+                                  onTap: () => _selectPlaceForFocusedField(loc),
+                                ),
+                              ),
                       ],
                     ),
                   ),
@@ -486,6 +524,83 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PaymentMethodSelector extends StatelessWidget {
+  const _PaymentMethodSelector({
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final PaymentMethod selected;
+  final ValueChanged<PaymentMethod> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Text(
+          'Pay with',
+          style: AppTextStyles.textTheme.labelSmall?.copyWith(
+            color: AppColors.onSurfaceVariant,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(width: 8),
+        _methodPill(PaymentMethod.cash, Icons.payments_outlined),
+        const SizedBox(width: 6),
+        _methodPill(PaymentMethod.card, Icons.credit_card),
+      ],
+    );
+  }
+
+  Widget _methodPill(PaymentMethod method, IconData icon) {
+    final active = selected == method;
+    return Material(
+      color: active
+          ? AppColors.primaryLime.withValues(alpha: 0.16)
+          : AppColors.warmCard,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        onTap: () => onChanged(method),
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: active
+                  ? AppColors.primaryLime.withValues(alpha: 0.38)
+                  : const Color.fromRGBO(255, 220, 120, 0.07),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 13,
+                color: active
+                    ? AppColors.primaryLime
+                    : AppColors.onSurfaceVariant,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                method.displayName,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: active
+                      ? AppColors.primaryLime
+                      : AppColors.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:rydar/data/models/location_point.dart';
+import 'package:rydar/data/services/ncr_places_index.dart';
 
 abstract final class MockLocations {
   static const currentLocation = LocationPoint(
@@ -56,12 +59,47 @@ abstract final class MockLocations {
     longitude: 121.0254,
   );
 
-  static double estimateDistanceKm(LocationPoint from, LocationPoint to) {
-    final latDiff = (from.latitude - to.latitude).abs();
-    final lngDiff = (from.longitude - to.longitude).abs();
-    return (latDiff + lngDiff) * 80 + 3.5;
+  static Future<double> estimateDistanceKm(
+    LocationPoint from,
+    LocationPoint to,
+  ) async {
+    final calibrated = await NcrPlacesIndex.calibratedRouteDistanceKm(
+      from,
+      to,
+    );
+    if (calibrated != null) return calibrated;
+
+    final straightLineKm = _haversineKm(from, to);
+    final factor = await NcrPlacesIndex.roadDistanceFactor();
+    final roadAdjustedKm = straightLineKm * factor;
+    return roadAdjustedKm.clamp(1.0, 60.0);
+  }
+
+  /// Sync preview estimate for UI before routing completes.
+  static double estimateDistanceKmSync(LocationPoint from, LocationPoint to) {
+    final straightLineKm = _haversineKm(from, to);
+    return (straightLineKm * 1.45).clamp(1.0, 60.0);
   }
 
   static int estimateDurationMin(double distanceKm) =>
       (distanceKm * 4.2 + 8).round();
+
+  static double _haversineKm(LocationPoint from, LocationPoint to) {
+    const earthRadiusKm = 6371.0;
+    final dLat = _degToRad(to.latitude - from.latitude);
+    final dLng = _degToRad(to.longitude - from.longitude);
+    final lat1 = _degToRad(from.latitude);
+    final lat2 = _degToRad(to.latitude);
+
+    final a =
+        math.sin(dLat / 2) * math.sin(dLat / 2) +
+        math.cos(lat1) *
+            math.cos(lat2) *
+            math.sin(dLng / 2) *
+            math.sin(dLng / 2);
+    final c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+    return earthRadiusKm * c;
+  }
+
+  static double _degToRad(double degrees) => degrees * math.pi / 180;
 }

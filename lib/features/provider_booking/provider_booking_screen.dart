@@ -102,8 +102,8 @@ class _ProviderBookingScreenState extends ConsumerState<ProviderBookingScreen> {
                           ),
                           Text(
                             handoff.mode == RideMode.car
-                                ? '${handoff.seatCount} seats • ${Formatters.eta(handoff.quote.etaMinutes)}'
-                                : 'Solo • ${Formatters.eta(handoff.quote.etaMinutes)}',
+                                ? '${handoff.seatCount} seats • ${Formatters.eta(handoff.quote.durationMinutes)}'
+                                : 'Solo • ${Formatters.eta(handoff.quote.durationMinutes)}',
                             style: AppTextStyles.textTheme.labelMedium,
                           ),
                         ],
@@ -168,12 +168,9 @@ class _ProviderBookingScreenState extends ConsumerState<ProviderBookingScreen> {
   }
 
   Color _scaffoldFor(String code) => switch (code) {
-    'sangka' => const Color(0xFF0D1F12),
-    'happyride' => const Color(0xFF1A1208),
-    'movethem' => const Color(0xFF0A1220),
-    'snatch' => const Color(0xFF0A1A10),
-    'drivein' => const Color(0xFF1A0A0A),
-    'blye_gsm' => const Color(0xFF12101A),
+    'angkas' => const Color(0xFF071A1D),
+    'joyride' => const Color(0xFF1A1208),
+    'moveit' => const Color(0xFF0A1A10),
     _ => AppColors.background,
   };
 

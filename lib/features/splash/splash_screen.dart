@@ -5,8 +5,17 @@ import 'package:rydar/core/constants/app_spacing.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 
-class SplashScreen extends StatelessWidget {
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  void _goToPermissions() {
+    Navigator.pushReplacementNamed(context, AppRoutes.locationPermission);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -141,10 +150,7 @@ class SplashScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       FilledButton(
-                        onPressed: () => Navigator.pushReplacementNamed(
-                          context,
-                          AppRoutes.home,
-                        ),
+                        onPressed: _goToPermissions,
                         style: FilledButton.styleFrom(
                           minimumSize: const Size.fromHeight(58),
                           backgroundColor: AppColors.primaryLime,
@@ -155,7 +161,8 @@ class SplashScreen extends StatelessWidget {
                         ),
                         child: Text(
                           'Get Started',
-                          style: AppTextStyles.textTheme.labelLarge?.copyWith(
+                          style:
+                              AppTextStyles.textTheme.labelLarge?.copyWith(
                             color: AppColors.onPrimaryLime,
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -164,10 +171,7 @@ class SplashScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       TextButton(
-                        onPressed: () => Navigator.pushReplacementNamed(
-                          context,
-                          AppRoutes.home,
-                        ),
+                        onPressed: _goToPermissions,
                         child: Text(
                           'I already have an account',
                           style: AppTextStyles.textTheme.labelLarge?.copyWith(

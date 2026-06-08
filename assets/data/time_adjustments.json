@@ -1,0 +1,34 @@
+{
+  "datasetVersion": "v3",
+  "source": "reference/RYDAR_ PRICE DATASET(3).xlsx",
+  "timeBlocks": {
+    "morning": { "startHour": 6, "endHour": 10 },
+    "midday": { "startHour": 10, "endHour": 14 },
+    "afternoon": { "startHour": 14, "endHour": 17 },
+    "evening": { "startHour": 17, "endHour": 21 },
+    "night": { "startHour": 21, "endHour": 6 }
+  },
+  "adjustments": {
+    "angkas": {
+      "morning": 0,
+      "midday": 0,
+      "afternoon": 0,
+      "evening": 0,
+      "night": 0
+    },
+    "joyride": {
+      "morning": 0,
+      "midday": 1.0,
+      "afternoon": 0,
+      "evening": -1.0,
+      "night": 0
+    },
+    "moveit": {
+      "morning": 4.08,
+      "midday": -3.09,
+      "afternoon": -2.34,
+      "evening": 6.33,
+      "night": -2.84
+    }
+  }
+}

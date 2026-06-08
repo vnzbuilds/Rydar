@@ -1,0 +1,116 @@
+{
+  "region": "NCR",
+  "bounds": {
+    "minLat": 14.35,
+    "maxLat": 14.85,
+    "minLng": 120.9,
+    "maxLng": 121.15
+  },
+  "roadDistanceFactor": 1.45,
+  "landmarks": [
+    {
+      "name": "One Ayala",
+      "address": "Ayala Avenue, Makati",
+      "latitude": 14.5494,
+      "longitude": 121.0278
+    },
+    {
+      "name": "PITX",
+      "address": "Kennedy Road, Tambo, Parañaque",
+      "latitude": 14.5042,
+      "longitude": 121.0367
+    },
+    {
+      "name": "Ayala Malls Manila Bay",
+      "address": "Diosdado Macapagal Blvd, Pasay",
+      "latitude": 14.5312,
+      "longitude": 120.9831
+    },
+    {
+      "name": "Ayala Malls Vertis North",
+      "address": "North Avenue, Quezon City",
+      "latitude": 14.6542,
+      "longitude": 121.0355
+    },
+    {
+      "name": "Ayala Malls The 30th",
+      "address": "Meralco Ave, Pasig",
+      "latitude": 14.5798,
+      "longitude": 121.0635
+    },
+    {
+      "name": "Greenbelt 5",
+      "address": "Legazpi Street, Makati",
+      "latitude": 14.5517,
+      "longitude": 121.021
+    },
+    {
+      "name": "Glorietta",
+      "address": "Ayala Center, Makati",
+      "latitude": 14.5511,
+      "longitude": 121.0265
+    },
+    {
+      "name": "Trinoma",
+      "address": "North Avenue, Quezon City",
+      "latitude": 14.6537,
+      "longitude": 121.0342
+    },
+    {
+      "name": "UP Town Center",
+      "address": "Katipunan Ave, Quezon City",
+      "latitude": 14.6495,
+      "longitude": 121.0758
+    },
+    {
+      "name": "BGC High Street",
+      "address": "Bonifacio Global City, Taguig",
+      "latitude": 14.5509,
+      "longitude": 121.0503
+    },
+    {
+      "name": "SM Mall of Asia",
+      "address": "Seaside Blvd, Pasay",
+      "latitude": 14.5352,
+      "longitude": 120.9822
+    },
+    {
+      "name": "NAIA Terminal 3",
+      "address": "Pasay",
+      "latitude": 14.5086,
+      "longitude": 121.0198
+    }
+  ],
+  "calibratedRoutes": [
+    {
+      "fromTokens": ["glorietta"],
+      "toTokens": ["hippodromo", "circuit"],
+      "distanceKm": 4.5
+    },
+    {
+      "fromTokens": ["greenbelt"],
+      "toTokens": ["bgc", "bonifacio"],
+      "distanceKm": 5.25
+    },
+    {
+      "fromTokens": ["university of santo tomas", "ust"],
+      "toTokens": ["up town"],
+      "distanceKm": 12.25
+    },
+    {
+      "fromTokens": ["ayala triangle"],
+      "toTokens": ["festival mall"],
+      "distanceKm": 21.0
+    },
+    {
+      "fromTokens": ["pitx", "paranaque integrated", "terminal exchange", "pitx station"],
+      "toTokens": ["one ayala", "ayala avenue", "ayala ave"],
+      "distanceKm": 9.87,
+      "providerDistancesKm": {
+        "moveit": 9.87,
+        "joyride": 12.3
+      },
+      "note": "Field samples 2026-06: Move It ₱143 (9.87 km TWG); JoyRide app 12.3 km / ₱169 / 29 min"
+    }
+  ]
+}

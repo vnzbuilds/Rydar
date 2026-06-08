@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:rydar/data/models/handoff_payload.dart';
 import 'package:rydar/features/comparison/comparison_screen.dart';
 import 'package:rydar/features/confirmation/confirmation_screen.dart';
-import 'package:rydar/features/handoff/handoff_preview_screen.dart';
+import 'package:rydar/data/models/handoff_payload.dart';
 import 'package:rydar/features/main_shell/main_shell_screen.dart';
 import 'package:rydar/features/provider_booking/provider_booking_screen.dart';
 import 'package:rydar/features/route_entry/route_entry_screen.dart';
 import 'package:rydar/features/searching/searching_screen.dart';
 import 'package:rydar/features/seat_selection/seat_selection_screen.dart';
+import 'package:rydar/features/onboarding/location_permission_screen.dart';
 import 'package:rydar/features/splash/splash_screen.dart';
 
 abstract final class AppRoutes {
   static const splash = '/';
+  static const locationPermission = '/location-permission';
   static const home = '/home';
   static const profile = '/profile';
   static const history = '/history';
@@ -19,7 +20,6 @@ abstract final class AppRoutes {
   static const routeEntry = '/route-entry';
   static const searching = '/searching';
   static const comparison = '/comparison';
-  static const handoff = '/handoff';
   static const providerBooking = '/provider-booking';
   static const confirmation = '/confirmation';
 
@@ -27,6 +27,8 @@ abstract final class AppRoutes {
     switch (settings.name) {
       case splash:
         return _page(const SplashScreen(), settings);
+      case locationPermission:
+        return _page(const LocationPermissionScreen(), settings);
       case home:
         return _page(const MainShellScreen(), settings);
       case history:
@@ -47,14 +49,9 @@ abstract final class AppRoutes {
         return _page(const SearchingScreen(), settings);
       case comparison:
         return _page(const ComparisonScreen(), settings);
-      case handoff:
-        return _page(const HandoffPreviewScreen(), settings);
       case providerBooking:
         final payload = settings.arguments as HandoffPayload?;
-        return _page(
-          ProviderBookingScreen(payload: payload),
-          settings,
-        );
+        return _page(ProviderBookingScreen(payload: payload), settings);
       case confirmation:
         return _page(const ConfirmationScreen(), settings);
       default:

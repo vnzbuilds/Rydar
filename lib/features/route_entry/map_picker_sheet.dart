@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
+import 'package:rydar/core/constants/map_tiles.dart';
 import 'package:rydar/data/models/location_point.dart';
+import 'package:rydar/data/services/location_service.dart';
 
 /// Map picker with OpenStreetMap tiles and a fixed center pin.
 class MapPickerSheet extends StatefulWidget {
@@ -59,19 +63,13 @@ enum MapPinField { pickup, dropoff, savedPlace }
 
 class _MapPickerSheetState extends State<MapPickerSheet> {
   static const _defaultCenter = LatLng(14.5547, 121.0244);
-  static const _mockAddresses = [
-    'Ayala Ave corner Paseo de Roxas, Makati',
-    'Bonifacio High Street, BGC, Taguig',
-    'SM Mall of Asia, Seaside Blvd, Pasay',
-    'Victory Monument, EDSA, Quezon City',
-    'Greenbelt 5, Legaspi St, Makati',
-    'Robinsons Galleria, EDSA, QC',
-    'Eastwood City, Libis, Quezon City',
-  ];
-
   final _mapController = MapController();
+  final _locationService = LocationService();
+  Timer? _reverseDebounce;
   LatLng _center = _defaultCenter;
+  LocationPoint? _resolvedPin;
   var _isMyLocation = true;
+  var _resolvingAddress = false;
   var _confirmed = false;
 
   Color get _accent => switch (widget.field) {
@@ -86,35 +84,86 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
     MapPinField.savedPlace => 'saved',
   };
 
+  LocationPoint get _pinnedPoint {
+    if (_resolvedPin != null) return _resolvedPin!;
+    final coords =
+        '${_center.latitude.toStringAsFixed(5)}, ${_center.longitude.toStringAsFixed(5)}';
+    return LocationPoint(
+      name: _isMyLocation ? 'Current Location' : 'Locating Location',
+      address: coords,
+      latitude: _center.latitude,
+      longitude: _center.longitude,
+      isCurrentLocation: _isMyLocation,
+    );
+  }
+
   String get _pinnedAddress {
-    if (_isMyLocation) return 'Current Location';
-    final hash = (_center.latitude * 1000 + _center.longitude * 1000)
-        .round()
-        .abs();
-    return _mockAddresses[hash % _mockAddresses.length];
+    if (_resolvingAddress || _resolvedPin == null) {
+      return 'Locating Location…';
+    }
+    return _pinnedPoint.displayLabel;
+  }
+
+  Future<void> _resolvePinnedAddress({bool currentLocation = false}) async {
+    setState(() => _resolvingAddress = true);
+    final point = await _locationService.reverseGeocode(
+      latitude: _center.latitude,
+      longitude: _center.longitude,
+      currentLocation: currentLocation,
+    );
+    if (!mounted) return;
+    setState(() {
+      _resolvedPin = point;
+      _resolvingAddress = false;
+    });
+  }
+
+  void _scheduleReverseGeocode() {
+    _reverseDebounce?.cancel();
+    if (!_resolvingAddress || _resolvedPin != null || _isMyLocation) {
+      setState(() {
+        _isMyLocation = false;
+        _resolvedPin = null;
+        _resolvingAddress = true;
+      });
+    }
+    _reverseDebounce = Timer(const Duration(milliseconds: 700), () {
+      if (mounted) unawaited(_resolvePinnedAddress());
+    });
   }
 
   void _confirm() {
     setState(() => _confirmed = true);
-    Future.delayed(const Duration(milliseconds: 380), () {
+    Future.delayed(const Duration(milliseconds: 380), () async {
       if (!mounted) return;
-      widget.onConfirm(
-        LocationPoint(
-          name: _pinnedAddress,
-          address: _pinnedAddress,
-          latitude: _center.latitude,
-          longitude: _center.longitude,
-        ),
-      );
+      if (_resolvedPin == null || _resolvingAddress) {
+        await _resolvePinnedAddress(currentLocation: _isMyLocation);
+      }
+      if (!mounted) return;
+      widget.onConfirm(_pinnedPoint);
     });
   }
 
-  void _goToMyLocation() {
-    setState(() {
-      _center = _defaultCenter;
-      _isMyLocation = true;
-    });
-    _mapController.move(_defaultCenter, _mapController.camera.zoom);
+  Future<void> _goToMyLocation() async {
+    try {
+      final point = await _locationService.currentLocation();
+      final center = LatLng(point.latitude, point.longitude);
+      if (!mounted) return;
+      setState(() {
+        _center = center;
+        _resolvedPin = point;
+        _isMyLocation = true;
+      });
+      _mapController.move(center, _mapController.camera.zoom);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   void _zoomIn() {
@@ -133,6 +182,13 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
     _isMyLocation =
         widget.field == MapPinField.pickup ||
         widget.field == MapPinField.savedPlace;
+    unawaited(_resolvePinnedAddress(currentLocation: _isMyLocation));
+  }
+
+  @override
+  void dispose() {
+    _reverseDebounce?.cancel();
+    super.dispose();
   }
 
   @override
@@ -205,17 +261,31 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                             initialZoom: 15,
                             onPositionChanged: (camera, hasGesture) {
                               if (!hasGesture) return;
-                              setState(() {
-                                _center = camera.center;
-                                _isMyLocation = false;
-                              });
+                              _center = camera.center;
+                              _scheduleReverseGeocode();
                             },
                           ),
                           children: [
                             TileLayer(
-                              urlTemplate:
-                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                              userAgentPackageName: 'com.rydar.app',
+                              urlTemplate: MapTiles.urlTemplate,
+                              subdomains: MapTiles.subdomains,
+                              userAgentPackageName: MapTiles.userAgentPackageName,
+                              retinaMode: RetinaMode.isHighDensity(context),
+                              maxNativeZoom: MapTiles.maxNativeZoom,
+                              maxZoom: MapTiles.maxZoom,
+                              keepBuffer: 4,
+                              panBuffer: 1,
+                              tileDisplay: const TileDisplay.instantaneous(),
+                              tileProvider: NetworkTileProvider(
+                                silenceExceptions: true,
+                                cachingProvider:
+                                    BuiltInMapCachingProvider.getOrCreateInstance(
+                                      maxCacheSize: 300 * 1024 * 1024,
+                                      overrideFreshAge: const Duration(
+                                        days: 14,
+                                      ),
+                                    ),
+                              ),
                             ),
                           ],
                         ),

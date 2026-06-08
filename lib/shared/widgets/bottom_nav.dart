@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_spacing.dart';
-import 'package:rydar/core/constants/app_text_styles.dart';
 
 enum RydarNavItem { home, history, profile }
 
-/// Bottom nav matching Figma: lime circle behind active icon, muted inactive.
+/// Bottom nav: lime circle behind active icon, muted inactive.
 class RydarBottomNav extends StatelessWidget {
   const RydarBottomNav({
     super.key,
@@ -23,7 +22,7 @@ class RydarBottomNav extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: AppColors.warmCard,
             borderRadius: BorderRadius.circular(18),
@@ -36,19 +35,19 @@ class RydarBottomNav extends StatelessWidget {
             children: [
               _NavButton(
                 icon: Icons.home_rounded,
-                label: 'Home',
+                semanticLabel: 'Home',
                 active: current == RydarNavItem.home,
                 onTap: () => onTap(RydarNavItem.home),
               ),
               _NavButton(
                 icon: Icons.history,
-                label: 'History',
+                semanticLabel: 'History',
                 active: current == RydarNavItem.history,
                 onTap: () => onTap(RydarNavItem.history),
               ),
               _NavButton(
                 icon: Icons.person_outline,
-                label: 'Profile',
+                semanticLabel: 'Profile',
                 active: current == RydarNavItem.profile,
                 onTap: () => onTap(RydarNavItem.profile),
               ),
@@ -63,27 +62,30 @@ class RydarBottomNav extends StatelessWidget {
 class _NavButton extends StatelessWidget {
   const _NavButton({
     required this.icon,
-    required this.label,
+    required this.semanticLabel,
     required this.active,
     required this.onTap,
   });
 
   final IconData icon;
-  final String label;
+  final String semanticLabel;
   final bool active;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      selected: active,
+      child: Tooltip(
+        message: semanticLabel,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Container(
               width: 40,
               height: 40,
               decoration: BoxDecoration(
@@ -93,18 +95,12 @@ class _NavButton extends StatelessWidget {
               child: Icon(
                 icon,
                 size: active ? 18 : 20,
-                color: active ? AppColors.onPrimaryLime : const Color(0xFF666666),
+                color: active
+                    ? AppColors.onPrimaryLime
+                    : const Color(0xFF666666),
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: active ? AppColors.primaryLime : const Color(0xFF8A8179),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -90,7 +90,6 @@ class LocationInputCard extends StatelessWidget {
                 accent: _red,
                 mapBg: const Color.fromRGBO(255, 80, 80, 0.12),
                 mapBorder: const Color.fromRGBO(255, 80, 80, 0.25),
-                mapLabelColor: const Color(0xFFFF6666),
                 onChanged: onDropoffChanged,
                 onMap: onDropoffMap,
                 onClear: onClearDropoff,
@@ -165,7 +164,6 @@ class _RouteRow extends StatelessWidget {
     required this.accent,
     required this.mapBg,
     required this.mapBorder,
-    this.mapLabelColor,
     this.onChanged,
     this.onMap,
     this.onClear,
@@ -179,7 +177,6 @@ class _RouteRow extends StatelessWidget {
   final Color accent;
   final Color mapBg;
   final Color mapBorder;
-  final Color? mapLabelColor;
   final ValueChanged<String>? onChanged;
   final VoidCallback? onMap;
   final VoidCallback? onClear;
@@ -192,7 +189,9 @@ class _RouteRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         border: showBottomBorder
-            ? const Border(bottom: BorderSide(color: Color.fromRGBO(255, 220, 120, 0.06)))
+            ? const Border(
+                bottom: BorderSide(color: Color.fromRGBO(255, 220, 120, 0.06)),
+              )
             : null,
       ),
       child: Row(
@@ -228,7 +227,6 @@ class _RouteRow extends StatelessWidget {
             accent: accent,
             background: mapBg,
             border: mapBorder,
-            labelColor: mapLabelColor ?? accent,
             onTap: onMap,
           ),
         ],
@@ -264,14 +262,12 @@ class _SetOnMapButton extends StatelessWidget {
     required this.accent,
     required this.background,
     required this.border,
-    required this.labelColor,
     this.onTap,
   });
 
   final Color accent;
   final Color background;
   final Color border;
-  final Color labelColor;
   final VoidCallback? onTap;
 
   @override
@@ -283,26 +279,14 @@ class _SetOnMapButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          width: 34,
+          height: 34,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: border),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.map_outlined, size: 11, color: accent),
-              const SizedBox(width: 4),
-              Text(
-                'Set on Map',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: labelColor,
-                ),
-              ),
-            ],
-          ),
+          child: Icon(Icons.map_outlined, size: 16, color: accent),
         ),
       ),
     );

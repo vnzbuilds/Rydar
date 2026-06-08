@@ -5,7 +5,9 @@ import 'package:rydar/app/theme.dart';
 import 'package:rydar/core/constants/app_strings.dart';
 
 class RydarApp extends StatelessWidget {
-  const RydarApp({super.key});
+  const RydarApp({super.key, this.initialRoute = AppRoutes.splash});
+
+  final String initialRoute;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +24,7 @@ class RydarApp extends StatelessWidget {
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
-      initialRoute: AppRoutes.splash,
+      initialRoute: initialRoute,
       onGenerateRoute: AppRoutes.onGenerateRoute,
     );
   }

@@ -1,0 +1,26 @@
+graphhopper:
+  datareader.file: map.osm.pbf
+  graph.location: graph-cache
+  graph.encoded_values: car_access, car_average_speed, road_access, road_class, max_speed, road_environment, surface
+
+  profiles:
+    - name: motorcycle
+      custom_model_files:
+        - motorcycle.json
+
+  profiles_ch:
+    - profile: motorcycle
+
+  # Faster import for dev; increase for production-quality graphs.
+  prepare.min_network_size: 200
+  prepare.min_one_way_network_size: 200
+
+server:
+  application_connectors:
+    - type: http
+      port: 8989
+      bind_host: 0.0.0.0
+  admin_connectors:
+    - type: http
+      port: 8990
+      bind_host: 127.0.0.1

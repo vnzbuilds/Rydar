@@ -1,26 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rydar/app/routes.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/core/utils/formatters.dart';
 import 'package:rydar/data/models/handoff_payload.dart';
+import 'package:rydar/data/models/location_point.dart';
 import 'package:rydar/data/models/provider_quote.dart';
 import 'package:rydar/data/models/quote_label.dart';
 import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/shared/widgets/handoff_bottom_sheet.dart';
 import 'package:rydar/shared/widgets/motion/entrance_delay.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
+import 'package:rydar/shared/widgets/route_preview_map.dart';
 import 'package:rydar/shared/widgets/rydar_top_bar.dart';
 import 'package:rydar/state/ride_session.dart';
 
 class ComparisonScreen extends ConsumerWidget {
   const ComparisonScreen({super.key});
 
+  void _openRouteEntry(BuildContext context) {
+    Navigator.pushReplacementNamed(context, AppRoutes.routeEntry);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(rideSessionProvider);
     final quotes = session.quotes;
     final selected = session.selectedQuote;
+    final dropoff = session.dropoff;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -48,13 +56,28 @@ class ComparisonScreen extends ConsumerWidget {
                       style: AppTextStyles.textTheme.bodySmall,
                     ),
                     const SizedBox(height: 12),
-                    _RouteSummary(
-                      pickup: session.pickup.name,
-                      dropoff: session.dropoff?.name ?? '',
-                    ),
+                    if (dropoff != null)
+                      _CompactRouteBar(
+                        pickupLabel: _shortLabel(session.pickup),
+                        dropoffLabel: _shortLabel(dropoff),
+                        onTap: () => _openRouteEntry(context),
+                      ),
                   ],
                 ),
               ),
+              if (session.activeRouting != null && dropoff != null) ...[
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: RoutePreviewMap(
+                    pickup: session.pickup,
+                    dropoff: dropoff,
+                    routing: session.activeRouting!,
+                    mapHeight: 140,
+                    showMeta: true,
+                  ),
+                ),
+              ],
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
                 child: Row(
@@ -115,10 +138,9 @@ class ComparisonScreen extends ConsumerWidget {
                             providerName: quote.providerName,
                             mode: session.mode!,
                             pickup: session.pickup,
-                            dropoff: session.dropoff!,
+                            dropoff: dropoff!,
                             quote: quote,
                             seatCount: session.seatCount,
-                            bookingToken: quote.bookingToken,
                           );
                           ref
                               .read(rideSessionProvider.notifier)
@@ -136,77 +158,101 @@ class ComparisonScreen extends ConsumerWidget {
       ),
     );
   }
+
+  static String _shortLabel(LocationPoint point) {
+    final name = point.name;
+    final address = point.address;
+    if (address.isNotEmpty && address != name) {
+      final combined = '$name, $address';
+      return combined.length > 28 ? '${combined.substring(0, 26)}…' : combined;
+    }
+    return name.length > 28 ? '${name.substring(0, 26)}…' : name;
+  }
 }
 
-class _RouteSummary extends StatelessWidget {
-  const _RouteSummary({required this.pickup, required this.dropoff});
+class _CompactRouteBar extends StatelessWidget {
+  const _CompactRouteBar({
+    required this.pickupLabel,
+    required this.dropoffLabel,
+    required this.onTap,
+  });
 
-  final String pickup;
-  final String dropoff;
+  final String pickupLabel;
+  final String dropoffLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.warmCard,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: const Color.fromRGBO(255, 220, 120, 0.08),
+            ),
+          ),
+          child: Row(
+            children: [
+              const _RouteDot(color: AppColors.secondaryCyan),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  pickupLabel,
+                  style: AppTextStyles.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Icon(
+                  Icons.arrow_forward,
+                  size: 14,
+                  color: AppColors.onSurfaceVariant.withValues(alpha: 0.7),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  dropoffLabel,
+                  textAlign: TextAlign.right,
+                  style: AppTextStyles.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const _RouteDot(color: Color(0xFFFF6666)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RouteDot extends StatelessWidget {
+  const _RouteDot({required this.color});
+
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.warmCard,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 10,
-            margin: const EdgeInsets.only(top: 4),
-            child: Column(
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: AppColors.secondaryCyan,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                Container(
-                  width: 1,
-                  height: 28,
-                  margin: const EdgeInsets.symmetric(vertical: 6),
-                  color: const Color(0xFF38322C),
-                ),
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFF6666),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  pickup,
-                  style: AppTextStyles.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  dropoff,
-                  style: AppTextStyles.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      width: 8,
+      height: 8,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }
@@ -259,12 +305,14 @@ class _QuoteCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: color.withValues(alpha: 0.2)),
                     ),
-                    child: Icon(
-                      quote.mode.name == 'motorcycle'
-                          ? Icons.two_wheeler
-                          : Icons.directions_car,
-                      color: color,
-                      size: 18,
+                    child: Center(
+                      child: Icon(
+                        quote.mode == RideMode.motorcycle
+                            ? Icons.two_wheeler
+                            : Icons.directions_car,
+                        color: color,
+                        size: 22,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -326,7 +374,7 @@ class _QuoteCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${quote.etaMinutes} min',
+                        '${quote.durationMinutes} min',
                         style: AppTextStyles.textTheme.bodySmall,
                       ),
                     ],

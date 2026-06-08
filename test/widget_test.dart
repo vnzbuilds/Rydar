@@ -6,7 +6,7 @@ void main() {
   testWidgets('RYDAR app launches splash', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: RydarApp()));
     expect(find.text('RYDAR'), findsOneWidget);
-    expect(find.text('Check before you book.'), findsOneWidget);
+    expect(find.text('SMART RIDE COMPARISON'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
   });
 }

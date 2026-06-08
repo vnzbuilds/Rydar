@@ -1,6 +1,6 @@
 # Roadmap
 
-Phased plan for the RYDAR pivot: map-first, provider-branded fare estimation (Angkas first), handoff to external app — no partner fare APIs, no in-app mock booking.
+Phased plan for the RYDAR pivot: map-first, provider-branded fare estimation (Angkas, JoyRide, and Move It first), handoff to external app — no partner fare APIs, no in-app mock booking.
 
 ## Phase 0 — Documentation & Schema Design
 
@@ -8,18 +8,18 @@ Phased plan for the RYDAR pivot: map-first, provider-branded fare estimation (An
 
 - Initial steering docs (product, fare-engine, map, roadmap, structure, tech)
 - README project overview
-- JSON schemas documented (provider profiles, time bands, NCR samples)
+- JSON schemas documented (fare calibrations, time adjustments, NCR samples)
 
 ## Phase 0b — Documentation Refinement
 
 **Status: Complete (this pass)**
 
-- Angkas-first v0 provider scope
+- Motorcycle-only MVP scope: Angkas, JoyRide, and Move It; remove car entry points from MVP UI
 - Provider-branded profiles (not generic rate labels)
-- Handoff vs mock in-app booking clarified ([handoff.md](handoff.md))
+- External app launch vs mock in-app booking clarified ([handoff.md](handoff.md))
 - Routing strategy marked decision pending
 - ETA removed from spec
-- Phase 4 corrected: keep handoff, remove `ProviderBookingScreen`
+- Phase 4 corrected: remove active handoff preview page; retain quick popup/provider-booking legacy for now; popup opens external apps
 
 ---
 
@@ -27,7 +27,7 @@ Phased plan for the RYDAR pivot: map-first, provider-branded fare estimation (An
 
 **Status: Next**
 
-- New `lib/features/map/` with primary route map screen
+- New `lib/features/map/` with primary route map screen / map-first home direction
 - Pickup / dropoff markers, polyline, trip distance & duration display
 - **Routing R&D spike:** evaluate options A/B/C from [map.md](map.md)
   - Option A (formula) acceptable for first UI ship
@@ -39,18 +39,18 @@ Phased plan for the RYDAR pivot: map-first, provider-branded fare estimation (An
 
 ---
 
-## Phase 2 — NCR Provider Dataset (Angkas first)
+## Phase 2 — NCR Provider Dataset (motorcycle providers first)
 
 **Status: Planned**
 
 - Create `assets/data/` with seed JSON:
-  - `provider_profiles.json` — **Angkas motorcycle only** in v0
-  - `time_bands.json` — peak/rush/off-peak multipliers (placeholder)
+  - `fare_calibrations.json` — **Angkas, JoyRide, and Move It motorcycle** calibration anchors
+  - `time_adjustments.json` — current Move It time residuals plus zero adjustments for Angkas/JoyRide
   - `places_ncr.json` — bundled NCR place list
-- Begin manual NCR route sampling; record observations per provider name (`angkas`, `grab`, …)
+- Begin manual NCR route sampling; record observations per provider name (`angkas`, `joyride`, `moveit`, …)
 - Document sampling format in [fare-engine.md](fare-engine.md)
 
-**Deliverables:** Bundled assets with Angkas profile; sampling guide
+**Deliverables:** Bundled calibration assets for Angkas, JoyRide, and Move It; sampling guide
 
 ---
 
@@ -59,19 +59,19 @@ Phased plan for the RYDAR pivot: map-first, provider-branded fare estimation (An
 **Status: Planned**
 
 - Implement `lib/data/fare/`:
-  - Models: provider profile, time band, fare estimate
+  - Models: fare calibration, fare anchor, fare estimate
   - Services: `FareEngine`, `TimeContext`
 - Load bundled JSON at app start
-- v0: `FareEngine.estimateAll()` returns **Angkas only**
+- MVP: `FareEngine.estimateAll()` returns **Angkas, JoyRide, and Move It** for motorcycle mode
 - Replace `MockProviderService.fetchQuotes()` with fare engine
 - Update searching screen: "Computing estimates" (not "Scanning providers")
-- Output: fare, distance, trip duration — **no ETA**
+- Output: whole-peso fare, distance, trip duration — **no ETA**
 
-**Deliverables:** Working on-device fare computation for Angkas
+**Deliverables:** Working on-device fare computation for Angkas, JoyRide, and Move It
 
 ---
 
-## Phase 4 — Comparison UI, Handoff Refinement & Legacy Cleanup
+## Phase 4 — Comparison UI, External App Launch & Legacy Cleanup
 
 **Status: Planned**
 
@@ -79,22 +79,18 @@ Phased plan for the RYDAR pivot: map-first, provider-branded fare estimation (An
 
 - Comparison screen → `FareEngine` output (multi-provider as data grows)
 - Strip ETA from comparison cards and handoff UI
-- Handoff v0: "Continue to Angkas" → simulate external app exit (toast / store link)
+- Provider card tap shows the quick popup; popup button attempts to open the selected external app via `url_launcher`; fallback to Play Store / App Store search
 
 **Remove:**
 
 - `lib/data/mock/mock_provider_service.dart`
-- `lib/features/provider_booking/` (fake in-app Grab/Angkas UI)
-- Route `/provider-booking`
+- Full handoff preview page/route only
 
 **Keep & refine:**
 
-- `lib/features/handoff/handoff_preview_screen.dart`
-- `lib/shared/widgets/handoff_bottom_sheet.dart`
-- Route `/handoff`
-- `HandoffPayload` model
+- `HandoffPayload` model only if needed for history/deep-link metadata
 
-**Deliverables:** Angkas comparison + handoff exit flow; no mock in-app booking
+**Deliverables:** Motorcycle provider comparison + handoff exit flow; no mock in-app booking
 
 ---
 
@@ -102,7 +98,7 @@ Phased plan for the RYDAR pivot: map-first, provider-branded fare estimation (An
 
 **Status: Future**
 
-- Add Grab and other providers to `provider_profiles.json` from sampling
+- Add car providers and other ride-hailing providers after separate sampling
 - Analyze accumulated NCR samples; calibrate constants and time-band multipliers
 - Optional corridor-specific adjustments
 - Optional per-km price overlay on map
@@ -125,7 +121,7 @@ Phased plan for the RYDAR pivot: map-first, provider-branded fare estimation (An
 
 ## What We Are Not Building
 
-- In-app mock Grab / Angkas / etc. booking screens
+- In-app mock provider booking screens
 - Simulated partner fare API calls
 - Driver-to-pickup ETA
 - Backend server (current scope)

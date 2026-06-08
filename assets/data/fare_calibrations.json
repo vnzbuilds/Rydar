@@ -1,0 +1,75 @@
+{
+  "region": "NCR",
+  "mode": "motorcycle",
+  "datasetVersion": "v3",
+  "source": "reference/RYDAR_ PRICE DATASET(3).xlsx",
+  "hardMinimumFare": 50,
+  "minimumFareDistanceKm": 2.0,
+  "knownAnchorToleranceKm": 0.25,
+  "providers": [
+    {
+      "providerCode": "angkas",
+      "displayName": "Angkas",
+      "brandColor": 4280396510,
+      "minimumFares": { "cash": 60, "card": 63 },
+      "paymentMethods": {
+        "cash": [
+          { "distanceKm": 4.5, "fare": 64 },
+          { "distanceKm": 5.25, "fare": 72 },
+          { "distanceKm": 12.25, "fare": 198 },
+          { "distanceKm": 21.0, "fare": 280 }
+        ],
+        "card": [
+          { "distanceKm": 4.5, "fare": 67 },
+          { "distanceKm": 5.25, "fare": 75 },
+          { "distanceKm": 12.25, "fare": 206 },
+          { "distanceKm": 21.0, "fare": 291 }
+        ]
+      }
+    },
+    {
+      "providerCode": "moveit",
+      "displayName": "Move It",
+      "brandColor": 4283214745,
+      "pricingModel": "twg_ncr_matrix",
+      "minimumFares": { "cash": 51, "card": 51 },
+      "paymentMethods": {
+        "cash": [
+          { "distanceKm": 4.5, "fare": 67.75 },
+          { "distanceKm": 5.25, "fare": 76.60 },
+          { "distanceKm": 12.25, "fare": 213.80 },
+          { "distanceKm": 21.0, "fare": 291.20 }
+        ],
+        "card": [
+          { "distanceKm": 4.5, "fare": 67.75 },
+          { "distanceKm": 5.25, "fare": 76.60 },
+          { "distanceKm": 12.25, "fare": 213.80 },
+          { "distanceKm": 21.0, "fare": 291.20 }
+        ]
+      }
+    },
+    {
+      "providerCode": "joyride",
+      "displayName": "JoyRide",
+      "brandColor": 4294948556,
+      "minimumFares": { "cash": 65, "card": 65 },
+      "cardConfidence": "low_cash_fallback",
+      "paymentMethods": {
+        "cash": [
+          { "distanceKm": 4.5, "fare": 64.20 },
+          { "distanceKm": 5.25, "fare": 71 },
+          { "distanceKm": 12.3, "fare": 169 },
+          { "distanceKm": 12.25, "fare": 196.80 },
+          { "distanceKm": 21.0, "fare": 277 }
+        ],
+        "card": [
+          { "distanceKm": 4.5, "fare": 64.20 },
+          { "distanceKm": 5.25, "fare": 71 },
+          { "distanceKm": 12.3, "fare": 169 },
+          { "distanceKm": 12.25, "fare": 196.80 },
+          { "distanceKm": 21.0, "fare": 277 }
+        ]
+      }
+    }
+  ]
+}

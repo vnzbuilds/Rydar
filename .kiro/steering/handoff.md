@@ -1,85 +1,84 @@
-# Handoff
+# External App Launch
 
-Handoff is the step where the user **leaves RYDAR** to complete booking in the **real provider app** (Angkas, Grab, etc.). It is a transition screen — **not** a mock clone of the partner app inside RYDAR.
-
-## Purpose
-
-After comparing estimates, the user picks a provider (v0: Angkas). RYDAR shows a summary and offers to **open that provider's app**. RYDAR does not process payment or confirm rides.
+For the MVP, RYDAR no longer uses the full handoff preview page. When a user taps a provider card in the comparison list, RYDAR may show the existing quick popup/bottom sheet, then the button opens the real provider app.
 
 ```mermaid
 flowchart LR
   Compare[Comparison in RYDAR]
-  Handoff[Handoff summary in RYDAR]
-  External[Real Angkas or Grab app]
+  External[Real Angkas, JoyRide, or Move It app]
+  Store[Play Store / App Store fallback]
 
-  Compare --> Handoff
-  Handoff --> External
+  Compare --> External
+  Compare --> Store
 ```
+
+## Purpose
+
+RYDAR computes a fare estimate, then exits to the selected provider app for the actual booking. RYDAR does not dispatch rides, process payment, or confirm bookings.
+
+## MVP Behavior
+
+When user taps a provider card:
+
+1. Save/select the quote in local session state.
+2. Try to open the installed provider app:
+   - Android: provider package / intent and URL scheme candidates
+   - iOS: provider URL scheme candidates
+3. If the app cannot be opened, fall back to provider search in:
+   - Google Play Store / Play Store web
+   - Apple App Store search
+4. Show a lightweight toast/snackbar such as `Opening Angkas…`.
+
+Current provider targets are best-effort because official deep links require provider documentation or partnerships:
+
+| Provider | Code | MVP launch approach |
+|---|---|---|
+| Angkas | `angkas` | Android package candidates + `angkas://` + store fallback |
+| JoyRide | `joyride` | Android package candidates + `joyride://` + store fallback |
+| Move It | `moveit` | Android package candidates + `moveit://` + store fallback |
 
 ## What This Is Not
 
-- **Not** a fake Grab/Angkas booking screen inside RYDAR
-- **Not** a call to partner fare APIs
-- **Not** a simulation of the partner app's full UI (payment picker, driver matching, etc.)
+- Not a fake Angkas/JoyRide/Move It booking screen inside RYDAR
+- Not a partner fare API call
+- Not driver matching or dispatch
+- Not payment inside RYDAR
 
-[`ProviderBookingScreen`](../../lib/features/provider_booking/provider_booking_screen.dart) is legacy and scheduled for **removal**. It built an entire fake partner app — that is explicitly out of scope.
+## Legacy / Inactive Components
 
-## What Stays
+These are no longer part of the active MVP flow and should be removed or kept only temporarily during cleanup:
 
-| Component | Role |
-|-----------|------|
-| [`HandoffPayload`](../../lib/data/models/handoff_payload.dart) | Data bundle: pickup, dropoff, quote, provider code |
-| [`handoff_preview_screen.dart`](../../lib/features/handoff/handoff_preview_screen.dart) | RYDAR-branded summary before exit |
-| [`handoff_bottom_sheet.dart`](../../lib/shared/widgets/handoff_bottom_sheet.dart) | Quick handoff panel from comparison |
-| Route `/handoff` | Kept |
-
-## HandoffPayload fields
-
-```dart
-providerCode, providerName, mode,
-pickup, dropoff, quote, seatCount, bookingToken?
-```
-
-These fields support future deep links (pre-filled pickup/dropoff). `bookingToken` is reserved for partnership integrations.
-
-## v0 Behavior (Angkas first)
-
-When user taps **Continue to Angkas**:
-
-1. Show handoff summary (route, estimated fare, provider name)
-2. On confirm → simulate exit:
-   - Toast / dialog: "Opening Angkas…"
-   - Link to Angkas on Play Store / App Store if app not installed
-   - Or `url_launcher` to Angkas app if scheme is known
-
-No in-app booking form. User completes the ride in Angkas itself.
-
-## Future Behavior (partnerships)
-
-When formal partnerships exist:
-
-- Real deep link with pre-filled route: `angkas://…` or partner-specific URL
-- Optional `bookingToken` from partnership agreement
-- Still **no** in-app clone — user always finishes in the provider app
-
-See roadmap Phase 6 in [roadmap.md](roadmap.md).
+| Component | Status |
+|---|---|
+| `ProviderBookingScreen` | Retained for now / legacy; not the handoff page |
+| `HandoffPreviewScreen` | Legacy/inactive for MVP direct launch |
+| `HandoffBottomSheet` | Retained as the quick popup before opening provider app |
+| Route `/handoff` | Removed from active routes |
+| Route `/provider-booking` | Retained for now |
+| `HandoffPayload` | Keep only if needed for future deep-link/history metadata |
 
 ## UI Copy Guidelines
 
 | Use | Avoid |
 |-----|-------|
-| "Continue to Angkas" | "Confirm booking" (inside RYDAR) |
-| "You're leaving RYDAR" | Partner-themed payment screens |
-| Estimated fare (from RYDAR) | "Driver arriving in X min" (ETA) |
+| "Open Angkas" | "Confirm booking" |
+| "Opening JoyRide…" | "Driver assigned" |
+| "Continue in provider app" | Fake partner payment forms |
 
-## Metrics on Handoff Screen
+## Future Behavior
 
-Show: pickup, dropoff, estimated fare, provider name, trip distance/duration.
+When formal partnerships exist, replace best-effort package/scheme opening with official provider deep links that may pre-fill pickup/dropoff:
 
-Do **not** show driver-to-pickup ETA.
+```text
+angkas://...
+joyride://...
+moveit://...
+```
+
+Until then, app opening is best-effort and may fall back to store search.
 
 ## Related Docs
 
-- [product.md](product.md) — full user flow
-- [fare-engine.md](fare-engine.md) — where estimate numbers come from
-- [roadmap.md](roadmap.md) — Phase 4 handoff refinement
+- [product.md](product.md)
+- [fare-engine.md](fare-engine.md)
+- [roadmap.md](roadmap.md)

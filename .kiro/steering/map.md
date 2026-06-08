@@ -18,9 +18,9 @@ Map exists only in [`lib/features/route_entry/map_picker_sheet.dart`](../../lib/
 
 - Bottom-sheet pin picker with OSM tiles
 - Fixed center pin; user pans map
-- Address labels are **mock** (hash-based from a static list)
+- Address labels use reverse geocoding when available
 - Default center: Makati (~14.5547, 121.0244)
-- No route polyline, no real reverse geocoding
+- Route distance/duration now comes from `lib/data/routing/`; dedicated route polyline display is still planned
 
 Route entry screen ([`route_entry_screen.dart`](../../lib/features/route_entry/route_entry_screen.dart)) uses text inputs + Nominatim place search alongside the map picker.
 
@@ -34,9 +34,9 @@ Primary **route map screen** (`lib/features/map/` — planned):
 - Fare totals per provider in bottom sheet / comparison (not necessarily per-km overlay in v0)
 - Integrates with fare engine inputs (see [fare-engine.md](fare-engine.md))
 
-## Routing Strategy (decision pending)
+## Routing Strategy
 
-Automatic road routing is **not yet decided**. Phase 1 includes an R&D spike to evaluate options:
+Routing is implemented behind a provider abstraction so RYDAR can swap route-distance providers without changing `FareEngine`:
 
 | Option | Approach | Pros | Cons |
 |--------|----------|------|------|
@@ -44,26 +44,33 @@ Automatic road routing is **not yet decided**. Phase 1 includes an R&D spike to 
 | **B** | Free routing API R&D (OSRM public demo, OpenRouteService, GraphHopper) | Road-following polyline; real distance/duration | Needs network; public demos not for production |
 | **C** | Self-hosted OSRM or bundled NCR corridor tables | Independent; no third-party routing dependency | Ops work or limited to precomputed corridors |
 
-**Recommendation for Phase 1:** ship map UI with Option A if needed; spike Option B in parallel for NCR routes. Final choice documented before production.
+**Current MVP/R&D implementation:** `RoutingService` tries providers in this order:
 
-Routing APIs used for **geometry only** — not ride-hailing partner endpoints.
+1. `PrecomputedCorridorRoutingProvider` for known V3 calibration routes.
+2. `OsrmRoutingProvider` using OSRM public routing (`router.project-osrm.org`) for road-following distance, duration, and GeoJSON polyline.
+3. `HaversineFallbackRoutingProvider` for offline/local fallback.
+
+Future providers such as OpenRouteService, GraphHopper, self-hosted OSRM, and expanded NCR corridor tables should implement the same `RoutingProvider` interface.
+
+Routing APIs used for **geometry/distance only** — not ride-hailing partner endpoints.
 
 ### v0 (whichever option ships first)
 
 - Polyline on map between pickup and dropoff
-- Trip distance (km) and trip duration (min) passed to `FareEngine`
+- Trip distance (km) and trip duration (min) passed to `FareEngine`; precomputed corridor/OSRM preferred, local fallback marked lower confidence
 - No driver pickup ETA
 
 ### v2 (optional)
 
-- Precomputed corridor distance/duration tables in bundled JSON for common NCR routes
+- Expand precomputed corridor distance/duration tables in bundled JSON for common NCR routes
 - Snap user route to nearest corridor for better accuracy without live API
+- Add OpenRouteService or GraphHopper provider as hosted fallback if needed
 
 ## Price on Map (future)
 
 Optional Phase 5+ enhancement:
 
-- Color segments or per-km labels along polyline using `ratePerKm × segment_km`
+- Color segments or per-km labels along polyline using calibrated fare-per-segment estimates
 - Requires route segmentation and richer sampling data
 
 **v0:** route polyline + fare totals in comparison list / bottom sheet only.

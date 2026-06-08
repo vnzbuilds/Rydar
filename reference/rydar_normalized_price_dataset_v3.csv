@@ -1,0 +1,99 @@
+app,route_id,route_type,pickup,dropoff,time,time_block,payment,price,weather,km_range,km_mid
+ANGKAS,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,11:35,midday,CASH,64.0,Sunny,4.0–5.0 km,4.5
+ANGKAS,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,11:35,midday,CARD,67.0,Sunny,4.0–5.0 km,4.5
+ANGKAS,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,15:15,afternoon,CASH,64.0,Sunny,4.0–5.0 km,4.5
+ANGKAS,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,15:15,afternoon,CARD,67.0,Sunny,4.0–5.0 km,4.5
+ANGKAS,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,19:00,evening,CASH,64.0,Sunny,4.0–5.0 km,4.5
+ANGKAS,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,19:00,evening,CARD,67.0,Sunny,4.0–5.0 km,4.5
+ANGKAS,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,22:07,night,CASH,64.0,Cloudy,4.0–5.0 km,4.5
+ANGKAS,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,22:07,night,CARD,67.0,Cloudy,4.0–5.0 km,4.5
+ANGKAS,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,07:12,morning,CASH,64.0,Sunny,4.0–5.0 km,4.5
+ANGKAS,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,07:12,morning,CARD,67.0,Sunny,4.0–5.0 km,4.5
+ANGKAS,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,11:36,midday,CASH,72.0,Sunny,4.5–6.0 km,5.25
+ANGKAS,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,11:36,midday,CARD,75.0,Sunny,4.5–6.0 km,5.25
+ANGKAS,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,15:17,afternoon,CASH,72.0,Sunny,4.5–6.0 km,5.25
+ANGKAS,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,15:17,afternoon,CARD,75.0,Sunny,4.5–6.0 km,5.25
+ANGKAS,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,19:00,evening,CASH,72.0,Sunny,4.5–6.0 km,5.25
+ANGKAS,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,19:00,evening,CARD,75.0,Sunny,4.5–6.0 km,5.25
+ANGKAS,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,22:21,night,CASH,72.0,Cloudy,4.5–6.0 km,5.25
+ANGKAS,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,22:21,night,CARD,75.0,Cloudy,4.5–6.0 km,5.25
+ANGKAS,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,07:12,morning,CASH,72.0,Sunny,4.5–6.0 km,5.25
+ANGKAS,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,07:12,morning,CARD,75.0,Sunny,4.5–6.0 km,5.25
+ANGKAS,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",11:38,midday,CASH,198.0,Sunny,11.0–13.5 km,12.25
+ANGKAS,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",11:38,midday,CARD,206.0,Sunny,11.0–13.5 km,12.25
+ANGKAS,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",15:36,afternoon,CASH,198.0,Sunny,11.0–13.5 km,12.25
+ANGKAS,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",15:36,afternoon,CARD,206.0,Sunny,11.0–13.5 km,12.25
+ANGKAS,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",19:00,evening,CASH,198.0,Sunny,11.0–13.5 km,12.25
+ANGKAS,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",19:00,evening,CARD,206.0,Sunny,11.0–13.5 km,12.25
+ANGKAS,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",22:00,night,CASH,198.0,Cloudy,11.0–13.5 km,12.25
+ANGKAS,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",22:00,night,CARD,206.0,Cloudy,11.0–13.5 km,12.25
+ANGKAS,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",07:12,morning,CASH,198.0,Sunny,11.0–13.5 km,12.25
+ANGKAS,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",07:12,morning,CARD,206.0,Sunny,11.0–13.5 km,12.25
+ANGKAS,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,11:40,midday,CASH,280.0,Sunny,19.0–23.0 km,21.0
+ANGKAS,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,11:40,midday,CARD,291.0,Sunny,19.0–23.0 km,21.0
+ANGKAS,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,15:38,afternoon,CASH,280.0,Sunny,19.0–23.0 km,21.0
+ANGKAS,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,15:38,afternoon,CARD,291.0,Sunny,19.0–23.0 km,21.0
+ANGKAS,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,19:00,evening,CASH,280.0,Sunny,19.0–23.0 km,21.0
+ANGKAS,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,19:00,evening,CARD,291.0,Sunny,19.0–23.0 km,21.0
+ANGKAS,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,22:00,night,CASH,280.0,Cloudy,19.0–23.0 km,21.0
+ANGKAS,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,22:00,night,CARD,291.0,Cloudy,19.0–23.0 km,21.0
+ANGKAS,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,07:12,morning,CASH,280.0,Sunny,19.0–23.0 km,21.0
+ANGKAS,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,07:12,morning,CARD,291.0,Sunny,19.0–23.0 km,21.0
+MOVEIT,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,18:21,evening,CASH,74.0,Sunny,4.0–5.0 km,4.5
+MOVEIT,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,18:21,evening,CARD,74.0,Sunny,4.0–5.0 km,4.5
+MOVEIT,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,11:44,midday,CASH,64.0,Sunny,4.0–5.0 km,4.5
+MOVEIT,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,11:44,midday,CARD,64.0,Sunny,4.0–5.0 km,4.5
+MOVEIT,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,15:39,afternoon,CASH,65.0,Sunny,4.0–5.0 km,4.5
+MOVEIT,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,15:39,afternoon,CARD,65.0,Sunny,4.0–5.0 km,4.5
+MOVEIT,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,22:31,night,CASH,68.0,Cloudy,4.0–5.0 km,4.5
+MOVEIT,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,22:31,night,CARD,68.0,Cloudy,4.0–5.0 km,4.5
+MOVEIT,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,18:18,evening,CASH,83.0,Sunny,4.5–6.0 km,5.25
+MOVEIT,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,18:18,evening,CARD,83.0,Sunny,4.5–6.0 km,5.25
+MOVEIT,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,11:45,midday,CASH,71.0,Sunny,4.5–6.0 km,5.25
+MOVEIT,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,11:45,midday,CARD,71.0,Sunny,4.5–6.0 km,5.25
+MOVEIT,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,15:41,afternoon,CASH,72.0,Sunny,4.5–6.0 km,5.25
+MOVEIT,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,15:41,afternoon,CARD,72.0,Sunny,4.5–6.0 km,5.25
+MOVEIT,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,22:33,night,CASH,76.0,Cloudy,4.5–6.0 km,5.25
+MOVEIT,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,22:33,night,CARD,76.0,Cloudy,4.5–6.0 km,5.25
+MOVEIT,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,06:55,morning,CASH,81.0,Sunny,4.5–6.0 km,5.25
+MOVEIT,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,06:55,morning,CARD,81.0,Sunny,4.5–6.0 km,5.25
+MOVEIT,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",06:24,morning,CASH,214.0,,11.0–13.5 km,12.25
+MOVEIT,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",06:24,morning,CARD,214.0,,11.0–13.5 km,12.25
+MOVEIT,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",11:47,midday,CASH,212.0,Sunny,11.0–13.5 km,12.25
+MOVEIT,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",11:47,midday,CARD,212.0,Sunny,11.0–13.5 km,12.25
+MOVEIT,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",15:42,afternoon,CASH,213.0,Sunny,11.0–13.5 km,12.25
+MOVEIT,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",15:42,afternoon,CARD,213.0,Sunny,11.0–13.5 km,12.25
+MOVEIT,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",22:35,night,CASH,217.0,Cloudy,11.0–13.5 km,12.25
+MOVEIT,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",22:35,night,CARD,217.0,Cloudy,11.0–13.5 km,12.25
+MOVEIT,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",06:56,morning,CASH,213.0,Sunny,11.0–13.5 km,12.25
+MOVEIT,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",06:56,morning,CARD,213.0,Sunny,11.0–13.5 km,12.25
+MOVEIT,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,08:00,morning,CASH,300.0,Sunny,19.0–23.0 km,21.0
+MOVEIT,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,08:00,morning,CARD,300.0,Sunny,19.0–23.0 km,21.0
+MOVEIT,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,11:48,midday,CASH,290.0,Sunny,19.0–23.0 km,21.0
+MOVEIT,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,11:48,midday,CARD,290.0,Sunny,19.0–23.0 km,21.0
+MOVEIT,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,15:43,afternoon,CASH,290.0,Sunny,19.0–23.0 km,21.0
+MOVEIT,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,15:43,afternoon,CARD,290.0,Sunny,19.0–23.0 km,21.0
+MOVEIT,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,22:37,night,CASH,277.0,Cloudy,19.0–23.0 km,21.0
+MOVEIT,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,22:37,night,CARD,277.0,Cloudy,19.0–23.0 km,21.0
+MOVEIT,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,07:01,morning,CASH,299.0,Sunny,19.0–23.0 km,21.0
+MOVEIT,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,07:01,morning,CARD,299.0,Sunny,19.0–23.0 km,21.0
+JOYRIDE,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,08:00,morning,CASH,65.0,Sunny,4.0–5.0 km,4.5
+JOYRIDE,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,11:49,midday,CASH,65.0,Sunny,4.0–5.0 km,4.5
+JOYRIDE,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,16:00,afternoon,CASH,65.0,Sunny,4.0–5.0 km,4.5
+JOYRIDE,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,22:37,night,CASH,65.0,Cloudy,4.0–5.0 km,4.5
+JOYRIDE,R1,Short distance routes,"Glorietta 4, Makati",Hippodromo St. Circuit Makati,19:03,evening,CASH,61.0,Sunny,4.0–5.0 km,4.5
+JOYRIDE,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,08:00,morning,CASH,71.0,Sunny,4.5–6.0 km,5.25
+JOYRIDE,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,11:50,midday,CASH,71.0,Sunny,4.5–6.0 km,5.25
+JOYRIDE,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,16:02,afternoon,CASH,71.0,Sunny,4.5–6.0 km,5.25
+JOYRIDE,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,22:45,night,CASH,71.0,Cloudy,4.5–6.0 km,5.25
+JOYRIDE,R2,Medium distance routes,"Greenbelt 1, Makati",BGC Portal,19:03,evening,CASH,71.0,Sunny,4.5–6.0 km,5.25
+JOYRIDE,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",08:00,morning,CASH,196.0,Sunny,11.0–13.5 km,12.25
+JOYRIDE,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",11:51,midday,CASH,200.0,Sunny,11.0–13.5 km,12.25
+JOYRIDE,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",16:03,afternoon,CASH,196.0,Sunny,11.0–13.5 km,12.25
+JOYRIDE,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",22:48,night,CASH,196.0,Cloudy,11.0–13.5 km,12.25
+JOYRIDE,R3,Long distance routes,University of Santo Tomas,"UP Town Center, Katipunan Avenue",19:03,evening,CASH,196.0,Sunny,11.0–13.5 km,12.25
+JOYRIDE,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,08:00,morning,CASH,277.0,Sunny,19.0–23.0 km,21.0
+JOYRIDE,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,11:51,midday,CASH,277.0,Sunny,19.0–23.0 km,21.0
+JOYRIDE,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,16:04,afternoon,CASH,277.0,Sunny,19.0–23.0 km,21.0
+JOYRIDE,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,22:50,night,CASH,277.0,Cloudy,19.0–23.0 km,21.0
+JOYRIDE,R4,Longer / boundary route,"Ayala Triangle Gardens, Makati",Festival Mall Alabang Entrance 1,19:03,evening,CASH,277.0,Sunny,19.0–23.0 km,21.0
