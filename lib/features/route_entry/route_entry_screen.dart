@@ -43,6 +43,8 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
   List<LocationPoint> _dropoffSuggestions = [];
   var _pickupSearching = false;
   var _dropoffSearching = false;
+  var _pickupSearchedEmpty = false;
+  var _dropoffSearchedEmpty = false;
   Timer? _searchDebounce;
   var _applyingSelection = false;
   var _locatingPickup = false;
@@ -179,9 +181,11 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
         if (pickup) {
           _pickupSuggestions = [];
           _pickupSearching = false;
+          _pickupSearchedEmpty = false;
         } else {
           _dropoffSuggestions = [];
           _dropoffSearching = false;
+          _dropoffSearchedEmpty = false;
         }
       });
       return;
@@ -207,9 +211,11 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
         if (pickup) {
           _pickupSuggestions = results;
           _pickupSearching = false;
+          _pickupSearchedEmpty = results.isEmpty;
         } else {
           _dropoffSuggestions = results;
           _dropoffSearching = false;
+          _dropoffSearchedEmpty = results.isEmpty;
         }
       });
     });
@@ -221,9 +227,11 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
       if (pickup) {
         _pickupSuggestions = [];
         _pickupSearching = false;
+        _pickupSearchedEmpty = false;
       } else {
         _dropoffSuggestions = [];
         _dropoffSearching = false;
+        _dropoffSearchedEmpty = false;
       }
     });
   }
@@ -432,10 +440,14 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
         _pickup.text.trim().length > 2 && _dropoff.text.trim().length > 2;
     final showPickupSuggestions =
         _activeField == _RouteField.pickup &&
-        (_pickupSuggestions.isNotEmpty || _pickupSearching);
+        (_pickupSuggestions.isNotEmpty ||
+            _pickupSearching ||
+            _pickupSearchedEmpty);
     final showDropoffSuggestions =
         _activeField == _RouteField.dropoff &&
-        (_dropoffSuggestions.isNotEmpty || _dropoffSearching);
+        (_dropoffSuggestions.isNotEmpty ||
+            _dropoffSearching ||
+            _dropoffSearchedEmpty);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -505,6 +517,8 @@ class _RouteEntryScreenState extends ConsumerState<RouteEntryScreen> {
                           dropoffSearching: _dropoffSearching,
                           showPickupSuggestions: showPickupSuggestions,
                           showDropoffSuggestions: showDropoffSuggestions,
+                          pickupNoResults: _pickupSearchedEmpty,
+                          dropoffNoResults: _dropoffSearchedEmpty,
                           onPickupChanged: (v) =>
                               _scheduleSearch(pickup: true, query: v),
                           onDropoffChanged: (v) =>
@@ -710,7 +724,7 @@ class _PaymentMethodSelector extends StatelessWidget {
             border: Border.all(
               color: active
                   ? AppColors.primaryLime.withValues(alpha: 0.38)
-                  : const Color.fromRGBO(255, 220, 120, 0.07),
+                  : AppColors.warmBorder,
             ),
           ),
           child: Row(
@@ -818,7 +832,7 @@ class _ShortcutChip extends StatelessWidget {
             border: Border.all(
               color: highlighted
                   ? AppColors.primaryLime.withValues(alpha: 0.25)
-                  : const Color.fromRGBO(255, 220, 120, 0.07),
+                  : AppColors.warmBorder,
             ),
           ),
           child: Padding(
@@ -882,7 +896,12 @@ class _RecentTile extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(label, style: AppTextStyles.textTheme.bodyMedium),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.textTheme.bodyMedium,
+              ),
             ),
           ],
         ),

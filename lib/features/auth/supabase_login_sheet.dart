@@ -346,7 +346,7 @@ class _SupabaseLoginSheetState extends ConsumerState<SupabaseLoginSheet>
                         child: Text(
                           _error!,
                           style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                            color: const Color(0xFFFF6666),
+                            color: AppColors.dangerRed,
                           ),
                         ),
                       )

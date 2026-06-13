@@ -126,7 +126,7 @@ class _HistoryCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.warmCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
+        border: Border.all(color: AppColors.warmBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,8 +136,7 @@ class _HistoryCard extends StatelessWidget {
             children: [
               ProviderLogoBadge(
                 providerCode: providerCode,
-                badgeSize: 32,
-                logoSize: 20,
+                badgeSize: 36,
                 brandColor: providerColor,
               ),
               const SizedBox(width: 10),
@@ -168,7 +167,7 @@ class _HistoryCard extends StatelessWidget {
                   Text(
                     'Last ride opened',
                     style: AppTextStyles.textTheme.labelSmall?.copyWith(
-                      color: const Color(0xFF4ADE80),
+                      color: AppColors.successGreen,
                     ),
                   ),
                 ],
@@ -200,7 +199,7 @@ class _HistoryCard extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              const Icon(Icons.location_on, size: 10, color: Color(0xFFFF5050)),
+              const Icon(Icons.location_on, size: 10, color: AppColors.dangerRed),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -229,11 +228,10 @@ class _HistoryCard extends StatelessWidget {
                   foregroundColor: AppColors.primaryLime,
                   backgroundColor: AppColors.primaryLime.withValues(alpha: 0.1),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
+                    horizontal: 14,
+                    vertical: 10,
                   ),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  minimumSize: const Size(0, 40),
                 ),
               ),
             ],

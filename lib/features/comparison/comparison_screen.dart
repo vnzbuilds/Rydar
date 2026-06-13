@@ -6,6 +6,7 @@ import 'package:rydar/app/routes.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/core/utils/formatters.dart';
+import 'package:rydar/data/fare/models/fare_estimate.dart';
 import 'package:rydar/data/models/handoff_payload.dart';
 import 'package:rydar/data/models/location_point.dart';
 import 'package:rydar/data/models/payment_method.dart';
@@ -198,7 +199,11 @@ class _ComparisonScreenState extends ConsumerState<ComparisonScreen>
                       child: Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 780),
-                          child: ListView.separated(
+                          child: quotes.isEmpty
+                              ? _EmptyQuotesView(
+                                  onEditRoute: () => _openRouteEntry(context),
+                                )
+                              : ListView.separated(
                             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                             itemCount: quotes.length,
                             separatorBuilder: (_, __) =>
@@ -299,6 +304,68 @@ class _ComparisonScreenState extends ConsumerState<ComparisonScreen>
   }
 }
 
+class _EmptyQuotesView extends StatelessWidget {
+  const _EmptyQuotesView({required this.onEditRoute});
+
+  final VoidCallback onEditRoute;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.primaryLime.withValues(alpha: 0.08),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.search_off_rounded,
+              size: 30,
+              color: AppColors.primaryLime,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'No rides available',
+            style: AppTextStyles.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'We could not estimate fares for this route. '
+            'Try a different pickup or drop-off.',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.textTheme.bodySmall?.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            onPressed: onEditRoute,
+            icon: const Icon(Icons.edit_location_alt_outlined, size: 18),
+            label: const Text('Edit Route'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(200, 48),
+              backgroundColor: AppColors.primaryLime,
+              foregroundColor: AppColors.onPrimaryLime,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CompactRouteBar extends StatelessWidget {
   const _CompactRouteBar({
     required this.pickupLabel,
@@ -323,7 +390,7 @@ class _CompactRouteBar extends StatelessWidget {
             color: AppColors.warmCard,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: const Color.fromRGBO(255, 220, 120, 0.08),
+              color: AppColors.warmBorder,
             ),
           ),
           child: Row(
@@ -362,7 +429,7 @@ class _CompactRouteBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const _RouteDot(color: Color(0xFFFF6666)),
+              const _RouteDot(color: AppColors.dangerRed),
             ],
           ),
         ),
@@ -415,7 +482,7 @@ class _QuoteCard extends StatelessWidget {
             border: Border.all(
               color: selected
                   ? AppColors.primaryLime.withValues(alpha: 0.4)
-                  : const Color.fromRGBO(255, 220, 120, 0.07),
+                  : AppColors.warmBorder,
               width: selected ? 1.5 : 1,
             ),
           ),
@@ -469,9 +536,24 @@ class _QuoteCard extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          '${quote.rideType} · ${quote.distanceKm.toStringAsFixed(1)} km',
-                          style: AppTextStyles.textTheme.bodySmall,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.two_wheeler,
+                              size: 14,
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                '${quote.rideType} · ${quote.distanceKm.toStringAsFixed(1)} km',
+                                style: AppTextStyles.textTheme.bodySmall,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -498,18 +580,23 @@ class _QuoteCard extends StatelessWidget {
               const SizedBox(height: 12),
               const Divider(
                 height: 1,
-                color: Color.fromRGBO(255, 220, 120, 0.06),
+                color: AppColors.warmBorder,
               ),
               const SizedBox(height: 10),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  'Choose this ride ->',
-                  style: AppTextStyles.textTheme.labelMedium?.copyWith(
-                    color: AppColors.primaryLime,
-                    fontWeight: FontWeight.w700,
+              Row(
+                children: [
+                  if (quote.confidence != null)
+                    Expanded(child: _ConfidenceIndicator(quote.confidence!))
+                  else
+                    const Spacer(),
+                  Text(
+                    'Choose this ride →',
+                    style: AppTextStyles.textTheme.labelMedium?.copyWith(
+                      color: AppColors.primaryLime,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
+                ],
               ),
             ],
           ),
@@ -553,48 +640,80 @@ class _PaymentChip extends StatelessWidget {
   }
 }
 
+class _ConfidenceIndicator extends StatelessWidget {
+  const _ConfidenceIndicator(this.confidence);
+
+  final FareConfidence confidence;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (confidence) {
+      FareConfidence.high => AppColors.primaryLime,
+      FareConfidence.medium => const Color(0xFFFBBF24),
+      FareConfidence.low => AppColors.dropoffDot,
+    };
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            '${confidence.label} confidence',
+            style: AppTextStyles.textTheme.labelSmall?.copyWith(
+              color: AppColors.onSurfaceVariant,
+              letterSpacing: 0,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _QuoteBadge {
   const _QuoteBadge({
     required this.label,
     required this.background,
     required this.foreground,
-    required this.isBestValue,
   });
 
   final String label;
   final Color background;
   final Color foreground;
-  final bool isBestValue;
 
   factory _QuoteBadge.fromLabel(QuoteLabel label) {
     switch (label) {
       case QuoteLabel.cheapest:
         return const _QuoteBadge(
-          label: '',
-          background: Colors.transparent,
-          foreground: Colors.transparent,
-          isBestValue: false,
+          label: 'Cheapest',
+          background: AppColors.primaryLime,
+          foreground: AppColors.onPrimaryLime,
         );
       case QuoteLabel.fastest:
         return const _QuoteBadge(
           label: 'Fastest',
           background: Color(0x26FBBF24),
           foreground: Color(0xFFFBBF24),
-          isBestValue: false,
         );
       case QuoteLabel.bestValue:
         return const _QuoteBadge(
           label: 'Best Value',
           background: Color(0x26CAFC42),
           foreground: AppColors.primaryLime,
-          isBestValue: true,
         );
       case QuoteLabel.none:
         return const _QuoteBadge(
           label: '',
           background: Colors.transparent,
           foreground: AppColors.onSurface,
-          isBestValue: false,
         );
     }
   }

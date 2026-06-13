@@ -27,6 +27,7 @@ class SearchingScreen extends ConsumerStatefulWidget {
 
 class _SearchingScreenState extends ConsumerState<SearchingScreen> {
   var _cancelled = false;
+  var _failed = false;
 
   static const _providers = [
     _ScanProvider(
@@ -104,8 +105,15 @@ class _SearchingScreenState extends ConsumerState<SearchingScreen> {
       ref.read(rideSessionProvider.notifier).setQuotes(quotes, routing: routing);
       Navigator.pushReplacementNamed(context, AppRoutes.comparison);
     } catch (_) {
-      if (mounted && !_cancelled) Navigator.pop(context);
+      if (!mounted || _cancelled) return;
+      ref.read(rideSessionProvider.notifier).setSearching(false);
+      setState(() => _failed = true);
     }
+  }
+
+  void _retry() {
+    setState(() => _failed = false);
+    _runSearch();
   }
 
   @override
@@ -133,7 +141,12 @@ class _SearchingScreenState extends ConsumerState<SearchingScreen> {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 0),
-                      child: Column(
+                      child: _failed
+                          ? _SearchFailedView(
+                              onRetry: _retry,
+                              onEditRoute: () => Navigator.pop(context),
+                            )
+                          : Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Expanded(
@@ -197,12 +210,7 @@ class _SearchingScreenState extends ConsumerState<SearchingScreen> {
                                           .withValues(alpha: 0.5),
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
-                                        color: const Color.fromRGBO(
-                                          255,
-                                          220,
-                                          120,
-                                          0.08,
-                                        ),
+                                        color: AppColors.warmBorder,
                                       ),
                                     ),
                                     child: Column(
@@ -333,4 +341,86 @@ class _ScanProvider {
   final String name;
   final Color color;
   final String logoAsset;
+}
+
+class _SearchFailedView extends StatelessWidget {
+  const _SearchFailedView({required this.onRetry, required this.onEditRoute});
+
+  final VoidCallback onRetry;
+  final VoidCallback onEditRoute;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.error.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.wifi_tethering_off_rounded,
+              size: 34,
+              color: AppColors.error,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            "Couldn't compute fares",
+            textAlign: TextAlign.center,
+            style: AppTextStyles.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w900,
+              fontSize: 22,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Something went wrong while routing your trip. '
+            'Check your connection and try again.',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.textTheme.bodyMedium?.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 28),
+          FilledButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh, size: 18),
+            label: const Text('Try Again'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              backgroundColor: AppColors.primaryLime,
+              foregroundColor: AppColors.onPrimaryLime,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton(
+            onPressed: onEditRoute,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              foregroundColor: AppColors.onSurfaceVariant,
+              backgroundColor: AppColors.warmCard,
+              side: const BorderSide(
+                color: Color.fromRGBO(255, 255, 255, 0.07),
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            child: const Text('Edit Route'),
+          ),
+        ],
+      ),
+    );
+  }
 }

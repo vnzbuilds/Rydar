@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rydar/data/mock/mock_locations.dart';
 import 'package:rydar/data/models/booking_record.dart';
@@ -9,7 +12,7 @@ import 'package:rydar/data/models/ride_mode.dart';
 import 'package:rydar/data/models/ride_search_request.dart';
 import 'package:rydar/data/routing/routing_result.dart';
 import 'package:rydar/data/services/location_service.dart';
-import 'package:rydar/state/auth_state.dart';
+import 'package:rydar/data/storage/ride_activity_storage.dart';
 
 class RideSession {
   const RideSession({
@@ -130,11 +133,46 @@ class RideSession {
 }
 
 class RideSessionNotifier extends StateNotifier<RideSession> {
-  RideSessionNotifier(this._canPersistToAccount) : super(const RideSession());
+  RideSessionNotifier(this._storage) : super(const RideSession()) {
+    unawaited(_hydrate());
+  }
 
-  final bool Function() _canPersistToAccount;
+  final RideActivityStorage _storage;
 
-  bool get _persist => _canPersistToAccount();
+  Future<void> _hydrate() async {
+    try {
+      final stored = await _storage.load();
+      if (stored.isEmpty || !mounted) return;
+      // Cloud sync may have landed first; keep whichever has data.
+      state = state.copyWith(
+        bookings: state.bookings.isEmpty ? stored.bookings : null,
+        recentDestinations: state.recentDestinations.isEmpty
+            ? stored.recentDestinations
+            : null,
+        destinationUseCounts: state.destinationUseCounts.isEmpty
+            ? stored.destinationUseCounts
+            : null,
+      );
+    } catch (e, st) {
+      debugPrint('RideSession hydrate failed: $e\n$st');
+    }
+  }
+
+  void _saveActivity() {
+    unawaited(
+      _storage
+          .save(
+            RideActivitySnapshot(
+              bookings: state.bookings,
+              recentDestinations: state.recentDestinations,
+              destinationUseCounts: state.destinationUseCounts,
+            ),
+          )
+          .catchError((Object e, StackTrace st) {
+        debugPrint('RideSession persist failed: $e\n$st');
+      }),
+    );
+  }
 
   void setMode(RideMode mode) => state = state.copyWith(mode: mode);
 
@@ -165,25 +203,22 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
 
   void setDropoff(LocationPoint dropoff) {
     final key = _destinationKey(dropoff);
-    if (_persist) {
-      final updatedRecent = [
-        dropoff,
-        ...state.recentDestinations.where(
-          (location) => _destinationKey(location) != key,
-        ),
-      ].take(8).toList();
-      state = state.copyWith(
-        dropoff: dropoff,
-        clearPendingOpenedRide: true,
-        recentDestinations: updatedRecent,
-        destinationUseCounts: {
-          ...state.destinationUseCounts,
-          key: (state.destinationUseCounts[key] ?? 0) + 1,
-        },
-      );
-      return;
-    }
-    state = state.copyWith(dropoff: dropoff, clearPendingOpenedRide: true);
+    final updatedRecent = [
+      dropoff,
+      ...state.recentDestinations.where(
+        (location) => _destinationKey(location) != key,
+      ),
+    ].take(8).toList();
+    state = state.copyWith(
+      dropoff: dropoff,
+      clearPendingOpenedRide: true,
+      recentDestinations: updatedRecent,
+      destinationUseCounts: {
+        ...state.destinationUseCounts,
+        key: (state.destinationUseCounts[key] ?? 0) + 1,
+      },
+    );
+    _saveActivity();
   }
 
   void clearDropoff() => state = state.copyWith(clearDropoff: true);
@@ -203,33 +238,10 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
 
   void setSearching(bool value) => state = state.copyWith(isSearching: value);
 
-  void addBooking(BookingRecord record) {
-    if (!_persist) return;
-    final key = _destinationKey(record.payload.dropoff);
-    state = state.copyWith(
-      bookings: [record, ...state.bookings],
-      recentDestinations: [
-        record.payload.dropoff,
-        ...state.recentDestinations.where(
-          (location) => _destinationKey(location) != key,
-        ),
-      ].take(8).toList(),
-      destinationUseCounts: {
-        ...state.destinationUseCounts,
-        key: (state.destinationUseCounts[key] ?? 0) + 1,
-      },
-      clearHandoff: true,
-      clearSelectedQuote: true,
-      clearDropoff: true,
-      clearPendingOpenedRide: true,
-    );
-  }
-
   void recordProviderOpen({
     required HandoffPayload payload,
     required String paymentMethod,
   }) {
-    if (!_persist) return;
     final id =
         state.pendingOpenedRideId ??
         'RYD-${DateTime.now().millisecondsSinceEpoch}';
@@ -259,10 +271,12 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
       clearHandoff: true,
       clearSelectedQuote: true,
     );
+    _saveActivity();
   }
 
   void clearBookings() {
     state = state.copyWith(bookings: const []);
+    _saveActivity();
   }
 
   void clearRecentDestinations() {
@@ -270,6 +284,7 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
       recentDestinations: const [],
       destinationUseCounts: const {},
     );
+    _saveActivity();
   }
 
   void setRecentDestinations(
@@ -280,10 +295,12 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
       recentDestinations: recent,
       destinationUseCounts: useCounts,
     );
+    _saveActivity();
   }
 
   void setBookings(List<BookingRecord> bookings) {
     state = state.copyWith(bookings: bookings);
+    _saveActivity();
   }
 
   void resetFlow() {
@@ -303,10 +320,13 @@ class RideSessionNotifier extends StateNotifier<RideSession> {
       location.displayLabel.toLowerCase();
 }
 
+final rideActivityStorageProvider = Provider<RideActivityStorage>(
+  (ref) => throw UnimplementedError(
+    'Override rideActivityStorageProvider in main() after RideActivityStorage.create().',
+  ),
+);
+
 final rideSessionProvider =
     StateNotifierProvider<RideSessionNotifier, RideSession>((ref) {
-      return RideSessionNotifier(() {
-        if (!ref.read(supabaseReadyProvider)) return false;
-        return ref.read(authUserProvider).valueOrNull != null;
-      });
+      return RideSessionNotifier(ref.watch(rideActivityStorageProvider));
     });

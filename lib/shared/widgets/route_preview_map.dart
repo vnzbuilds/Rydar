@@ -32,7 +32,7 @@ class RoutePreviewMap extends StatelessWidget {
     final confidenceColor = switch (routing.confidence) {
       RoutingConfidence.high => AppColors.primaryLime,
       RoutingConfidence.medium => const Color(0xFFFBBF24),
-      RoutingConfidence.low => const Color(0xFFFF6666),
+      RoutingConfidence.low => AppColors.dangerRed,
     };
 
     return Column(
@@ -94,7 +94,7 @@ class RoutePreviewMap extends StatelessWidget {
                         point: LatLng(dropoff.latitude, dropoff.longitude),
                         width: 14,
                         height: 14,
-                        child: const _Dot(color: Color(0xFFFF6666)),
+                        child: const _Dot(color: AppColors.dangerRed),
                       ),
                     ],
                   ),

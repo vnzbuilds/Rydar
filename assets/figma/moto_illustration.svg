@@ -1,19 +1,45 @@
-<svg width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Icon" clip-path="url(#clip0_0_23)">
-<path id="Vector" d="M22 71C31.3888 71 39 63.3888 39 54C39 44.6112 31.3888 37 22 37C12.6112 37 5 44.6112 5 54C5 63.3888 12.6112 71 22 71Z" stroke="#CAFC42" stroke-width="2.5"/>
-<path id="Vector_2" d="M22 62C26.4183 62 30 58.4183 30 54C30 49.5817 26.4183 46 22 46C17.5817 46 14 49.5817 14 54C14 58.4183 17.5817 62 22 62Z" stroke="#CAFC42" stroke-width="1.5"/>
-<path id="Vector_3" d="M88 71C97.3888 71 105 63.3888 105 54C105 44.6112 97.3888 37 88 37C78.6112 37 71 44.6112 71 54C71 63.3888 78.6112 71 88 71Z" stroke="#CAFC42" stroke-width="2.5"/>
-<path id="Vector_4" d="M88 62C92.4183 62 96 58.4183 96 54C96 49.5817 92.4183 46 88 46C83.5817 46 80 49.5817 80 54C80 58.4183 83.5817 62 88 62Z" stroke="#CAFC42" stroke-width="1.5"/>
-<path id="Vector_5" d="M22 37L40 18H62L88 37" stroke="#CAFC42" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path id="Vector_6" d="M40 18L34 37H22" stroke="#CAFC42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path id="Vector_7" d="M62 18L88 37" stroke="#CAFC42" stroke-width="2" stroke-linecap="round"/>
-<path id="Vector_8" d="M62 18L68 10H80" stroke="#CAFC42" stroke-width="2" stroke-linecap="round"/>
-<path id="Vector_9" d="M40 18H62" stroke="#CAFC42" stroke-width="4" stroke-linecap="round"/>
-<path id="Vector_10" d="M60 30H46C43.7909 30 42 31.7909 42 34V40C42 42.2091 43.7909 44 46 44H60C62.2091 44 64 42.2091 64 40V34C64 31.7909 62.2091 30 60 30Z" stroke="#CAFC42" stroke-width="1.5"/>
-</g>
-<defs>
-<clipPath id="clip0_0_23">
-<rect width="110" height="72" fill="white"/>
-</clipPath>
-</defs>
+<svg viewBox="0 0 132 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- speed lines -->
+  <path d="M6 34H24" stroke="#CAFC42" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
+  <path d="M2 46H18" stroke="#CAFC42" stroke-opacity="0.2" stroke-width="3" stroke-linecap="round"/>
+  <path d="M10 58H26" stroke="#CAFC42" stroke-opacity="0.3" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- rear wheel -->
+  <circle cx="34" cy="62" r="14" fill="#1A1511" stroke="#CAFC42" stroke-width="4"/>
+  <circle cx="34" cy="62" r="8" stroke="#CAFC42" stroke-opacity="0.45" stroke-width="1.5"/>
+  <circle cx="34" cy="62" r="4.5" fill="#CAFC42"/>
+
+  <!-- front wheel -->
+  <circle cx="104" cy="62" r="14" fill="#1A1511" stroke="#CAFC42" stroke-width="4"/>
+  <circle cx="104" cy="62" r="8" stroke="#CAFC42" stroke-opacity="0.45" stroke-width="1.5"/>
+  <circle cx="104" cy="62" r="4.5" fill="#CAFC42"/>
+
+  <!-- floorboard -->
+  <path d="M48 58H84" stroke="#CAFC42" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- body panel under seat -->
+  <path d="M48 58L45 42Q44 34 52 34L63 34Q70 34 72 41L77 56Z" fill="#CAFC42" fill-opacity="0.16" stroke="#CAFC42" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- seat -->
+  <rect x="36" y="26" width="30" height="8" rx="4" fill="#CAFC42"/>
+  <!-- tail light -->
+  <rect x="30" y="27" width="4" height="6" rx="2" fill="#CAFC42" fill-opacity="0.6"/>
+  <!-- passenger grab bar -->
+  <path d="M34 30Q27 31 26 37" stroke="#CAFC42" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- steering column -->
+  <path d="M84 58L98 28" stroke="#CAFC42" stroke-width="5" stroke-linecap="round"/>
+  <!-- handlebar -->
+  <path d="M93 27L105 23" stroke="#CAFC42" stroke-width="4" stroke-linecap="round"/>
+  <!-- mirror -->
+  <path d="M97 25L93 15" stroke="#CAFC42" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="92" cy="13" r="2.5" fill="#CAFC42"/>
+
+  <!-- headlight + beam -->
+  <circle cx="102" cy="31" r="3.5" fill="#F7F4E9"/>
+  <path d="M108 28L122 24" stroke="#CAFC42" stroke-opacity="0.3" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M108 33L124 33" stroke="#CAFC42" stroke-opacity="0.3" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- front fender -->
+  <path d="M91 51Q104 40 117 51" stroke="#CAFC42" stroke-width="4" stroke-linecap="round"/>
 </svg>

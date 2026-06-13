@@ -111,9 +111,9 @@ class HandoffBottomSheet extends ConsumerWidget {
                       onTap: onClose,
                       customBorder: const CircleBorder(),
                       child: const SizedBox(
-                        width: 26,
-                        height: 26,
-                        child: Icon(Icons.close, size: 13),
+                        width: 40,
+                        height: 40,
+                        child: Icon(Icons.close, size: 16),
                       ),
                     ),
                   ),
@@ -150,7 +150,7 @@ class HandoffBottomSheet extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      '✦ Premium Partner',
+                      'RYDAR estimate',
                       style: AppTextStyles.textTheme.labelSmall?.copyWith(
                         color: AppColors.primaryLime,
                         fontSize: 10,
@@ -173,7 +173,7 @@ class HandoffBottomSheet extends ConsumerWidget {
                         ),
                         const SizedBox(height: 8),
                         _routeRow(
-                          const Color(0xFFFF6666),
+                          AppColors.dangerRed,
                           payload.dropoff.displayLabel,
                           payload.dropoff.isSpecificPickupPoint
                               ? 'Drop-off point'
@@ -256,7 +256,7 @@ class HandoffBottomSheet extends ConsumerWidget {
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
-                                        'Fixed Price',
+                                        'Estimate',
                                         style: AppTextStyles
                                             .textTheme
                                             .labelSmall
@@ -390,7 +390,7 @@ class HandoffBottomSheet extends ConsumerWidget {
       decoration: BoxDecoration(
         color: AppColors.warmCard,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
+        border: Border.all(color: AppColors.warmBorder),
       ),
       child: child,
     );
@@ -406,7 +406,7 @@ class HandoffBottomSheet extends ConsumerWidget {
       decoration: BoxDecoration(
         color: AppColors.warmCard,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
+        border: Border.all(color: AppColors.warmBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -488,6 +488,8 @@ class HandoffBottomSheet extends ConsumerWidget {
               ),
               Text(
                 subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.textTheme.labelSmall?.copyWith(
                   fontSize: 9,
                 ),

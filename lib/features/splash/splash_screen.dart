@@ -171,19 +171,6 @@ class _SplashScreenState extends State<SplashScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: AppSpacing.sm),
-                              TextButton(
-                                onPressed: _goToPermissions,
-                                child: Text(
-                                  'I already have an account',
-                                  style: AppTextStyles.textTheme.labelLarge
-                                      ?.copyWith(
-                                    color: AppColors.onSurfaceVariant,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
                             ],
                           ),
                         ),

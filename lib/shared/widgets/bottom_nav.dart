@@ -27,7 +27,7 @@ class RydarBottomNav extends StatelessWidget {
             color: AppColors.warmCard,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: const Color.fromRGBO(255, 220, 120, 0.07),
+              color: AppColors.warmBorder,
             ),
           ),
           child: Row(

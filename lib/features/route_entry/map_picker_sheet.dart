@@ -83,7 +83,7 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
 
   Color get _accent => switch (widget.field) {
     MapPinField.pickup => AppColors.primaryLime,
-    MapPinField.dropoff => const Color(0xFFFF5050),
+    MapPinField.dropoff => AppColors.dangerRed,
     MapPinField.savedPlace => AppColors.primaryLime,
   };
 
@@ -270,9 +270,9 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                       onTap: widget.onClose,
                       customBorder: const CircleBorder(),
                       child: const SizedBox(
-                        width: 32,
-                        height: 32,
-                        child: Icon(Icons.close, size: 15),
+                        width: 40,
+                        height: 40,
+                        child: Icon(Icons.close, size: 16),
                       ),
                     ),
                   ),
@@ -433,7 +433,7 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
                         backgroundColor: _confirmed
-                            ? const Color(0xFF4ADE80)
+                            ? AppColors.successGreen
                             : _accent,
                         foregroundColor: AppColors.onPrimaryLime,
                         shape: RoundedRectangleBorder(
@@ -579,8 +579,8 @@ class _ZoomButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: Container(
-          width: 32,
-          height: 32,
+          width: 40,
+          height: 40,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),

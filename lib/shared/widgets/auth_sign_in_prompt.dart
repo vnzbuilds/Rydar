@@ -17,47 +17,6 @@ abstract final class AuthSignInPrompt {
     return ref.read(authUserProvider).valueOrNull != null;
   }
 
-  static Future<bool> offerSignIn(
-    BuildContext context,
-    WidgetRef ref, {
-    required String title,
-    required String message,
-  }) async {
-    if (isLoggedInWidget(ref) || !ref.read(supabaseReadyProvider)) return true;
-
-    final choice = await showDialog<_PromptChoice>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.warmCard,
-        title: Text(title),
-        content: Text(
-          message,
-          style: AppTextStyles.textTheme.bodySmall?.copyWith(height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, _PromptChoice.cancel),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, _PromptChoice.signUp),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primaryLime,
-              foregroundColor: AppColors.onPrimaryLime,
-            ),
-            child: const Text('Sign in'),
-          ),
-        ],
-      ),
-    );
-
-    if (choice == _PromptChoice.signUp && context.mounted) {
-      await SupabaseLoginSheet.show(context);
-      return isLoggedInWidget(ref);
-    }
-    return false;
-  }
-
   static Widget accountCard({
     required BuildContext context,
     required String title,
@@ -109,23 +68,9 @@ abstract final class AuthSignInPrompt {
     }
     return accountCard(
       context: context,
-      title: 'Sign in to save ride history',
+      title: 'Sign in to back up ride history',
       message:
-          'Ride activity is stored in your account. History is cleared when you sign out.',
-    );
-  }
-
-  static Widget destinationsBanner(BuildContext context, WidgetRef ref) {
-    if (isLoggedInWidget(ref) || !ref.read(supabaseReadyProvider)) {
-      return const SizedBox.shrink();
-    }
-    return accountCard(
-      context: context,
-      title: 'Sign in to save destinations',
-      message:
-          'Most used places sync to your account. Without signing in, recent destinations are not saved.',
+          'Ride activity is saved on this device. Sign in to sync it across devices.',
     );
   }
 }
-
-enum _PromptChoice { signUp, cancel }
