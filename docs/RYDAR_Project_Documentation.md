@@ -13,7 +13,7 @@
 |-------|-------|
 | **Project** | RYDAR — Ride-Hailing Fare Comparison App |
 | **Document type** | Official project documentation (for panel / research / QA review) |
-| **Document version** | 1.0 |
+| **Document version** | 1.1 |
 | **Last updated** | 2026-06-13 |
 | **Project status** | MVP — motorcycle-only, NCR (Metro Manila) |
 | **Platform** | Flutter (Android primary; iOS and Web supported) |
@@ -108,6 +108,7 @@ This is slow and repetitive, and the price differences between providers on the 
 | Car mode and seat selection | Future scope after separate sampling; code stubs exist but are inactive in MVP |
 | Backend server for fare logic | Fare logic is 100% bundled and on-device |
 | Surge, promo, weather pricing | Not modeled until sampled (held at zero) |
+| **Double-booking prevention across provider apps** | Booking happens inside the external provider apps after handoff. If a user opens two or more provider apps and books the same trip in each, that is a **user (human) error** outside RYDAR's control — RYDAR has no partner API and therefore no visibility into, or authority over, bookings made in provider apps. See [Section 12.3](#123-booking-outcome-and-double-booking). |
 
 > **Note on "Fastest" labels.** Where the app refers to "fastest," it means the **shortest trip time along the route**, not how quickly a driver can arrive. RYDAR does not model driver arrival time.
 
@@ -543,6 +544,16 @@ When the user taps a provider card, RYDAR exits to the real provider app rather 
 
 Deep links are **best-effort** until formal provider partnerships exist; future partnerships would replace this with official deep links that may pre-fill the route.
 
+### 12.3 Booking Outcome and Double Booking
+
+RYDAR's involvement ends at handoff. Once the provider app is opened:
+
+- **RYDAR cannot see the booking outcome.** There is no partner API, so RYDAR does not know whether the user actually booked, whether a driver accepted, or whether the trip was completed or cancelled. The History tab records that a provider app was *opened* for a route ("ride activity"), not that a booking occurred.
+- **RYDAR mitigates duplicate *records*, not duplicate *bookings*.** Within one comparison session, opening a second provider replaces the previously recorded pending activity (`RideSessionNotifier.recordProviderOpen` filters out the prior `pendingOpenedRideId`), so History reflects only the most recently opened provider rather than implying the user booked in several apps.
+- **Double booking is explicitly out of MVP scope.** If a user opens Angkas and JoyRide back-to-back and confirms a booking in both, both bookings are real and binding **inside those provider apps**. This is a user error that RYDAR can neither detect nor cancel — preventing it would require official provider booking/cancellation APIs, which contradicts the MVP independence principle ([Section 16.1](#161-independence-principles-non-negotiable)).
+
+> The in-app handoff sheet directs the user to a single provider at a time, which is the practical MVP safeguard: the user is always making one explicit choice per comparison.
+
 ---
 
 ## 13. Account and Cloud Sync (Supabase)
@@ -608,6 +619,8 @@ Helper scripts: `run.ps1`, `tools/run-android.ps1` (supports `-RoutingUrl` for G
 | 8 | Public OSRM not for production | The public OSRM demo is rate-limited and uses a `driving` profile; production parity needs self-hosted GraphHopper. |
 | 9 | Trip duration ≠ driver ETA | Displayed duration is trip time along the route, not driver arrival time. |
 | 10 | Estimates, not quotes | All fares are estimates; the actual fare is determined by the provider app at booking time. |
+| 11 | No booking-outcome visibility | After handoff, RYDAR cannot confirm whether a booking was placed, accepted, completed, or cancelled in the provider app. History records app *opens*, not confirmed bookings. |
+| 12 | Double booking not prevented | A user who books the same trip in two or more provider apps creates real duplicate bookings that RYDAR cannot detect or cancel. This is treated as human error and is out of MVP scope (see [Section 12.3](#123-booking-outcome-and-double-booking)). |
 
 ---
 
@@ -652,6 +665,7 @@ The Move It model uses the **publicly published LTFRB/TWG Metro Manila motorcycl
 | 4 | In progress | Comparison UI, external app launch, legacy cleanup |
 | 5 | Future | Multi-provider + car modes; pattern recognition; per-km overlays |
 | 6 | Future (conditional) | Official partner deep links with pre-filled routes |
+| 7 | Future (conditional) | Simultaneous multi-provider booking with auto-cancel (requires partner booking APIs; see 17.3) |
 
 ### 17.2 Recommended Next Steps
 
@@ -663,6 +677,31 @@ The Move It model uses the **publicly published LTFRB/TWG Metro Manila motorcycl
 - **Retire legacy code** (`ProviderRegistry`, the inactive handoff preview, the legacy provider-booking route) once the comparison + handoff flow is finalized.
 - **Cache map tiles** for an offline map view (optional).
 - **Expand geography** beyond NCR with additional calibration and place datasets.
+
+### 17.3 Future Recommendation — Simultaneous Booking with Auto-Cancel
+
+The strongest answer to the double-booking limitation ([Section 12.3](#123-booking-outcome-and-double-booking)) is to make multi-provider booking a **feature instead of a user error**:
+
+> **Concept.** The user requests a ride once in RYDAR; RYDAR submits the booking to *all* supported providers simultaneously. As soon as **at least one provider accepts** (driver assigned), RYDAR automatically **cancels the pending requests at every other provider**. The user gets the fastest acceptance without the risk of paying for duplicate trips.
+
+**Why it is not in the MVP:**
+
+| Prerequisite | Status today |
+|--------------|--------------|
+| Official partner booking APIs (create booking) | None — MVP is handoff-only by design |
+| Booking status callbacks (accepted / driver assigned) | None — RYDAR has no visibility after handoff |
+| Cancellation APIs honored within the acceptance window | None — cancellation policy is provider-controlled |
+| Backend to orchestrate the race and guarantee cancels | MVP is deliberately serverless / on-device |
+| Commercial agreements covering cancellation fees | Requires formal partnerships |
+
+**Suggested implementation sketch (post-partnership):**
+
+1. **Booking orchestrator service** (server-side) that fans out one booking request to each partner API and tracks per-provider state (`requested → accepted | cancelled | failed`).
+2. **First-acceptance wins:** on the first `accepted` callback, immediately issue cancels to all other pending requests; surface the winning provider, driver, and final quoted fare in RYDAR.
+3. **Safety rules:** a hard timeout that cancels everything if no provider accepts; idempotent cancel retries; and a reconciliation check so two near-simultaneous acceptances resolve to exactly one kept booking (keep first, cancel second, notify the user).
+4. **Fallback:** if any cancel fails, alert the user immediately in-app so they can cancel manually in the provider app — never silently leave a duplicate booking alive.
+
+Until those partner APIs exist, the MVP position stands: RYDAR directs the user to **one provider at a time**, and any double booking made manually across provider apps is human error outside RYDAR's scope.
 
 ---
 
@@ -758,3 +797,4 @@ The Move It model uses the **publicly published LTFRB/TWG Metro Manila motorcycl
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0 | 2026-06-13 | Initial official documentation consolidating product, architecture, fare engine, routing, data, QA, limitations, and roadmap. |
+| 1.1 | 2026-06-13 | MVP scope clarification: double booking across provider apps declared out of scope (human error); added Section 12.3 (booking outcome and double booking), limitations #11–12, and Section 17.3 (future simultaneous booking with auto-cancel on first acceptance). |
