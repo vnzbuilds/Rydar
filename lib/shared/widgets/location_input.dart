@@ -26,6 +26,8 @@ class LocationInputCard extends StatelessWidget {
     this.onDropoffSuggestion,
     this.showPickupSuggestions = false,
     this.showDropoffSuggestions = false,
+    this.pickupNoResults = false,
+    this.dropoffNoResults = false,
   });
 
   final TextEditingController pickupController;
@@ -46,10 +48,12 @@ class LocationInputCard extends StatelessWidget {
   final ValueChanged<LocationPoint>? onDropoffSuggestion;
   final bool showPickupSuggestions;
   final bool showDropoffSuggestions;
+  final bool pickupNoResults;
+  final bool dropoffNoResults;
 
-  static const _warmBorder = Color.fromRGBO(255, 220, 120, 0.07);
+  static const _warmBorder = AppColors.warmBorder;
   static const _lime = AppColors.primaryLime;
-  static const _dropoff = Color(0xFFFF5050);
+  static const _dropoff = AppColors.dangerRed;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +84,7 @@ class LocationInputCard extends StatelessWidget {
                 PlaceSuggestionsList(
                   suggestions: pickupSuggestions,
                   loading: pickupSearching,
+                  showNoResults: pickupNoResults,
                   onSelect: onPickupSuggestion ?? (_) {},
                 ),
               _RouteRow(
@@ -99,6 +104,7 @@ class LocationInputCard extends StatelessWidget {
                 PlaceSuggestionsList(
                   suggestions: dropoffSuggestions,
                   loading: dropoffSearching,
+                  showNoResults: dropoffNoResults,
                   onSelect: onDropoffSuggestion ?? (_) {},
                 ),
             ],
@@ -190,7 +196,7 @@ class _RouteRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: showBottomBorder
             ? const Border(
-                bottom: BorderSide(color: Color.fromRGBO(255, 220, 120, 0.06)),
+                bottom: BorderSide(color: AppColors.warmBorder),
               )
             : null,
       ),
@@ -249,9 +255,9 @@ class _ClearButton extends StatelessWidget {
         onTap: onTap,
         customBorder: const CircleBorder(),
         child: const SizedBox(
-          width: 20,
-          height: 20,
-          child: Icon(Icons.close, size: 11, color: AppColors.onSurfaceVariant),
+          width: 32,
+          height: 32,
+          child: Icon(Icons.close, size: 13, color: AppColors.onSurfaceVariant),
         ),
       ),
     );

@@ -73,6 +73,7 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
   static const _fallbackCenter = LatLng(14.5995, 120.9842);
   final _mapController = MapController();
   final _locationService = LocationService();
+  final _tileProvider = MapTiles.cachingTileProvider();
   Timer? _reverseDebounce;
   LatLng _center = _fallbackCenter;
   LocationPoint? _resolvedPin;
@@ -83,7 +84,7 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
 
   Color get _accent => switch (widget.field) {
     MapPinField.pickup => AppColors.primaryLime,
-    MapPinField.dropoff => const Color(0xFFFF5050),
+    MapPinField.dropoff => AppColors.dangerRed,
     MapPinField.savedPlace => AppColors.primaryLime,
   };
 
@@ -264,15 +265,15 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                     ),
                   ),
                   Material(
-                    color: const Color(0xFF252528),
+                    color: AppColors.surfaceContainerHigh,
                     shape: const CircleBorder(),
                     child: InkWell(
                       onTap: widget.onClose,
                       customBorder: const CircleBorder(),
                       child: const SizedBox(
-                        width: 32,
-                        height: 32,
-                        child: Icon(Icons.close, size: 15),
+                        width: 40,
+                        height: 40,
+                        child: Icon(Icons.close, size: 16),
                       ),
                     ),
                   ),
@@ -316,16 +317,7 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                               keepBuffer: 4,
                               panBuffer: 1,
                               tileDisplay: const TileDisplay.instantaneous(),
-                              tileProvider: NetworkTileProvider(
-                                silenceExceptions: true,
-                                cachingProvider:
-                                    BuiltInMapCachingProvider.getOrCreateInstance(
-                                      maxCacheSize: 300 * 1024 * 1024,
-                                      overrideFreshAge: const Duration(
-                                        days: 14,
-                                      ),
-                                    ),
-                              ),
+                              tileProvider: _tileProvider,
                             ),
                           ],
                         ),
@@ -364,7 +356,7 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1C1C1E),
+                      color: AppColors.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: Colors.white.withValues(alpha: 0.07),
@@ -433,7 +425,7 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
                         backgroundColor: _confirmed
-                            ? const Color(0xFF4ADE80)
+                            ? AppColors.successGreen
                             : _accent,
                         foregroundColor: AppColors.onPrimaryLime,
                         shape: RoundedRectangleBorder(
@@ -579,8 +571,8 @@ class _ZoomButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: Container(
-          width: 32,
-          height: 32,
+          width: 40,
+          height: 40,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),

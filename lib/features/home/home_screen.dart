@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rydar/app/routes.dart';
 import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/core/constants/app_strings.dart';
@@ -7,12 +8,11 @@ import 'package:rydar/core/constants/app_spacing.dart';
 import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/core/constants/figma_assets.dart';
 import 'package:rydar/data/models/location_point.dart';
-import 'package:rydar/shared/widgets/figma_network_image.dart';
 import 'package:rydar/data/models/ride_mode.dart';
-import 'package:rydar/shared/widgets/auth_sign_in_prompt.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/rydar_logo_mark.dart';
 import 'package:rydar/shared/widgets/shell_page_header.dart';
+import 'package:rydar/state/main_shell_state.dart';
 import 'package:rydar/state/ride_session.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -21,9 +21,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(rideSessionProvider);
-    final isLoggedIn = AuthSignInPrompt.isLoggedInWidget(ref);
-    final recentDestinations =
-        isLoggedIn ? session.mostUsedDestinations : const <LocationPoint>[];
+    final recentDestinations = session.mostUsedDestinations;
     final hasMostUsedDestinations = recentDestinations.isNotEmpty;
 
     return Stack(
@@ -66,8 +64,9 @@ class HomeScreen extends ConsumerWidget {
                           color: AppColors.warmCard,
                           shape: const CircleBorder(),
                           child: InkWell(
-                            onTap: () =>
-                                Navigator.pushNamed(context, AppRoutes.profile),
+                            onTap: () => ref
+                                .read(mainShellTabProvider.notifier)
+                                .state = MainShellTab.profile,
                             customBorder: const CircleBorder(),
                             child: Container(
                               width: 36,
@@ -75,12 +74,7 @@ class HomeScreen extends ConsumerWidget {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: const Color.fromRGBO(
-                                    255,
-                                    220,
-                                    120,
-                                    0.07,
-                                  ),
+                                  color: AppColors.warmBorder,
                                 ),
                               ),
                               child: const Icon(Icons.person_outline, size: 18),
@@ -108,11 +102,9 @@ class HomeScreen extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.lg),
                     _ModeCard(
                       title: 'Plan a MotoTaxi route',
-                      badge: 'MVP',
                       subtitle:
                           'Set pickup and drop-off to compute RYDAR fare estimates.',
                       assetPath: FigmaAssets.motoIllustration,
-                      networkUrl: FigmaAssets.motoIllustrationNetwork,
                       onTap: () {
                         ref
                             .read(rideSessionProvider.notifier)
@@ -132,17 +124,14 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    if (!isLoggedIn)
-                      AuthSignInPrompt.destinationsBanner(context, ref)
-                    else if (!hasMostUsedDestinations)
+                    if (!hasMostUsedDestinations)
                       Text(
                         'Set a drop-off location to build your frequently used places.',
                         style: AppTextStyles.textTheme.bodySmall?.copyWith(
                           color: AppColors.onSurfaceVariant,
                         ),
                       ),
-                    if (isLoggedIn)
-                      for (final destination in recentDestinations.take(2)) ...[
+                    for (final destination in recentDestinations.take(2)) ...[
                       _RecentDest(
                         icon: _iconForDestination(destination),
                         label: destination.name,
@@ -193,18 +182,14 @@ class HomeScreen extends ConsumerWidget {
 class _ModeCard extends StatelessWidget {
   const _ModeCard({
     required this.title,
-    required this.badge,
     required this.subtitle,
     required this.assetPath,
-    required this.networkUrl,
     required this.onTap,
   });
 
   final String title;
-  final String badge;
   final String subtitle;
   final String assetPath;
-  final String networkUrl;
   final VoidCallback onTap;
 
   @override
@@ -219,7 +204,7 @@ class _ModeCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: const Color.fromRGBO(255, 220, 120, 0.07),
+              color: AppColors.warmBorder,
             ),
           ),
           child: Row(
@@ -231,26 +216,6 @@ class _ModeCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryLime,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          badge,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1,
-                            color: AppColors.onPrimaryLime,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
                       Text(
                         title,
                         style: AppTextStyles.textTheme.titleLarge?.copyWith(
@@ -271,14 +236,12 @@ class _ModeCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(right: 20),
-                child: FigmaAssetImage(
-                  assetPath: assetPath,
-                  networkUrl: networkUrl,
-                  width: 110,
-                  height: 72,
-                  opacity: 0.4,
-                  fallbackIcon: Icons.two_wheeler,
+                padding: const EdgeInsets.only(right: 16),
+                child: SvgPicture.asset(
+                  assetPath,
+                  width: 124,
+                  height: 84,
+                  fit: BoxFit.contain,
                 ),
               ),
             ],
@@ -315,7 +278,7 @@ class _RecentDest extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: const Color.fromRGBO(255, 220, 120, 0.07),
+              color: AppColors.warmBorder,
             ),
           ),
           child: Row(
@@ -334,7 +297,12 @@ class _RecentDest extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: AppTextStyles.textTheme.labelLarge),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.textTheme.labelLarge,
+                    ),
                     Text(
                       address,
                       maxLines: 1,

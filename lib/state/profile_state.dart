@@ -11,8 +11,8 @@ import 'package:rydar/data/storage/saved_places_storage.dart';
 class ProfileState {
   const ProfileState({
     this.isLoggedIn = false,
-    this.userName = 'Kanya Suwan',
-    this.email = 'kanya@example.com',
+    this.userName = 'Guest',
+    this.email = '',
     this.homeLocation,
     this.workLocation,
     this.customPlaces = const [],
@@ -66,7 +66,13 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
 
   Future<void> _hydrate() async {
     try {
-      state = state.copyWith(isHydrated: true);
+      final stored = await _storage.load();
+      state = stored.copyWith(
+        isLoggedIn: state.isLoggedIn,
+        userName: state.userName,
+        email: state.email,
+        isHydrated: true,
+      );
     } catch (e, st) {
       debugPrint('ProfileNotifier hydrate failed: $e\n$st');
       state = state.copyWith(isHydrated: true);
@@ -74,7 +80,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
   }
 
   void _persist() {
-    if (!state.isHydrated || _cloudUserId == null) return;
+    if (!state.isHydrated) return;
     unawaited(
       _storage.save(state).catchError((Object e, StackTrace st) {
         debugPrint('ProfileNotifier persist failed: $e\n$st');
@@ -138,19 +144,16 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
   }
 
   void updateHome(LocationPoint location) {
-    if (_cloudUserId == null) return;
     state = state.copyWith(homeLocation: location);
     _persist();
   }
 
   void updateWork(LocationPoint location) {
-    if (_cloudUserId == null) return;
     state = state.copyWith(workLocation: location);
     _persist();
   }
 
   Future<void> addCustomPlace(LocationPoint location) async {
-    if (_cloudUserId == null) return;
     var id = DateTime.now().millisecondsSinceEpoch.toString();
     if (_cloudUserId != null && _cloud.isAvailable) {
       try {
@@ -169,7 +172,6 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
   }
 
   void updateCustomPlace(String id, LocationPoint location) {
-    if (_cloudUserId == null) return;
     state = state.copyWith(
       customPlaces: [
         for (final p in state.customPlaces)
@@ -180,7 +182,6 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
   }
 
   void removeCustomPlace(String id) {
-    if (_cloudUserId == null) return;
     state = state.copyWith(
       customPlaces: state.customPlaces.where((p) => p.id != id).toList(),
     );

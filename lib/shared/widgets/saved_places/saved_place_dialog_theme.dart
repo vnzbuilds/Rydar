@@ -8,7 +8,7 @@ abstract final class SavedPlaceDialogTheme {
   static const fieldRadius = 14.0;
   static const fieldFill = Color(0xFF1A1714);
   static const fieldBorder = Color.fromRGBO(255, 220, 120, 0.1);
-  static const dividerColor = Color.fromRGBO(255, 220, 120, 0.08);
+  static const dividerColor = AppColors.warmBorder;
 
   static ShapeBorder get dialogShape => RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(dialogRadius),

@@ -43,19 +43,18 @@ class ProviderLogo extends StatelessWidget {
   }
 }
 
-/// Provider logo inside the warm card badge used on quote/history tiles.
+/// Provider app icon as a near full-bleed rounded tile inside a thin
+/// brand-tinted frame, like a phone home screen.
 class ProviderLogoBadge extends StatelessWidget {
   const ProviderLogoBadge({
     super.key,
     required this.providerCode,
-    this.badgeSize = 40,
-    this.logoSize = 26,
+    this.badgeSize = 44,
     this.brandColor,
   });
 
   final String providerCode;
   final double badgeSize;
-  final double logoSize;
   final Color? brandColor;
 
   @override
@@ -65,14 +64,13 @@ class ProviderLogoBadge extends StatelessWidget {
     return Container(
       width: badgeSize,
       height: badgeSize,
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(badgeSize * 0.3),
         border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
-      child: Center(
-        child: ProviderLogo(providerCode: providerCode, size: logoSize),
-      ),
+      child: ProviderLogo(providerCode: providerCode, size: badgeSize - 8),
     );
   }
 }

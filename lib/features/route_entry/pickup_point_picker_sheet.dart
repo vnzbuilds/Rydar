@@ -114,7 +114,7 @@ class _PickupPointTile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: const Color.fromRGBO(255, 220, 120, 0.07),
+              color: AppColors.warmBorder,
             ),
           ),
           child: Row(

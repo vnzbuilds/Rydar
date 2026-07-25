@@ -9,22 +9,12 @@ import 'package:rydar/data/services/place_search_service.dart';
 import 'package:rydar/features/route_entry/map_picker_sheet.dart';
 import 'package:rydar/shared/widgets/saved_places/new_place_card.dart';
 import 'package:rydar/shared/widgets/saved_places/saved_place_dialog_theme.dart';
-import 'package:rydar/shared/widgets/auth_sign_in_prompt.dart';
 import 'package:rydar/shared/widgets/motion/rydar_sheet_motion.dart';
 import 'package:rydar/state/profile_state.dart';
 
 /// Add / edit saved places (Figma: Add Saved Place + Add Custom Place).
 abstract final class SavedPlaceDialogs {
   static Future<void> showAddSavedChooser(BuildContext context, WidgetRef ref) async {
-    final ok = await AuthSignInPrompt.offerSignIn(
-      context,
-      ref,
-      title: 'Sign up to save places',
-      message:
-          'Create an account to sync Home, Work, and custom places across devices.',
-    );
-    if (!ok || !context.mounted) return;
-
     return RydarSheetMotion.showDialog<void>(
       context: context,
       builder: (ctx) => const _AddSavedPlaceDialog(),
@@ -105,7 +95,7 @@ abstract final class SavedPlaceDialogs {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFF5050)),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.dangerRed),
             child: const Text('Remove'),
           ),
         ],
@@ -359,7 +349,7 @@ class _ChooserRow extends StatelessWidget {
                   IconButton(
                     onPressed: onDelete,
                     icon: const Icon(Icons.delete_outline, size: 18),
-                    color: const Color(0xFFFF5050),
+                    color: AppColors.dangerRed,
                     splashRadius: 18,
                   ),
               ],

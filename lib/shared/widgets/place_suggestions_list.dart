@@ -9,11 +9,13 @@ class PlaceSuggestionsList extends StatelessWidget {
     required this.suggestions,
     required this.onSelect,
     this.loading = false,
+    this.showNoResults = false,
   });
 
   final List<LocationPoint> suggestions;
   final ValueChanged<LocationPoint> onSelect;
   final bool loading;
+  final bool showNoResults;
 
   @override
   Widget build(BuildContext context) {
@@ -30,13 +32,36 @@ class PlaceSuggestionsList extends StatelessWidget {
         ),
       );
     }
-    if (suggestions.isEmpty) return const SizedBox.shrink();
+    if (suggestions.isEmpty) {
+      if (!showNoResults) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Icon(
+              Icons.search_off_rounded,
+              size: 14,
+              color: AppColors.onSurfaceVariant.withValues(alpha: 0.8),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'No places found. Try another name or set a pin on the map.',
+                style: AppTextStyles.textTheme.bodySmall?.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Column(
       children: [
         for (var i = 0; i < suggestions.length; i++) ...[
           if (i > 0)
-            const Divider(height: 1, color: Color.fromRGBO(255, 220, 120, 0.06)),
+            const Divider(height: 1, color: AppColors.warmBorder),
           Material(
             color: Colors.transparent,
             child: InkWell(
@@ -53,6 +78,8 @@ class PlaceSuggestionsList extends StatelessWidget {
                         children: [
                           Text(
                             suggestions[i].name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),

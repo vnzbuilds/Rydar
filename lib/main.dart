@@ -6,15 +6,18 @@ import 'package:rydar/core/constants/app_colors.dart';
 import 'package:rydar/data/fare/services/fare_engine.dart';
 import 'package:rydar/data/services/supabase_bootstrap.dart';
 import 'package:rydar/data/storage/onboarding_storage.dart';
+import 'package:rydar/data/storage/ride_activity_storage.dart';
 import 'package:rydar/data/storage/saved_places_storage.dart';
 import 'package:rydar/shared/widgets/account_cloud_sync.dart';
 import 'package:rydar/state/profile_state.dart';
+import 'package:rydar/state/ride_session.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
     final savedPlacesStorage = await SavedPlacesStorage.create();
+    final rideActivityStorage = await RideActivityStorage.create();
     final onboardingComplete = await OnboardingStorage.isComplete();
     final fareEngine = await FareEngine.loadFromAssets();
     await SupabaseBootstrap.initialize();
@@ -23,6 +26,7 @@ Future<void> main() async {
       ProviderScope(
         overrides: [
           savedPlacesStorageProvider.overrideWithValue(savedPlacesStorage),
+          rideActivityStorageProvider.overrideWithValue(rideActivityStorage),
           fareEngineProvider.overrideWithValue(fareEngine),
         ],
         child: AccountCloudSync(

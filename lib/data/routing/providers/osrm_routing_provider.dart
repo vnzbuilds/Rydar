@@ -29,7 +29,10 @@ class OsrmRoutingProvider implements RoutingProvider {
 
     final uri =
         Uri.https('router.project-osrm.org', '/route/v1/driving/$coordinates', {
-          'overview': 'full',
+          // 'simplified' keeps the road shape for the preview while shipping far
+          // fewer points to paint. Distance/duration come from route metrics
+          // below, not geometry, so fare math is unaffected.
+          'overview': 'simplified',
           'geometries': 'geojson',
           'alternatives': 'true',
           'steps': 'false',

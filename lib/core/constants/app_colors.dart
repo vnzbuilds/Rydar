@@ -32,6 +32,16 @@ abstract final class AppColors {
   static const Color error = Color(0xFFFFB4AB);
   static const Color dropoffDot = Color(0xFFFFB4AB);
 
+  /// Destructive actions and drop-off accents.
+  static const Color dangerRed = Color(0xFFFF5050);
+  static const Color successGreen = Color(0xFF4ADE80);
+
+  /// Warnings and medium-confidence indicators (fallback routes, cautions).
+  static const Color warningAmber = Color(0xFFFBBF24);
+
+  /// Hairline border used on warm cards across the app.
+  static const Color warmBorder = Color.fromRGBO(255, 220, 120, 0.07);
+
   static const Color outline = Color(0xFF8E9379);
   static const Color outlineVariant = Color(0xFF444933);
 

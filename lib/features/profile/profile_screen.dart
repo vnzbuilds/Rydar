@@ -6,7 +6,6 @@ import 'package:rydar/core/constants/app_text_styles.dart';
 import 'package:rydar/data/models/custom_saved_place.dart';
 import 'package:rydar/data/models/location_point.dart';
 import 'package:rydar/features/auth/supabase_login_sheet.dart';
-import 'package:rydar/shared/widgets/auth_sign_in_prompt.dart';
 import 'package:rydar/shared/widgets/motion/staggered_entrance.dart';
 import 'package:rydar/shared/widgets/saved_places/new_place_card.dart';
 import 'package:rydar/shared/widgets/saved_places/saved_place_dialogs.dart';
@@ -167,14 +166,6 @@ class ProfileScreen extends ConsumerWidget {
     LocationPoint? initial,
     required void Function(LocationPoint location) onSave,
   }) async {
-    final ok = await AuthSignInPrompt.offerSignIn(
-      context,
-      ref,
-      title: 'Sign up to save $placeLabel',
-      message:
-          'Create an account to sync $placeLabel and other saved places across devices.',
-    );
-    if (!ok || !context.mounted) return;
     await SavedPlaceDialogs.showCustomPlaceForm(
       context,
       ref,
@@ -186,14 +177,6 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Future<void> _addCustomPlace(BuildContext context, WidgetRef ref) async {
-    final ok = await AuthSignInPrompt.offerSignIn(
-      context,
-      ref,
-      title: 'Sign up to save places',
-      message:
-          'Create an account to keep Home, Work, and custom places synced in the cloud.',
-    );
-    if (!ok || !context.mounted) return;
     await SavedPlaceDialogs.showCustomPlaceForm(context, ref);
   }
 
@@ -218,7 +201,7 @@ class ProfileScreen extends ConsumerWidget {
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFFF5050),
+              backgroundColor: AppColors.dangerRed,
             ),
             child: const Text('Remove'),
           ),
@@ -251,7 +234,7 @@ class _SavedPlaceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.warmCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
+        border: Border.all(color: AppColors.warmBorder),
       ),
       child: Row(
         children: [
@@ -321,7 +304,7 @@ class _CustomPlaceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.warmCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
+        border: Border.all(color: AppColors.warmBorder),
       ),
       child: Row(
         children: [
@@ -368,7 +351,7 @@ class _CustomPlaceCard extends StatelessWidget {
           IconButton(
             onPressed: onDelete,
             icon: const Icon(Icons.delete_outline, size: 16),
-            color: const Color(0xFFFF5050),
+            color: AppColors.dangerRed,
             splashRadius: 18,
           ),
         ],
@@ -402,7 +385,7 @@ class _AccountCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.warmCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
+        border: Border.all(color: AppColors.warmBorder),
       ),
       child: isLoggedIn
           ? Column(
@@ -457,7 +440,7 @@ class _AccountCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
-                                'Verified',
+                                'Signed in',
                                 style: AppTextStyles.textTheme.labelSmall
                                     ?.copyWith(color: AppColors.primaryLime),
                               ),
@@ -474,11 +457,11 @@ class _AccountCard extends StatelessWidget {
                   icon: const Icon(
                     Icons.logout,
                     size: 16,
-                    color: Color(0xFFFF5050),
+                    color: AppColors.dangerRed,
                   ),
                   label: const Text('Sign Out'),
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFFFF5050),
+                    foregroundColor: AppColors.dangerRed,
                     padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
                     alignment: Alignment.centerLeft,
                   ),
@@ -549,7 +532,7 @@ class _AccountAction extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         border: Border(
-          top: BorderSide(color: Color.fromRGBO(255, 220, 120, 0.07)),
+          top: BorderSide(color: AppColors.warmBorder),
         ),
       ),
       child: ListTile(
@@ -578,7 +561,7 @@ class _AppInfoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.warmCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color.fromRGBO(255, 220, 120, 0.07)),
+        border: Border.all(color: AppColors.warmBorder),
       ),
       child: Column(
         children: [
@@ -589,7 +572,7 @@ class _AppInfoCard extends StatelessWidget {
                     ? null
                     : const Border(
                         bottom: BorderSide(
-                          color: Color.fromRGBO(255, 220, 120, 0.07),
+                          color: AppColors.warmBorder,
                         ),
                       ),
               ),
