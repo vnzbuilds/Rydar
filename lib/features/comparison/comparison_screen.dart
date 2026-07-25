@@ -13,7 +13,9 @@ import 'package:rydar/data/models/payment_method.dart';
 import 'package:rydar/data/models/provider_quote.dart';
 import 'package:rydar/data/models/quote_label.dart';
 import 'package:rydar/data/models/ride_mode.dart';
+import 'package:rydar/data/routing/routing_result.dart';
 import 'package:rydar/data/services/provider_app_launcher.dart';
+import 'package:rydar/features/map/route_map_screen.dart';
 import 'package:rydar/shared/widgets/background/rydar_ambient_background.dart';
 import 'package:rydar/shared/widgets/handoff_bottom_sheet.dart';
 import 'package:rydar/shared/widgets/motion/entrance_delay.dart';
@@ -57,6 +59,23 @@ class _ComparisonScreenState extends ConsumerState<ComparisonScreen>
 
   void _openRouteEntry(BuildContext context) {
     Navigator.pushReplacementNamed(context, AppRoutes.routeEntry);
+  }
+
+  void _openRouteMap(
+    BuildContext context, {
+    required LocationPoint pickup,
+    required LocationPoint dropoff,
+    required RoutingResult routing,
+  }) {
+    Navigator.pushNamed(
+      context,
+      AppRoutes.routeMap,
+      arguments: RouteMapArgs(
+        pickup: pickup,
+        dropoff: dropoff,
+        routing: routing,
+      ),
+    );
   }
 
   void _showHandoff(HandoffPayload payload) {
@@ -152,6 +171,12 @@ class _ComparisonScreenState extends ConsumerState<ComparisonScreen>
                               routing: session.activeRouting!,
                               mapHeight: 140,
                               showMeta: true,
+                              onExpand: () => _openRouteMap(
+                                context,
+                                pickup: session.pickup,
+                                dropoff: dropoff,
+                                routing: session.activeRouting!,
+                              ),
                             ),
                           ),
                         ],

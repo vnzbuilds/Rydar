@@ -73,6 +73,7 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
   static const _fallbackCenter = LatLng(14.5995, 120.9842);
   final _mapController = MapController();
   final _locationService = LocationService();
+  final _tileProvider = MapTiles.cachingTileProvider();
   Timer? _reverseDebounce;
   LatLng _center = _fallbackCenter;
   LocationPoint? _resolvedPin;
@@ -264,7 +265,7 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                     ),
                   ),
                   Material(
-                    color: const Color(0xFF252528),
+                    color: AppColors.surfaceContainerHigh,
                     shape: const CircleBorder(),
                     child: InkWell(
                       onTap: widget.onClose,
@@ -316,16 +317,7 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                               keepBuffer: 4,
                               panBuffer: 1,
                               tileDisplay: const TileDisplay.instantaneous(),
-                              tileProvider: NetworkTileProvider(
-                                silenceExceptions: true,
-                                cachingProvider:
-                                    BuiltInMapCachingProvider.getOrCreateInstance(
-                                      maxCacheSize: 300 * 1024 * 1024,
-                                      overrideFreshAge: const Duration(
-                                        days: 14,
-                                      ),
-                                    ),
-                              ),
+                              tileProvider: _tileProvider,
                             ),
                           ],
                         ),
@@ -364,7 +356,7 @@ class _MapPickerSheetState extends State<MapPickerSheet> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1C1C1E),
+                      color: AppColors.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: Colors.white.withValues(alpha: 0.07),
